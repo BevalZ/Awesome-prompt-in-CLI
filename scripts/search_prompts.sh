@@ -21,17 +21,21 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 README_FILE="$SCRIPT_DIR/README.md"
 PROFILE_FILE="$SCRIPT_DIR/Profiles/user_profile.conf"
 
-# Load cross-platform common library
+# Load cross-platform common library (read_profile_value, print_color, etc.)
+# Fail loudly if missing.
 SCRIPT_LIB="$SCRIPT_DIR/scripts/lib/common.sh"
-if [[ -f "$SCRIPT_LIB" ]]; then
-    source "$SCRIPT_LIB"
+if [[ ! -f "$SCRIPT_LIB" ]]; then
+    echo "ERROR: Required library not found: $SCRIPT_LIB" >&2
+    exit 1
 fi
+# shellcheck disable=SC1090
+source "$SCRIPT_LIB"
 
 # Function to get prompts directory based on interface language
 get_prompts_directory() {
     local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
     local lang_dir="$SCRIPT_DIR/Prompts/$interface_lang"
-    
+
     # Check if the language directory exists, fallback to EN if not
     if [[ -d "$lang_dir" ]]; then
         echo "$lang_dir"
@@ -51,16 +55,7 @@ refresh_prompts_directory() {
 # Load language strings
 source "$SCRIPT_DIR/Profiles/language_strings.sh" 2>/dev/null || true
 
-# Function to calculate display width accounting for emojis
-# Emojis display as 2 characters but count as 1 in bash
-get_display_width() {
-    local text="$1"
-    # Count emoji characters (simplified regex for common emojis)
-    local emoji_count=$(echo "$text" | grep -o '[🎓⚙️🔍📊💾🌐📝🏷️📋📚🚪🔙]' | wc -l || true)
-    local char_count=${#text}
-    # Each emoji adds 1 extra character to display width
-    echo $((char_count + emoji_count))
-}
+# get_display_width now provided by lib/common.sh
 
 # Global variable for search results
 SEARCH_RESULTS_COUNT=0
@@ -82,39 +77,9 @@ add_search_results() {
     SEARCH_RESULTS_TITLES+=("$1")
     SEARCH_RESULTS_FILES+=("$2")
     SEARCH_RESULTS_LINES+=("$3")
-    
+
     # Update the count
     SEARCH_RESULTS_COUNT=${#SEARCH_RESULTS_TITLES[@]}
-}
-
-# Function to read profile value
-read_profile_value() {
-    local key="$1"
-    local default_value="$2"
-    
-    if [[ -f "$PROFILE_FILE" ]]; then
-        local value=$(grep "^$key=" "$PROFILE_FILE" | cut -d'=' -f2 | cut -d'#' -f1 | tr -d ' ')
-        if [[ -n "$value" ]]; then
-            echo "$value"
-        else
-            echo "$default_value"
-        fi
-    else
-        echo "$default_value"
-    fi
-}
-
-# Function to print colored output
-print_color() {
-    local color=$1
-    local message=$2
-    local show_colors=$(read_profile_value "SHOW_COLORS" "true")
-    
-    if [[ "$show_colors" == "true" ]]; then
-        echo -e "${color}${message}${NC}"
-    else
-        echo "$message"
-    fi
 }
 
 # Function to show usage

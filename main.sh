@@ -19,45 +19,21 @@ NC='\033[0m' # No Color
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROFILE_FILE="$SCRIPT_DIR/Profiles/user_profile.conf"
 
-# Load cross-platform common library
+# Load cross-platform common library (read_profile_value, print_color, etc.)
+# Fail loudly if missing — no silent suppression.
 SCRIPT_LIB="$SCRIPT_DIR/scripts/lib/common.sh"
-if [[ -f "$SCRIPT_LIB" ]]; then
-    source "$SCRIPT_LIB"
-else
-    echo "Warning: common.sh not found, path conversion disabled"
+if [[ ! -f "$SCRIPT_LIB" ]]; then
+    echo "ERROR: Required library not found: $SCRIPT_LIB" >&2
+    exit 1
 fi
+# shellcheck disable=SC1090
+source "$SCRIPT_LIB"
 
 # Load language strings
 source "$SCRIPT_DIR/Profiles/language_strings.sh" 2>/dev/null || true
 
-# Function to calculate display width accounting for emojis
-# Emojis display as 2 characters but count as 1 in bash
-get_display_width() {
-    local text="$1"
-    # Count emoji characters (common emojis)
-    local emoji_count=$(echo "$text" | grep -o '[🎓⚙️🔍📊💾🌐📝🏷️📋📚🚪🔙]' 2>/dev/null | wc -l)
-    emoji_count=$((emoji_count + 0))  # Ensure it's a number
-    local char_count=${#text}
-    # Subtract emoji count (they're counted in char_count) and add 2 per emoji for display width
-    echo $((char_count + emoji_count))
-}
+# get_display_width now provided by lib/common.sh
 
-# Function to read profile value
-read_profile_value() {
-    local key="$1"
-    local default_value="$2"
-    
-    if [[ -f "$PROFILE_FILE" ]]; then
-        local value=$(grep "^$key=" "$PROFILE_FILE" | cut -d'=' -f2 | cut -d'#' -f1 | tr -d ' ')
-        if [[ -n "$value" ]]; then
-            echo "$value"
-        else
-            echo "$default_value"
-        fi
-    else
-        echo "$default_value"
-    fi
-}
 # Function to print header
 print_header() {
     clear

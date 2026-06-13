@@ -19,39 +19,22 @@ NC='\033[0m' # No Color
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROFILE_FILE="$SCRIPT_DIR/Profiles/user_profile.conf"
 
-# Load cross-platform common library
+# Load cross-platform common library (read_profile_value, write_profile_value, print_color, etc.)
+# Fail loudly if missing.
 SCRIPT_LIB="$SCRIPT_DIR/scripts/lib/common.sh"
-if [[ -f "$SCRIPT_LIB" ]]; then
-    source "$SCRIPT_LIB"
+if [[ ! -f "$SCRIPT_LIB" ]]; then
+    echo "ERROR: Required library not found: $SCRIPT_LIB" >&2
+    exit 1
 fi
+# shellcheck disable=SC1090
+source "$SCRIPT_LIB"
+
 DEFAULT_PROFILE="$SCRIPT_DIR/Profiles/default_profile.conf"
 
 # Load language strings
 source "$SCRIPT_DIR/Profiles/language_strings.sh" 2>/dev/null || true
 
-# Function to calculate display width accounting for emojis
-# Emojis display as 2 characters but count as 1 in bash
-get_display_width() {
-    local text="$1"
-    # Count emoji characters (simplified regex for common emojis)
-    local emoji_count=$(echo "$text" | grep -o '[🎓⚙️🔍📊💾🌐📝🏷️📋📚🚪🔙]' | wc -l || true)
-    local char_count=${#text}
-    # Each emoji adds 1 extra character to display width
-    echo $((char_count + emoji_count))
-}
-
-# Function to print colored output
-print_color() {
-    local color=$1
-    local message=$2
-    local show_colors=$(read_profile_value "SHOW_COLORS" "true")
-    
-    if [[ "$show_colors" == "true" ]]; then
-        echo -e "${color}${message}${NC}"
-    else
-        echo "$message"
-    fi
-}
+# get_display_width now provided by lib/common.sh
 
 # Function to print header
 print_header() {
@@ -106,46 +89,11 @@ create_user_profile() {
     fi
 }
 
-# Function to read profile value
-read_profile_value() {
-    local key="$1"
-    local default_value="$2"
-    
-    if [[ -f "$PROFILE_FILE" ]]; then
-        local value=$(grep "^$key=" "$PROFILE_FILE" | cut -d'=' -f2 | cut -d'#' -f1 | tr -d ' ')
-        if [[ -n "$value" ]]; then
-            echo "$value"
-        else
-            echo "$default_value"
-        fi
-    else
-        echo "$default_value"
-    fi
-}
-
-# Function to write profile value
-write_profile_value() {
-    local key="$1"
-    local value="$2"
-    
-    if [[ -f "$PROFILE_FILE" ]]; then
-        # Update existing value
-        if grep -q "^$key=" "$PROFILE_FILE"; then
-            sed -i.bak "s/^$key=.*/$key=$value/" "$PROFILE_FILE"
-        else
-            # Add new key-value pair
-            echo "$key=$value" >> "$PROFILE_FILE"
-        fi
-        # Remove backup file
-        rm -f "$PROFILE_FILE.bak" 2>/dev/null || true
-    fi
-}
-
 # Function to show current profile
 show_current_profile() {
     print_header
     local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
-    
+
     print_color "$BOLD$CYAN" "$(get_string "CURRENT_PROFILE_TITLE" "$interface_lang")"
     echo ""
     

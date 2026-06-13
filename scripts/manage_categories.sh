@@ -19,44 +19,18 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROMPTS_DIR="$SCRIPT_DIR/Prompts/EN"
 PROFILE_FILE="$SCRIPT_DIR/Profiles/user_profile.conf"
 
-# Load cross-platform common library
+# Load cross-platform common library (read_profile_value, print_color, etc.)
+# Fail loudly if missing.
 SCRIPT_LIB="$SCRIPT_DIR/scripts/lib/common.sh"
-if [[ -f "$SCRIPT_LIB" ]]; then
-    source "$SCRIPT_LIB"
+if [[ ! -f "$SCRIPT_LIB" ]]; then
+    echo "ERROR: Required library not found: $SCRIPT_LIB" >&2
+    exit 1
 fi
+# shellcheck disable=SC1090
+source "$SCRIPT_LIB"
 
 # Load language strings
 source "$SCRIPT_DIR/Profiles/language_strings.sh" 2>/dev/null || true
-
-# Function to read profile value
-read_profile_value() {
-    local key="$1"
-    local default_value="$2"
-    
-    if [[ -f "$PROFILE_FILE" ]]; then
-        local value=$(grep "^$key=" "$PROFILE_FILE" | cut -d'=' -f2 | cut -d'#' -f1 | tr -d ' ')
-        if [[ -n "$value" ]]; then
-            echo "$value"
-        else
-            echo "$default_value"
-        fi
-    else
-        echo "$default_value"
-    fi
-}
-
-# Function to print colored output
-print_color() {
-    local color=$1
-    local message=$2
-    local show_colors=$(read_profile_value "SHOW_COLORS" "true")
-    
-    if [[ "$show_colors" == "true" ]]; then
-        echo -e "${color}${message}${NC}"
-    else
-        echo "$message"
-    fi
-}
 
 # Function to show usage
 show_usage() {

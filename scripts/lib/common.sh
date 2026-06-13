@@ -113,41 +113,14 @@ convert_paths_in_text() {
     echo "${processed}${result}"
 }
 
-# Enhanced print_color with automatic path conversion
-print_color() {
-    local color=$1
-    local message=$2
-    local NC='\033[0m'
-    
-    # Convert paths in message if needed
-    if should_convert_paths; then
-        message=$(convert_paths_in_text "$message")
-    fi
-    
-    # Check color preference from profile
-    local show_colors="${SHOW_COLORS:-true}"
-    
-    if [[ "$show_colors" == "true" ]]; then
-        echo -e "${color}${message}${NC}"
-    else
-        echo "$message"
-    fi
-}
-
-# Export functions for use in other scripts
-export -f detect_os
-export -f should_convert_paths
-export -f to_windows_path
-export -f convert_paths_in_text
-export -f print_color
-
-# Backward compatibility: read_profile_value for scripts
-# Many scripts use this function to read user preferences
+# Canonical read_profile_value
+# Reads a key from the user profile file with a default fallback.
+# Resolves PROFILE_FILE via env, else falls back to SCRIPT_DIR/Profiles/user_profile.conf.
 read_profile_value() {
     local key="$1"
     local default_value="$2"
     local profile_file="${PROFILE_FILE:-${SCRIPT_DIR:-$(pwd)}/Profiles/user_profile.conf}"
-    
+
     if [[ -f "$profile_file" ]]; then
         local value=$(grep "^$key=" "$profile_file" 2>/dev/null | cut -d'=' -f2 | cut -d'#' -f1 | tr -d ' ')
         if [[ -n "$value" ]]; then
@@ -160,8 +133,81 @@ read_profile_value() {
     fi
 }
 
-# Export read_profile_value for use in other scripts
+# Canonical write_profile_value
+# Writes/updates a key=value entry in the user profile file.
+# Uses pipe delimiter in sed to avoid breaking on values containing '/'.
+# Keeps .bak + rm pattern (portable across GNU/BSD sed).
+write_profile_value() {
+    local key="$1"
+    local value="$2"
+    local profile_file="${PROFILE_FILE:-${SCRIPT_DIR:-$(pwd)}/Profiles/user_profile.conf}"
+
+    if [[ ! -f "$profile_file" ]]; then
+        mkdir -p "$(dirname "$profile_file")"
+        touch "$profile_file"
+    fi
+
+    if grep -q "^$key=" "$profile_file" 2>/dev/null; then
+        sed -i.bak "s|^$key=.*|$key=$value|" "$profile_file"
+        rm -f "$profile_file.bak"
+    else
+        echo "$key=$value" >> "$profile_file"
+    fi
+}
+
+# Canonical print_color
+# Behavior preservation:
+#   - Honors SHOW_COLORS env if set (e.g. "false" suppresses colors).
+#   - Otherwise reads SHOW_COLORS from the user profile via read_profile_value (default "true").
+#   - Performs Windows path conversion in the message when needed.
+print_color() {
+    local color=$1
+    local message=$2
+    local NC='\033[0m'
+
+    # Convert paths in message if needed
+    if should_convert_paths; then
+        message=$(convert_paths_in_text "$message")
+    fi
+
+    # Color preference: env override > profile > "true"
+    local show_colors
+    if [[ -n "${SHOW_COLORS:-}" ]]; then
+        show_colors="${SHOW_COLORS}"
+    else
+        show_colors=$(read_profile_value "SHOW_COLORS" "true")
+    fi
+
+    if [[ "$show_colors" == "true" ]]; then
+        echo -e "${color}${message}${NC}"
+    else
+        echo "$message"
+    fi
+}
+
+# Canonical get_display_width
+# Calculates the display width of text containing emojis.
+# Emojis take up more visual space than single characters, so we add 1 per emoji to the width.
+get_display_width() {
+    local text="$1"
+    # Count emoji characters (common emojis used in the toolkit)
+    local emoji_count=$(echo "$text" | grep -o '[🎓⚙️🔍📊💾🌐📝🏷️📋📚🚪🔙]' 2>/dev/null | wc -l)
+    emoji_count=$(echo "$emoji_count" | tr -d ' \t\n')  # Trim whitespace
+    emoji_count=$((emoji_count + 0))  # Ensure it's a number
+    local char_count=${#text}
+    # Each emoji adds 1 extra character to display width
+    echo $((char_count + emoji_count))
+}
+
+# Export functions for use in other scripts
+export -f detect_os
+export -f should_convert_paths
+export -f to_windows_path
+export -f convert_paths_in_text
 export -f read_profile_value
+export -f write_profile_value
+export -f print_color
+export -f get_display_width
 
 
 
