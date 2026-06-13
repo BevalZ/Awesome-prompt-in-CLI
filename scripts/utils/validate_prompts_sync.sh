@@ -16,7 +16,9 @@ BOLD='\033[1m'
 NC='\033[0m' # No Color
 
 # Script configuration
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# This script lives in scripts/utils/; the repo root is two levels up so the
+# real Prompts/ directory and prompt_index.json can be resolved.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 INDEX_FILE="${SCRIPT_DIR}/Prompts/prompt_index.json"
 PROMPTS_DIR="${SCRIPT_DIR}/Prompts"
 OUTPUT_FILE="${SCRIPT_DIR}/VALIDATION_REPORT.md"
@@ -66,14 +68,14 @@ print_header() {
 
 # Initialize report file
 initialize_report() {
-    cat > "${OUTPUT_FILE}" << 'EOF'
+    cat > "${OUTPUT_FILE}" << EOF
 # Prompt Synchronization Validation Report
 
 **Generated:** $(date)
 
 ## Executive Summary
 
-This report validates multilingual data integrity between `Prompts/prompt_index.json` and per-language category markdown files under `Prompts/<LANG>/`.
+This report validates multilingual data integrity between \`Prompts/prompt_index.json\` and per-language category markdown files under \`Prompts/<LANG>/\`.
 
 ---
 

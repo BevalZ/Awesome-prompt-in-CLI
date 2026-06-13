@@ -20,11 +20,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PROMPTS_DIR="$SCRIPT_DIR/Prompts"
 PROFILE_FILE="$SCRIPT_DIR/Profiles/user_profile.conf"
 
-# Load cross-platform common library
+# Load cross-platform common library (read_profile_value, write_profile_value,
+# print_color, safe_read, OS/path helpers). Fail loudly if missing.
 SCRIPT_LIB="$SCRIPT_DIR/scripts/lib/common.sh"
-if [[ -f "$SCRIPT_LIB" ]]; then
-    source "$SCRIPT_LIB"
+if [[ ! -f "$SCRIPT_LIB" ]]; then
+    echo "ERROR: Required library not found: $SCRIPT_LIB" >&2
+    exit 1
 fi
+# shellcheck disable=SC1090
+source "$SCRIPT_LIB"
 
 # Load language strings
 source "$SCRIPT_DIR/Profiles/language_strings.sh" 2>/dev/null || true
@@ -48,52 +52,6 @@ declare -A DEEPLX_LANG_MAP=(
     [KO]="KO"
     [HI]="HI"
 )
-
-# Function to read profile value
-read_profile_value() {
-    local key="$1"
-    local default_value="$2"
-    
-    if [[ -f "$PROFILE_FILE" ]]; then
-        local value=$(grep "^$key=" "$PROFILE_FILE" 2>/dev/null | cut -d'=' -f2 | cut -d'#' -f1 | tr -d ' ' || echo "")
-        if [[ -n "$value" ]]; then
-            echo "$value"
-        else
-            echo "$default_value"
-        fi
-    else
-        echo "$default_value"
-    fi
-}
-
-# Function to write profile value
-write_profile_value() {
-    local key="$1"
-    local value="$2"
-    
-    if [[ ! -f "$PROFILE_FILE" ]]; then
-        touch "$PROFILE_FILE"
-    fi
-    
-    if grep -q "^$key=" "$PROFILE_FILE" 2>/dev/null; then
-        sed -i.bak "s|^$key=.*|$key=$value|" "$PROFILE_FILE"
-        rm -f "$PROFILE_FILE.bak"
-    else
-        echo "$key=$value" >> "$PROFILE_FILE"
-    fi
-}
-
-print_color() {
-    local color=$1
-    local message=$2
-    local show_colors=$(read_profile_value "SHOW_COLORS" "true")
-    
-    if [[ "$show_colors" == "true" ]]; then
-        echo -e "${color}${message}${NC}"
-    else
-        echo "$message"
-    fi
-}
 
 # Function to get DeepLX language code
 get_deeplx_code() {
@@ -120,6 +78,8 @@ validate_api_config() {
 }
 
 # Function to call DeepLX API
+# P0-3: Build request with jq (safe JSON construction).
+# P0-4: Detect errors structurally via jq (not substring "error").
 call_deeplx_api() {
     local text="$1"
     local source_lang="$2"
@@ -128,18 +88,35 @@ call_deeplx_api() {
     local api_key=$(read_profile_value "DEEPLX_API_KEY" "")
     local max_retries=3
     local retry_count=0
-    
+
+    # Check jq dependency
+    if ! command -v jq >/dev/null 2>&1; then
+        print_color "$RED" "ERROR: jq is required for DeepLX API but not found. Please install jq."
+        return 1
+    fi
+
     source_lang=$(get_deeplx_code "$source_lang")
     target_lang=$(get_deeplx_code "$target_lang")
-    
+
+    # Build request body safely with jq
+    local request_body
+    request_body=$(jq -n \
+        --arg text "$text" \
+        --arg sl "$source_lang" \
+        --arg tl "$target_lang" \
+        '{text:$text,source_language:$sl,target_language:$tl}') || {
+        print_color "$RED" "ERROR: Failed to build API request (jq failed)"
+        return 1
+    }
+
     while [[ $retry_count -lt $max_retries ]]; do
         local response
         response=$(curl -s -X POST "$api_endpoint" \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $api_key" \
-            -d "{\"text\":\"$text\",\"source_language\":\"$source_lang\",\"target_language\":\"$target_lang\"}" \
+            -d "$request_body" \
             2>/dev/null) || true
-        
+
         if [[ -z "$response" ]]; then
             print_color "$YELLOW" "$(get_string "DEEPLX_TIMEOUT_ERROR" "EN")"
             ((retry_count++))
@@ -148,18 +125,22 @@ call_deeplx_api() {
             fi
             continue
         fi
-        
-        # Check for errors in response
-        if echo "$response" | grep -q "error"; then
-            local error_msg=$(echo "$response" | grep -o '"error":"[^"]*"' | cut -d'"' -f4)
-            if [[ "$error_msg" == *"429"* ]] || [[ "$error_msg" == *"rate"* ]]; then
+
+        # P0-4: Detect errors structurally (not substring "error")
+        if echo "$response" | jq -e 'has("error") or (.code? and .code>=400)' >/dev/null 2>&1; then
+            local error_msg=$(echo "$response" | jq -r '.error // .message // "Unknown error"' 2>/dev/null)
+            local code=$(echo "$response" | jq -r '.code // empty' 2>/dev/null)
+
+            # Rate limit / 429
+            if [[ "$code" == "429" ]] || [[ "$error_msg" == *"rate"* ]]; then
                 print_color "$YELLOW" "$(get_string "DEEPLX_RATE_LIMIT" "EN")"
                 ((retry_count++))
                 if [[ $retry_count -lt $max_retries ]]; then
                     sleep $((2 ** retry_count))
                 fi
                 continue
-            elif [[ "$error_msg" == *"401"* ]] || [[ "$error_msg" == *"auth"* ]]; then
+            # Auth error / 401
+            elif [[ "$code" == "401" ]] || [[ "$error_msg" == *"auth"* ]] || [[ "$error_msg" == *"Unauthorized"* ]]; then
                 print_color "$RED" "$(get_string "DEEPLX_AUTH_ERROR" "EN")"
                 return 1
             else
@@ -167,35 +148,53 @@ call_deeplx_api() {
                 return 1
             fi
         fi
-        
-        # Extract translated text
-        local translated=$(echo "$response" | grep -o '"data":"[^"]*"' | head -1 | cut -d'"' -f4)
-        
+
+        # Extract translated text with jq
+        local translated=$(echo "$response" | jq -r '.data // empty' 2>/dev/null)
+
         if [[ -n "$translated" ]]; then
             echo "$translated"
             return 0
         fi
-        
+
         ((retry_count++))
     done
-    
+
     return 1
 }
 
 # Function to preserve markdown formatting
+# P0-2: Protect structural lines from translation.
+# Never translate: headings (^#{1,6} ), **Tags:**/**Description:**/**Prompt:** label lines,
+# fenced code blocks (between ``` fences). Translate only prose content.
 preserve_markdown_formatting() {
     local text="$1"
     local source_lang="$2"
     local target_lang="$3"
-    
-    # Extract markdown structure (headings, lists, etc.)
-    local lines=()
+
     local translated_lines=()
-    
+    local in_code_fence=false
+
     while IFS= read -r line; do
-        # Check if line is markdown element
-        if [[ "$line" =~ ^[#\*\-\+\ ]*$ ]] || [[ "$line" =~ ^[0-9]+\. ]] || [[ -z "$line" ]]; then
-            # Preserve empty lines and structure
+        # Check for code fence toggle
+        if [[ "$line" =~ ^\`\`\` ]]; then
+            in_code_fence=$([ "$in_code_fence" = true ] && echo false || echo true)
+            translated_lines+=("$line")
+            continue
+        fi
+
+        # Skip translation for structural lines:
+        # - Inside code fences
+        # - Headings (^#{1,6} )
+        # - Label lines (**Tags:**, **Description:**, **Prompt:**)
+        # - Empty lines
+        # - Lines with only markdown punctuation/space
+        if [[ "$in_code_fence" == true ]] \
+            || [[ "$line" =~ ^#{1,6}\ .* ]] \
+            || [[ "$line" =~ ^\*\*(Tags|Description|Prompt):\*\* ]] \
+            || [[ -z "$line" ]] \
+            || [[ "$line" =~ ^[#\*\-\+\ ]*$ ]] \
+            || [[ "$line" =~ ^[0-9]+\.\ *$ ]]; then
             translated_lines+=("$line")
         else
             # Translate content lines
@@ -204,7 +203,7 @@ preserve_markdown_formatting() {
             translated_lines+=("$translated")
         fi
     done <<< "$text"
-    
+
     printf '%s\n' "${translated_lines[@]}"
 }
 
