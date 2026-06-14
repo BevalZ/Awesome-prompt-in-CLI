@@ -1,5 +1,7 @@
 # Awesome Prompts for Academic Work
 
+[![CI](https://github.com/BevalZ/Awesome-prompt-in-CLI/actions/workflows/quality.yml/badge.svg)](https://github.com/BevalZ/Awesome-prompt-in-CLI/actions)
+
 A comprehensive collection of AI prompts specifically designed for academic research, writing, and analysis across multiple disciplines. This repository provides structured, high-quality prompts to enhance productivity in academic workflows.
 
 ## 🎭 Choose Your Path
@@ -224,6 +226,27 @@ This runs 10 automated tests covering:
 - Environment detection
 - Function exports
 - Integration testing
+
+### 🔍 Quality Checks
+
+This project includes automated quality checks via GitHub Actions CI:
+
+- **Lint**: Shellcheck analysis on all scripts
+- **Test**: Bats unit tests (18 tests covering critical paths)
+- **Validate**: Prompt consistency verification across 12 languages
+
+[![CI](https://github.com/BevalZ/Awesome-prompt-in-CLI/actions/workflows/quality.yml/badge.svg)](https://github.com/BevalZ/Awesome-prompt-in-CLI/actions)
+
+**Note**: A red badge indicates issues found during quality checks (linting warnings, test failures, or sync issues). This is a normal quality signal — check the [Actions page](https://github.com/BevalZ/Awesome-prompt-in-CLI/actions) for details.
+
+**Run checks locally**:
+```bash
+bash scripts/lint.sh    # Run shellcheck
+bash scripts/test.sh    # Run tests
+bash scripts/utils/validate_prompts_sync.sh  # Check prompt sync
+```
+
+See [docs/TESTING.md](docs/TESTING.md) for detailed testing documentation.
 
 
 
