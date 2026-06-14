@@ -4,6 +4,18 @@ Welcome to the Awesome Prompt CLI documentation! This directory contains compreh
 
 ## 📚 Core Documentation
 
+### [QUICK_REFERENCE.md](QUICK_REFERENCE.md)
+**CLI Command Quick Reference**
+
+Fast lookup for all CLI commands and common workflows.
+
+- All CLI tool commands with examples
+- Common workflows (search, add, translate, test)
+- Exit codes and troubleshooting
+- File locations
+
+**Start here if**: You need a quick command reference.
+
 ### [TESTING.md](TESTING.md)
 **Testing and Quality Assurance Guide**
 
@@ -30,6 +42,19 @@ Everything you need to know to contribute to this project.
 - Local-only contributions (no GitHub account needed)
 
 **Start here if**: You want to add prompts, fix bugs, or improve the codebase.
+
+### [RELEASING.md](RELEASING.md)
+**Release Workflow for Maintainers**
+
+How to create a new release of Awesome Prompt CLI.
+
+- Semantic versioning guidelines
+- CHANGELOG generation
+- Creating GitHub Releases
+- Pre-packaged assets
+- Version consistency checks
+
+**Start here if**: You're a maintainer preparing a release.
 
 ## 🛠️ Development Resources
 
@@ -72,13 +97,15 @@ Detailed Bash CLI coding standards (for developers):
 
 ### New Users
 1. Start with [README.md](../README.md) - Project overview
-2. Try the CLI: `bash main.sh`
-3. Search prompts: `bash scripts/search_prompts.sh -i`
+2. Check [QUICK_REFERENCE.md](QUICK_REFERENCE.md) - Command cheat sheet
+3. Try the CLI: `bash main.sh`
+4. Search prompts: `bash scripts/search_prompts.sh -i`
 
 ### Prompt Contributors
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md) - Setup and workflow
-2. Add prompts: `bash scripts/add_prompt.sh`
-3. Verify changes: `bash scripts/test.sh`
+2. Check [QUICK_REFERENCE.md](QUICK_REFERENCE.md) - Command reference
+3. Add prompts: `bash scripts/add_prompt.sh`
+4. Verify changes: `bash scripts/test.sh`
 
 ### Developers
 1. Read [CONTRIBUTING.md](CONTRIBUTING.md) - Environment setup
@@ -87,9 +114,10 @@ Detailed Bash CLI coding standards (for developers):
 4. Explore [.trellis/spec/bash-cli/](../.trellis/spec/bash-cli/) - Detailed specs
 
 ### Maintainers
-1. [CI Workflow](../.github/workflows/quality.yml) - Automated quality checks
-2. [development/](development/) - Internal notes
-3. [reports/](reports/) - Metrics and analysis
+1. [RELEASING.md](RELEASING.md) - Release workflow
+2. [CI Workflow](../.github/workflows/quality.yml) - Automated quality checks
+3. [development/](development/) - Internal notes
+4. [reports/](reports/) - Metrics and analysis
 
 ## 🔍 Finding Answers
 

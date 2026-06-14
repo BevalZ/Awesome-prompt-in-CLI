@@ -5,6 +5,20 @@
 
 set -euo pipefail
 
+# Script directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Handle --version flag
+if [[ "${1:-}" == "--version" ]] || [[ "${1:-}" == "-v" ]]; then
+    if [[ -f "$SCRIPT_DIR/VERSION" ]]; then
+        version=$(cat "$SCRIPT_DIR/VERSION")
+        echo "Awesome Prompt CLI v$version"
+    else
+        echo "Awesome Prompt CLI (version unknown)"
+    fi
+    exit 0
+fi
+
 # Colors for better UX
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -15,8 +29,6 @@ MAGENTA='\033[0;35m'
 BOLD='\033[1m'
 NC='\033[0m' # No Color
 
-# Script directory
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROFILE_FILE="$SCRIPT_DIR/Profiles/user_profile.conf"
 
 # Load cross-platform common library (read_profile_value, print_color, etc.)

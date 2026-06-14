@@ -54,3 +54,47 @@ jobs:
 
       - name: Validate prompt synchronization
         run: bash scripts/utils/validate_prompts_sync.sh
+
+  version-check:
+    name: Version Consistency Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0  # Fetch all history for tags
+
+      - name: Check VERSION vs git tag consistency
+        run: |
+          # Read VERSION file
+          if [[ ! -f VERSION ]]; then
+            echo "ERROR: VERSION file not found"
+            exit 1
+          fi
+
+          VERSION=$(cat VERSION)
+          echo "VERSION file: $VERSION"
+
+          # Get latest git tag (if any)
+          LATEST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+
+          if [[ -z "$LATEST_TAG" ]]; then
+            echo "No git tags found (pre-release). Skipping version check."
+            exit 0
+          fi
+
+          echo "Latest git tag: $LATEST_TAG"
+
+          # Compare (strip 'v' prefix from tag if present)
+          TAG_VERSION="${LATEST_TAG#v}"
+
+          if [[ "$VERSION" != "$TAG_VERSION" ]]; then
+            echo "ERROR: VERSION file ($VERSION) does not match latest git tag ($TAG_VERSION)"
+            echo ""
+            echo "Fix options:"
+            echo "  1. Update VERSION file: echo '$TAG_VERSION' > VERSION"
+            echo "  2. Create new tag: git tag v$VERSION && git push origin v$VERSION"
+            exit 1
+          fi
+
+          echo "✅ VERSION file matches git tag"
