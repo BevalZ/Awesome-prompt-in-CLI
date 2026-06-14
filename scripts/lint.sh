@@ -69,16 +69,19 @@ run_shellcheck() {
             local basename_file
             basename_file="$(basename "$file")"
 
-            # Run shellcheck (error + warning level, ignore info and style)
+            # Run shellcheck at warning severity (ignores info/style suggestions like
+            # SC2012 ls-vs-find and SC2162 read-without-r; those are stylistic, not bugs).
             # Excluded checks (pattern-level false positives in this codebase):
             #   SC2034: unused variable (too noisy, many intentional exports)
             #   SC2154: var referenced but not assigned (safe_read assigns by name,
             #           which the linter cannot statically detect)
-            if shellcheck -e SC2034 -e SC2154 "$file" 2>&1; then
+            local sc_output
+            if sc_output=$(shellcheck --severity=warning -e SC2034 -e SC2154 "$file" 2>&1); then
                 print_color "$GREEN" "  ✓ $basename_file"
                 ((clean_files++))
             else
                 print_color "$RED" "  ✗ $basename_file"
+                echo "$sc_output" | sed 's/^/      /'
                 has_issues=true
                 ((failed_files++))
             fi
