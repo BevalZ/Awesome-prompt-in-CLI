@@ -226,5 +226,21 @@ safe_read() {
     fi
 }
 
-# Export safe_read for use in other scripts
+# Check if jq is available (required for JSON processing)
+check_jq_dependency() {
+    if ! command -v jq >/dev/null 2>&1; then
+        echo "ERROR: jq is required but not found." >&2
+        echo "" >&2
+        echo "Install instructions:" >&2
+        echo "  Ubuntu/Debian: sudo apt-get install jq" >&2
+        echo "  macOS: brew install jq" >&2
+        echo "  Windows (Git Bash): Download from https://stedolan.github.io/jq/download/" >&2
+        echo "" >&2
+        return 1
+    fi
+    return 0
+}
+
+# Export functions for use in other scripts
 export -f safe_read
+export -f check_jq_dependency
