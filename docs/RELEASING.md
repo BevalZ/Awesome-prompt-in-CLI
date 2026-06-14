@@ -4,12 +4,40 @@ This document describes how to create a new release of Awesome Prompt CLI.
 
 ## Table of Contents
 
+- [Quick Start (Automated Release)](#quick-start-automated-release)
 - [Prerequisites](#prerequisites)
 - [Semantic Versioning](#semantic-versioning)
-- [Release Process](#release-process)
+- [Automated Release Process](#automated-release-process)
+- [Manual Release Process](#manual-release-process)
 - [CHANGELOG Generation](#changelog-generation)
 - [Creating Pre-packaged Assets](#creating-pre-packaged-assets)
 - [Post-Release Tasks](#post-release-tasks)
+
+---
+
+## Quick Start (Automated Release)
+
+**TL;DR for maintainers:**
+
+```bash
+# 1. Update VERSION and CHANGELOG
+echo "0.2.0" > VERSION
+bash scripts/draft_changelog.sh >> /tmp/draft.md  # Review and add to CHANGELOG.md
+git add VERSION CHANGELOG.md
+git commit -m "chore(release): prepare v0.2.0 release"
+
+# 2. Push and tag
+git push origin main
+git tag -a v0.2.0 -m "Release v0.2.0"
+git push origin v0.2.0
+
+# 3. GitHub Actions creates draft release automatically
+# 4. Go to GitHub Releases → Review draft → Publish
+```
+
+That's it! The rest is automated.
+
+---
 
 ## Prerequisites
 
@@ -42,7 +70,149 @@ MAJOR.MINOR.PATCH
 - **1.0.0** signifies API stability and backward compatibility commitment
 - Current project status: **0.1.0** (initial release, feature-complete but not yet stabilized)
 
-## Release Process
+---
+
+## Automated Release Process
+
+### Overview
+
+Since Phase 6, releases are **automated via GitHub Actions**:
+1. Push a git tag → GitHub Actions runs
+2. CI builds release assets (tarball, zip, checksums)
+3. CI extracts CHANGELOG for the version
+4. CI creates a **draft GitHub Release**
+5. **You review and publish** the draft manually
+
+### Step-by-Step (Automated)
+
+#### Step 1: Pre-Release Checklist
+
+Before creating a release, verify:
+
+- [ ] All CI checks pass (quality workflow is green)
+- [ ] VERSION file updated to new version
+- [ ] CHANGELOG.md updated with new version section
+- [ ] Documentation reflects current state
+- [ ] Tests pass locally: `bash scripts/lint.sh && bash scripts/test.sh`
+- [ ] Main branch clean (no uncommitted changes)
+
+#### Step 2: Update VERSION and CHANGELOG
+
+```bash
+# Update VERSION file
+echo "0.2.0" > VERSION
+
+# Generate CHANGELOG draft (helper tool)
+bash scripts/draft_changelog.sh
+
+# Review the draft output, then manually add to CHANGELOG.md
+# Edit CHANGELOG.md: Move [Unreleased] content to [0.2.0] section
+
+git add VERSION CHANGELOG.md
+git commit -m "chore(release): prepare v0.2.0 release"
+git push origin main
+```
+
+**CHANGELOG format** (Keep-a-Changelog):
+```markdown
+## [Unreleased]
+
+### Added
+- Placeholder for future changes
+
+## [0.2.0] - 2026-06-15
+
+### Added
+- New feature X
+- New feature Y
+
+### Fixed
+- Bug fix Z
+```
+
+#### Step 3: Create and Push Git Tag
+
+```bash
+# Create annotated tag
+git tag -a v0.2.0 -m "Release v0.2.0"
+
+# Push tag to trigger automated release workflow
+git push origin v0.2.0
+```
+
+**Automated workflow triggered**: `.github/workflows/release.yml`
+
+#### Step 4: Monitor GitHub Actions
+
+1. Go to **Actions** tab on GitHub
+2. Find the "Release" workflow run
+3. Wait for completion (~2-3 minutes)
+4. Check for errors (should see green checkmark)
+
+#### Step 5: Review and Publish Draft Release
+
+1. Go to **Releases** page: `https://github.com/BevalZ/Awesome-prompt-in-CLI/releases`
+2. Find the draft release (tag: v0.2.0)
+3. **Review**:
+   - Release notes (extracted from CHANGELOG)
+   - Assets: `.tar.gz`, `.zip`, `SHA256SUMS.txt`
+   - Version number matches VERSION file
+4. **Edit if needed**: Adjust release notes, add highlights
+5. **Publish release**: Click "Publish release"
+
+Done! Release is now public.
+
+### Manual Trigger (Testing)
+
+For testing or special cases, you can manually trigger the release workflow:
+
+1. Go to **Actions** → **Release** workflow
+2. Click "Run workflow"
+3. Enter git tag (e.g., `v0.2.0`)
+4. Click "Run workflow"
+
+This is useful for:
+- Testing the release process without pushing a tag
+- Re-running a failed release
+- Creating a release from a specific commit
+
+### Troubleshooting Automated Releases
+
+**Problem**: Workflow fails with "VERSION file does not match tag"
+
+**Solution**: Update VERSION file to match the tag:
+```bash
+echo "0.2.0" > VERSION
+git add VERSION
+git commit -m "fix: sync VERSION with tag v0.2.0"
+git push origin main
+```
+
+**Problem**: CHANGELOG extraction shows generic message
+
+**Solution**: Add the version section to CHANGELOG.md:
+```markdown
+## [0.2.0] - 2026-06-15
+
+### Added
+- Feature X
+```
+
+**Problem**: Assets not uploaded
+
+**Solution**: Check GitHub Actions logs for errors. Common issues:
+- Disk space (unlikely)
+- Permission issues (check workflow permissions)
+- Network errors (retry by re-running workflow)
+
+---
+
+## Manual Release Process
+
+**Note**: The manual process is now deprecated. Use the [Automated Release Process](#automated-release-process) instead.
+
+<details>
+<summary>Legacy Manual Process (for reference)</summary>
 
 ### Step 1: Update VERSION File
 
@@ -126,7 +296,58 @@ git push origin v0.2.0
 
 ## CHANGELOG Generation
 
-### Manual Method (Recommended for 0.x releases)
+### Automated Draft Generation (Recommended)
+
+Use the `scripts/draft_changelog.sh` helper tool to generate a Keep-a-Changelog format draft from Conventional Commits:
+
+```bash
+# Generate draft since last release
+bash scripts/draft_changelog.sh
+
+# Generate draft since specific tag
+bash scripts/draft_changelog.sh --since v0.1.0
+
+# Save to file for review
+bash scripts/draft_changelog.sh --output /tmp/changelog-draft.md
+```
+
+**How it works**:
+- Reads git commits since last tag
+- Parses Conventional Commits format (`type(scope): description`)
+- Maps commit types to Keep-a-Changelog categories:
+  - `feat:` → **Added**
+  - `fix:` → **Fixed**
+  - `docs:`, `refactor:`, `style:`, `perf:` → **Changed**
+  - `test:` → **Added** (tests)
+  - `ci:`, `build:`, `chore:` → **Changed** (build/CI)
+  - `security:` → **Security**
+  - `deprecate:` → **Deprecated**
+  - `remove:` → **Removed**
+- Detects breaking changes (`BREAKING CHANGE` in commit body)
+- Outputs markdown with commit links
+
+**Example output**:
+```markdown
+## [Unreleased]
+
+### Added
+- **search**: add fuzzy matching ([a1b2c3d](https://github.com/...))
+- Tests: add integration tests ([e4f5g6h](https://github.com/...))
+
+### Fixed
+- **install**: handle spaces in path ([i7j8k9l](https://github.com/...))
+
+### Changed
+- Documentation: update RELEASING.md ([m0n1o2p](https://github.com/...))
+```
+
+**Important**: This is a **DRAFT**. Always review and edit before adding to CHANGELOG.md:
+- Merge similar changes
+- Rewrite for clarity (user-facing language)
+- Remove internal/trivial changes
+- Add context for breaking changes
+
+### Manual Method (Alternative)
 
 Review recent commits and manually write change descriptions:
 
@@ -146,27 +367,49 @@ git log v0.1.0..HEAD --oneline --grep="^fix"
 
 ### Semi-automated Method (Future)
 
-For 1.0+ releases, consider using tools like [conventional-changelog](https://github.com/conventional-changelog/conventional-changelog):
+For 1.0+ releases, consider using tools like [conventional-changelog](https://github.com/conventional-changelog/conventional-changelog) or **[git-cliff](https://git-cliff.org/)** (Bash-friendly, zero Node.js dependency):
 
+**git-cliff** (Recommended for future automation):
 ```bash
-# Generate CHANGELOG from Conventional Commits (future enhancement)
-npm install -g conventional-changelog-cli
-conventional-changelog -p angular -i CHANGELOG.md -s
+# Install (one-time)
+# Ubuntu/Debian: apt install git-cliff
+# macOS: brew install git-cliff
+# Windows: scoop install git-cliff
+# Or download binary from: https://github.com/orhun/git-cliff/releases
+
+# Generate CHANGELOG with Keep-a-Changelog template
+git-cliff --tag v0.2.0 --output /tmp/changelog-draft.md
 ```
 
-**Note**: This project uses Conventional Commits, making automation easier in the future.
+**Note**: This project currently uses manual + draft_changelog.sh. git-cliff is optional for future enhancement.
 
 ## Creating Pre-packaged Assets
 
-### Source Code Tarball (Automatic)
+**Note**: Pre-packaged assets are **automatically created by GitHub Actions** when you push a tag. This section is for reference only.
 
-GitHub automatically generates these on release:
-- **Source code (zip)**: `Awesome-prompt-in-CLI-v0.2.0.zip`
-- **Source code (tar.gz)**: `Awesome-prompt-in-CLI-v0.2.0.tar.gz`
+### What's Included
 
-### Pre-packaged Bundle (Manual)
+The automated release workflow creates three assets:
 
-Create a single tarball with all scripts for easy distribution:
+1. **awesome-prompt-cli-vX.Y.Z.tar.gz** (Linux/macOS)
+2. **awesome-prompt-cli-vX.Y.Z.zip** (Windows)
+3. **SHA256SUMS.txt** (checksums for verification)
+
+### Asset Contents
+
+Each archive contains:
+- `scripts/` - All CLI tools
+- `Prompts/` - 113 prompts in 12 languages
+- `Profiles/` - User profile and language strings
+- `docs/` - Documentation
+- `main.sh`, `main.bat`, `main.ps1` - Launchers
+- `install.sh` - Installation script
+- `README.md`, `LICENSE`, `CHANGELOG.md`, `VERSION`
+- `.github/` - CI workflows (for reference)
+
+### Manual Asset Creation (Optional)
+
+If you need to create assets manually for testing:
 
 ```bash
 # Create release directory

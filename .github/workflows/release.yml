@@ -1,0 +1,143 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Git tag to release (e.g., v0.2.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write  # Required to create releases
+
+jobs:
+  release:
+    name: Create Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0  # Fetch all history for changelog extraction
+
+      - name: Get version from tag or input
+        id: get_version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            VERSION="${{ inputs.tag }}"
+          else
+            VERSION="${GITHUB_REF#refs/tags/}"
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "version_number=${VERSION#v}" >> $GITHUB_OUTPUT
+          echo "Release version: $VERSION"
+
+      - name: Verify VERSION file matches tag
+        run: |
+          VERSION_FILE=$(cat VERSION)
+          TAG_VERSION="${{ steps.get_version.outputs.version_number }}"
+
+          if [ "$VERSION_FILE" != "$TAG_VERSION" ]; then
+            echo "ERROR: VERSION file ($VERSION_FILE) does not match tag ($TAG_VERSION)"
+            echo "Please update VERSION file before creating release"
+            exit 1
+          fi
+
+          echo "✅ VERSION file matches tag: $VERSION_FILE"
+
+      - name: Extract CHANGELOG for version
+        id: changelog
+        run: |
+          VERSION="${{ steps.get_version.outputs.version_number }}"
+
+          # Extract the section for this version from CHANGELOG.md
+          # Format: ## [VERSION] - YYYY-MM-DD
+          if grep -q "## \[$VERSION\]" CHANGELOG.md; then
+            # Extract from version header to next version header or end
+            awk "/## \[$VERSION\]/,/## \[.*\]/ {
+              if (/## \[.*\]/ && !/## \[$VERSION\]/) exit;
+              print
+            }" CHANGELOG.md > /tmp/release-notes.md
+
+            echo "✅ Extracted CHANGELOG for version $VERSION"
+          else
+            echo "⚠️  Version $VERSION not found in CHANGELOG.md"
+            echo "Release $VERSION" > /tmp/release-notes.md
+            echo "" >> /tmp/release-notes.md
+            echo "See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for details." >> /tmp/release-notes.md
+          fi
+
+          # Output path for next step
+          echo "notes_file=/tmp/release-notes.md" >> $GITHUB_OUTPUT
+
+      - name: Build release assets
+        id: build_assets
+        run: |
+          VERSION="${{ steps.get_version.outputs.version }}"
+          ASSET_DIR="awesome-prompt-cli-${VERSION}"
+
+          echo "Building release assets for $VERSION..."
+
+          # Create temporary directory with all files
+          mkdir -p "$ASSET_DIR"
+
+          # Copy essential files
+          cp -r scripts/ Prompts/ Profiles/ docs/ "$ASSET_DIR/"
+          cp main.sh main.bat main.ps1 install.sh "$ASSET_DIR/"
+          cp README.md LICENSE CHANGELOG.md VERSION "$ASSET_DIR/"
+          cp -r .github/ "$ASSET_DIR/"  # Include CI workflows for reference
+
+          # Create tarball (for Linux/macOS)
+          tar -czf "${ASSET_DIR}.tar.gz" "$ASSET_DIR"
+          echo "✅ Created ${ASSET_DIR}.tar.gz"
+
+          # Create zip (for Windows)
+          zip -r "${ASSET_DIR}.zip" "$ASSET_DIR"
+          echo "✅ Created ${ASSET_DIR}.zip"
+
+          # Generate checksums
+          sha256sum "${ASSET_DIR}.tar.gz" "${ASSET_DIR}.zip" > SHA256SUMS.txt
+          echo "✅ Created SHA256SUMS.txt"
+
+          # Output asset paths
+          echo "tarball=${ASSET_DIR}.tar.gz" >> $GITHUB_OUTPUT
+          echo "zipfile=${ASSET_DIR}.zip" >> $GITHUB_OUTPUT
+          echo "checksums=SHA256SUMS.txt" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release (Draft)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.get_version.outputs.version }}
+          name: ${{ steps.get_version.outputs.version }}
+          body_path: ${{ steps.changelog.outputs.notes_file }}
+          draft: true  # Create as draft, requires manual publish
+          prerelease: false
+          files: |
+            ${{ steps.build_assets.outputs.tarball }}
+            ${{ steps.build_assets.outputs.zipfile }}
+            ${{ steps.build_assets.outputs.checksums }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Summary
+        run: |
+          echo "## ✅ Release Draft Created" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Version**: ${{ steps.get_version.outputs.version }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Status**: Draft (requires manual publish)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Next Steps" >> $GITHUB_STEP_SUMMARY
+          echo "1. Go to [Releases](https://github.com/${{ github.repository }}/releases)" >> $GITHUB_STEP_SUMMARY
+          echo "2. Review the draft release" >> $GITHUB_STEP_SUMMARY
+          echo "3. Edit release notes if needed" >> $GITHUB_STEP_SUMMARY
+          echo "4. Click **Publish release**" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Assets" >> $GITHUB_STEP_SUMMARY
+          echo "- ${{ steps.build_assets.outputs.tarball }}" >> $GITHUB_STEP_SUMMARY
+          echo "- ${{ steps.build_assets.outputs.zipfile }}" >> $GITHUB_STEP_SUMMARY
+          echo "- ${{ steps.build_assets.outputs.checksums }}" >> $GITHUB_STEP_SUMMARY
