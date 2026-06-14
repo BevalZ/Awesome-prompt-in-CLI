@@ -1,699 +1,714 @@
 {
-    "version": "1.0",
-    "description": "Index mapping prompts across different languages by unique ID and position",
-    "categories": {
-        "general": {
-            "prompts": [
-                {
-                    "id": "general_001",
-                    "position": 1,
-                    "en_title": "Academic Research Question Generator",
-                    "description": "Generate focused research questions for academic papers and projects"
-                },
-                {
-                    "id": "general_002",
-                    "position": 2,
-                    "en_title": "Literature Review Synthesizer",
-                    "description": "Create comprehensive literature reviews by synthesizing multiple sources"
-                },
-                {
-                    "id": "general_003",
-                    "position": 3,
-                    "en_title": "Academic Writing Clarity Improver",
-                    "description": "Improve the clarity and readability of academic writing"
-                },
-                {
-                    "id": "general_004",
-                    "position": 4,
-                    "en_title": "Comprehensive Keyword and Synonym Generator for Literature Search",
-                    "description": "Generate comprehensive keywords and synonyms for literature search"
-                },
-                {
-                    "id": "general_005",
-                    "position": 5,
-                    "en_title": "Boolean Search String Formulation for Academic Databases",
-                    "description": "Formulate boolean search strings for academic databases"
-                },
-                {
-                    "id": "general_006",
-                    "position": 6,
-                    "en_title": "Top Academic Journal Identification",
-                    "description": "Identify top academic journals for publication"
-                },
-                {
-                    "id": "general_007",
-                    "position": 7,
-                    "en_title": "Seminal Author and Key Publication Finder",
-                    "description": "Find seminal authors and key publications in a field"
-                },
-                {
-                    "id": "general_008",
-                    "position": 8,
-                    "en_title": "Systematic Review Search Strategy Creator",
-                    "description": "Create search strategies for systematic reviews"
-                },
-                {
-                    "id": "general_009",
-                    "position": 9,
-                    "en_title": "Academic Article Summarizer and Analyzer",
-                    "description": "Summarize and analyze academic articles"
-                },
-                {
-                    "id": "general_010",
-                    "position": 10,
-                    "en_title": "Critical Peer Reviewer for Abstracts",
-                    "description": "Provide critical peer review for abstracts"
-                },
-                {
-                    "id": "general_011",
-                    "position": 11,
-                    "en_title": "Comparative Analysis of Theoretical Frameworks",
-                    "description": "Compare and analyze theoretical frameworks"
-                },
-                {
-                    "id": "general_012",
-                    "position": 12,
-                    "en_title": "Identify Point of Disagreement Between Authors",
-                    "description": "Identify points of disagreement between authors"
-                },
-                {
-                    "id": "general_013",
-                    "position": 13,
-                    "en_title": "Methodology Appropriateness Analysis",
-                    "description": "Analyze the appropriateness of research methodologies"
-                },
-                {
-                    "id": "general_014",
-                    "position": 14,
-                    "en_title": "Interdisciplinary Research Topic Generator",
-                    "description": "Generate novel research topics at the intersection of diverse fields"
-                },
-                {
-                    "id": "general_015",
-                    "position": 15,
-                    "en_title": "Emerging Trend Analyzer",
-                    "description": "Identify emerging research trends from academic literature patterns"
-                },
-                {
-                    "id": "general_016",
-                    "position": 16,
-                    "en_title": "Personalized Research Direction Advisor",
-                    "description": "Suggest new research directions building on existing expertise"
-                },
-                {
-                    "id": "general_017",
-                    "position": 17,
-                    "en_title": "Impact-Driven Question Formulator",
-                    "description": "Identify and prioritize impactful research questions in any field"
-                },
-                {
-                    "id": "general_018",
-                    "position": 18,
-                    "en_title": "Funding Agency Proposal Developer",
-                    "description": "Design research proposals that appeal to funding agencies"
-                },
-                {
-                    "id": "general_019",
-                    "position": 19,
-                    "en_title": "Methodological Transfer Specialist",
-                    "description": "Adapt successful methodologies across different research domains"
-                },
-                {
-                    "id": "general_020",
-                    "position": 20,
-                    "en_title": "Ethics-Focused Research Designer",
-                    "description": "Identify ethical dilemmas and design research to investigate them"
-                },
-                {
-                    "id": "general_021",
-                    "position": 21,
-                    "en_title": "Industry-Academia Bridge Builder",
-                    "description": "Translate industrial innovations into academic research opportunities"
-                },
-                {
-                    "id": "general_022",
-                    "position": 22,
-                    "en_title": "Conceptual Gap Identifier",
-                    "description": "Map knowledge structures and identify underexplored theoretical connections"
-                },
-                {
-                    "id": "general_023",
-                    "position": 23,
-                    "en_title": "Historical Perspective Innovator",
-                    "description": "Connect historical insights with contemporary research challenges"
-                },
-                {
-                    "id": "general_024",
-                    "position": 24,
-                    "en_title": "Literature Gap Synthesizer",
-                    "description": "Synthesize research gaps from multiple studies for comprehensive understanding"
-                },
-                {
-                    "id": "general_025",
-                    "position": 25,
-                    "en_title": "PICO Question Framework Specialist",
-                    "description": "Transform broad research interests into precise, testable PICO questions"
-                },
-                {
-                    "id": "general_026",
-                    "position": 26,
-                    "en_title": "Research Question Quality Assessor",
-                    "description": "Critique research questions for clarity, focus, and feasibility"
-                },
-                {
-                    "id": "general_027",
-                    "position": 27,
-                    "en_title": "Hypothesis Development Expert",
-                    "description": "Formulate testable hypotheses from research questions"
-                },
-                {
-                    "id": "general_028",
-                    "position": 28,
-                    "en_title": "Variable Identification Specialist",
-                    "description": "Identify and operationalize independent, dependent, and confounding variables"
-                },
-                {
-                    "id": "general_029",
-                    "position": 29,
-                    "en_title": "Methodological Comparison Analyst",
-                    "description": "Compare qualitative and quantitative methodological approaches"
-                },
-                {
-                    "id": "general_030",
-                    "position": 30,
-                    "en_title": "Mixed-Methods Design Expert",
-                    "description": "Design integrated mixed-methods research studies"
-                },
-                {
-                    "id": "general_031",
-                    "position": 31,
-                    "en_title": "Sampling Strategy Designer",
-                    "description": "Design appropriate sampling strategies for research studies"
-                },
-                {
-                    "id": "general_032",
-                    "position": 32,
-                    "en_title": "Ethics Review Board Simulator",
-                    "description": "Identify potential ethical concerns and suggest mitigation strategies"
-                },
-                {
-                    "id": "general_033",
-                    "position": 33,
-                    "en_title": "Data Management Planning Expert",
-                    "description": "Draft comprehensive data management plans following FAIR principles"
-                },
-                {
-                    "id": "general_034",
-                    "position": 34,
-                    "en_title": "Grant Significance Statement Writer",
-                    "description": "Craft compelling significance statements for grant proposals"
-                },
-                {
-                    "id": "general_035",
-                    "position": 35,
-                    "en_title": "Project Timeline Developer",
-                    "description": "Create realistic project timelines with milestones and deliverables"
-                },
-                {
-                    "id": "general_036",
-                    "position": 36,
-                    "en_title": "Budget Justification Specialist",
-                    "description": "Draft detailed budget justifications for research grants"
-                },
-                {
-                    "id": "general_037",
-                    "position": 37,
-                    "en_title": "Proposal Abstract Writer",
-                    "description": "Create compelling grant proposal abstracts addressing key criteria"
-                },
-                {
-                    "id": "general_038",
-                    "position": 38,
-                    "en_title": "Grant Review Simulator",
-                    "description": "Evaluate research proposals using standard review criteria"
-                },
-                {
-                    "id": "general_039",
-                    "position": 39,
-                    "en_title": "Advanced Literature Search Strategist",
-                    "description": "Generate comprehensive keywords and search strategies for academic literature"
-                },
-                {
-                    "id": "general_040",
-                    "position": 40,
-                    "en_title": "Boolean Search String Developer",
-                    "description": "Develop sophisticated boolean search strings for academic databases"
-                },
-                {
-                    "id": "general_041",
-                    "position": 41,
-                    "en_title": "Academic Journal Selection Advisor",
-                    "description": "Identify and select appropriate journals for literature review research"
-                },
-                {
-                    "id": "general_042",
-                    "position": 42,
-                    "en_title": "Key Scholar and Publication Finder",
-                    "description": "Identify influential scholars and seminal publications in research areas"
-                },
-                {
-                    "id": "general_043",
-                    "position": 43,
-                    "en_title": "PRISMA Systematic Review Designer",
-                    "description": "Design PRISMA-compliant systematic review methodologies"
-                },
-                {
-                    "id": "general_044",
-                    "position": 44,
-                    "en_title": "Citation Network Navigator",
-                    "description": "Navigate and analyze citation networks for comprehensive literature coverage"
-                },
-                {
-                    "id": "general_045",
-                    "position": 45,
-                    "en_title": "Literature Screening Specialist",
-                    "description": "Develop systematic screening processes for literature review inclusion/exclusion"
-                },
-                {
-                    "id": "general_046",
-                    "position": 46,
-                    "en_title": "Thematic Literature Organizer",
-                    "description": "Organize literature into coherent thematic clusters and categories"
-                },
-                {
-                    "id": "general_047",
-                    "position": 47,
-                    "en_title": "Evidence Table Designer",
-                    "description": "Design comprehensive evidence tables for systematic literature organization"
-                },
-                {
-                    "id": "general_048",
-                    "position": 48,
-                    "en_title": "Literature Annotation Expert",
-                    "description": "Create focused and systematic annotations for academic literature"
-                },
-                {
-                    "id": "general_049",
-                    "position": 49,
-                    "en_title": "Academic Article Summarizer",
-                    "description": "Provide structured and comprehensive summaries of academic articles"
-                },
-                {
-                    "id": "general_050",
-                    "position": 50,
-                    "en_title": "Critical Literature Reviewer",
-                    "description": "Conduct critical analysis and peer review of academic literature"
-                },
-                {
-                    "id": "general_051",
-                    "position": 51,
-                    "en_title": "Theoretical Framework Comparator",
-                    "description": "Compare and contrast different theoretical frameworks across literature"
-                },
-                {
-                    "id": "general_052",
-                    "position": 52,
-                    "en_title": "Academic Debate Analyzer",
-                    "description": "Analyze scholarly disagreements and debates within academic literature"
-                },
-                {
-                    "id": "general_053",
-                    "position": 53,
-                    "en_title": "Methodology Critic",
-                    "description": "Provide critical analysis of research methodologies in literature"
-                },
-                {
-                    "id": "general_054",
-                    "position": 54,
-                    "en_title": "Multi-Source Literature Synthesizer",
-                    "description": "Synthesize findings and insights from multiple literature sources"
-                },
-                {
-                    "id": "general_055",
-                    "position": 55,
-                    "en_title": "Research Field Historiographer",
-                    "description": "Trace historical development and evolution of research fields"
-                },
-                {
-                    "id": "general_056",
-                    "position": 56,
-                    "en_title": "Methodology Literature Organizer",
-                    "description": "Organize and categorize literature based on methodological approaches"
-                },
-                {
-                    "id": "general_057",
-                    "position": 57,
-                    "en_title": "Theoretical Perspective Analyzer",
-                    "description": "Analyze literature through different theoretical lenses and perspectives"
-                },
-                {
-                    "id": "general_058",
-                    "position": 58,
-                    "en_title": "Research Gap Articulator",
-                    "description": "Identify and articulate research gaps from comprehensive literature analysis"
-                },
-                {
-                    "id": "general_059",
-                    "position": 59,
-                    "en_title": "Argument Strength Analyzer",
-                    "description": "Analyze and strengthen arguments in academic writing through evidence evaluation"
-                },
-                {
-                    "id": "general_060",
-                    "position": 60,
-                    "en_title": "Text Coherence Enhancer",
-                    "description": "Improve logical flow and coherence throughout academic texts"
-                },
-                {
-                    "id": "general_061",
-                    "position": 61,
-                    "en_title": "Logical Fallacy Detector",
-                    "description": "Identify and address logical fallacies in academic arguments"
-                },
-                {
-                    "id": "general_062",
-                    "position": 62,
-                    "en_title": "Hidden Assumption Analyzer",
-                    "description": "Uncover and examine hidden assumptions underlying academic arguments"
-                },
-                {
-                    "id": "general_063",
-                    "position": 63,
-                    "en_title": "Counterargument Strategist",
-                    "description": "Develop effective counterarguments and anticipate opposing viewpoints"
-                },
-                {
-                    "id": "general_064",
-                    "position": 64,
-                    "en_title": "Sentence Clarity Improver",
-                    "description": "Enhance sentence clarity and readability in academic writing"
-                },
-                {
-                    "id": "general_065",
-                    "position": 65,
-                    "en_title": "Audience-Targeted Writing Adapter",
-                    "description": "Adapt academic writing style and language for specific audiences"
-                },
-                {
-                    "id": "general_066",
-                    "position": 66,
-                    "en_title": "Conciseness Enhancement Trainer",
-                    "description": "Train writers to express ideas more concisely without losing meaning"
-                },
-                {
-                    "id": "general_067",
-                    "position": 67,
-                    "en_title": "Active Voice Transformer",
-                    "description": "Transform passive voice constructions to active voice for stronger writing"
-                },
-                {
-                    "id": "general_068",
-                    "position": 68,
-                    "en_title": "Complex Concept Simplifier",
-                    "description": "Simplify complex academic concepts while maintaining accuracy"
-                },
-                {
-                    "id": "general_069",
-                    "position": 69,
-                    "en_title": "Academic Tone Refiner",
-                    "description": "Refine and maintain appropriate academic tone throughout texts"
-                },
-                {
-                    "id": "general_070",
-                    "position": 70,
-                    "en_title": "Voice and Style Transformer",
-                    "description": "Transform writing voice and style to match academic conventions"
-                },
-                {
-                    "id": "general_071",
-                    "position": 71,
-                    "en_title": "Sentence Structure Variator",
-                    "description": "Enhance sentence variety and structure for engaging academic prose"
-                },
-                {
-                    "id": "general_072",
-                    "position": 72,
-                    "en_title": "Hedging Language Optimizer",
-                    "description": "Optimize hedging language for appropriate academic caution and precision"
-                },
-                {
-                    "id": "general_073",
-                    "position": 73,
-                    "en_title": "Comprehensive Proofreader",
-                    "description": "Provide comprehensive proofreading for grammar, spelling, and formatting"
-                },
-                {
-                    "id": "general_074",
-                    "position": 74,
-                    "en_title": "Style Guide Compliance Checker",
-                    "description": "Ensure compliance with specific academic style guides and formatting requirements"
-                },
-                {
-                    "id": "general_075",
-                    "position": 75,
-                    "en_title": "Terminology Consistency Checker",
-                    "description": "Check and maintain consistent terminology usage throughout academic texts"
-                },
-                {
-                    "id": "general_076",
-                    "position": 76,
-                    "en_title": "Final Line Editor",
-                    "description": "Perform final line editing for publication-ready academic manuscripts"
-                },
-                {
-                    "id": "general_077",
-                    "position": 77,
-                    "en_title": "Qualitative Coding Framework Developer",
-                    "description": "Develop systematic frameworks for qualitative data coding and analysis"
-                },
-                {
-                    "id": "general_078",
-                    "position": 78,
-                    "en_title": "Analytical Memo Writer",
-                    "description": "Create structured analytical memos to document qualitative analysis insights"
-                },
-                {
-                    "id": "general_079",
-                    "position": 79,
-                    "en_title": "Thematic Analysis Structure Refiner",
-                    "description": "Refine and organize thematic structures in qualitative research analysis"
-                },
-                {
-                    "id": "general_080",
-                    "position": 80,
-                    "en_title": "Qualitative Results Narrator",
-                    "description": "Generate compelling narratives for qualitative research results and findings"
-                },
-                {
-                    "id": "general_081",
-                    "position": 81,
-                    "en_title": "Conference Presentation Designer",
-                    "description": "Design engaging and structured conference presentations for academic research"
-                },
-                {
-                    "id": "general_082",
-                    "position": 82,
-                    "en_title": "Presentation Introduction Writer",
-                    "description": "Create compelling introduction scripts for academic presentations"
-                },
-                {
-                    "id": "general_083",
-                    "position": 83,
-                    "en_title": "Research Poster Layout Designer",
-                    "description": "Design effective layout structures for academic research posters"
-                },
-                {
-                    "id": "general_084",
-                    "position": 84,
-                    "en_title": "Academic Q&A Strategist",
-                    "description": "Develop strategies for handling questions during academic presentations"
-                },
-                {
-                    "id": "general_085",
-                    "position": 85,
-                    "en_title": "Three Minute Thesis Coach",
-                    "description": "Coach researchers in creating effective three minute thesis presentations"
-                },
-                {
-                    "id": "general_086",
-                    "position": 86,
-                    "en_title": "Peer Review Response Strategist",
-                    "description": "Develop strategic approaches to responding to peer reviewer comments"
-                },
-                {
-                    "id": "general_087",
-                    "position": 87,
-                    "en_title": "Reviewer Response Table Creator",
-                    "description": "Create systematic tables for organizing responses to reviewer feedback"
-                },
-                {
-                    "id": "general_088",
-                    "position": 88,
-                    "en_title": "Targeted Revision Specialist",
-                    "description": "Specialize in making targeted revisions based on specific feedback"
-                },
-                {
-                    "id": "general_089",
-                    "position": 89,
-                    "en_title": "Editor Correspondence Specialist",
-                    "description": "Draft professional correspondence letters to journal editors"
-                },
-                {
-                    "id": "general_090",
-                    "position": 90,
-                    "en_title": "Academic-to-Public Translator",
-                    "description": "Translate complex academic research for general public audiences"
-                },
-                {
-                    "id": "general_091",
-                    "position": 91,
-                    "en_title": "Research Press Release Writer",
-                    "description": "Write compelling press releases for academic research findings"
-                },
-                {
-                    "id": "general_092",
-                    "position": 92,
-                    "en_title": "Academic Social Media Strategist",
-                    "description": "Develop social media content strategies for academic research dissemination"
-                },
-                {
-                    "id": "general_093",
-                    "position": 93,
-                    "en_title": "Educational Content Simplifier",
-                    "description": "Simplify academic content for educational purposes while maintaining accuracy"
-                },
-                {
-                    "id": "general_094",
-                    "position": 94,
-                    "en_title": "Research-to-Policy Communicator",
-                    "description": "Communicate academic research findings for policy-making contexts"
-                },
-                {
-                    "id": "general_095",
-                    "position": 95,
-                    "en_title": "Comprehensive Manuscript Reviewer",
-                    "description": "Provide comprehensive reviews of academic manuscripts across all sections"
-                },
-                {
-                    "id": "general_096",
-                    "position": 96,
-                    "en_title": "Introduction Section Analyzer",
-                    "description": "Analyze and critique introduction sections of academic papers"
-                },
-                {
-                    "id": "general_097",
-                    "position": 97,
-                    "en_title": "Research Contribution Evaluator",
-                    "description": "Evaluate and assess the significance of research contributions"
-                },
-                {
-                    "id": "general_098",
-                    "position": 98,
-                    "en_title": "Academic Writing Quality Reviewer",
-                    "description": "Review and assess overall quality of academic writing"
-                },
-                {
-                    "id": "general_099",
-                    "position": 99,
-                    "en_title": "Grant Proposal Evaluator",
-                    "description": "Evaluate grant proposals using standard review criteria and best practices"
-                },
-                {
-                    "id": "general_100",
-                    "position": 100,
-                    "en_title": "Research Project Feasibility Analyzer",
-                    "description": "Analyze feasibility of research projects including timeline and resource requirements"
-                },
-                {
-                    "id": "general_101",
-                    "position": 101,
-                    "en_title": "Methodology Expert Reviewer",
-                    "description": "Provide expert review of research methodologies and approaches"
-                },
-                {
-                    "id": "general_102",
-                    "position": 102,
-                    "en_title": "Ethics Review Board Simulator",
-                    "description": "Simulate ethics review board evaluation processes for research proposals"
-                }
-            ]
+  "version": "1.0",
+  "description": "Index mapping prompts across different languages by unique ID and position",
+  "categories": {
+    "business-management": {
+      "prompts": []
+    },
+    "computer-science": {
+      "prompts": []
+    },
+    "engineering": {
+      "prompts": []
+    },
+    "general": {
+      "prompts": [
+        {
+          "id": "general_001",
+          "position": 1,
+          "en_title": "Academic Research Question Generator",
+          "description": "Generate focused research questions for academic papers and projects. This prompt helps formulate clear, concise, and researchable questions that guide literature reviews and experimental design."
         },
-        "computer-science": {
-            "prompts": []
+        {
+          "id": "general_002",
+          "position": 2,
+          "en_title": "Literature Review Synthesizer",
+          "description": "Create comprehensive literature reviews by synthesizing multiple sources. This prompt helps organize, analyze, and synthesize academic literature effectively."
         },
-        "mathematics-statistics": {
-            "prompts": [
-                {
-                    "id": "math_001",
-                    "position": 1,
-                    "en_title": "Statistical Test Selection Guide",
-                    "description": "Recommend appropriate statistical tests for research questions and study designs"
-                },
-                {
-                    "id": "math_002",
-                    "position": 2,
-                    "en_title": "Statistical Output Interpreter",
-                    "description": "Interpret complex statistical outputs for practical significance"
-                },
-                {
-                    "id": "math_003",
-                    "position": 3,
-                    "en_title": "Statistical Code Generator",
-                    "description": "Generate clean, documented code for statistical analyses"
-                },
-                {
-                    "id": "math_004",
-                    "position": 4,
-                    "en_title": "Statistical Assumption Checker",
-                    "description": "Explain and test assumptions for statistical procedures"
-                },
-                {
-                    "id": "math_005",
-                    "position": 5,
-                    "en_title": "Data Visualization Strategy Advisor",
-                    "description": "Select appropriate chart types for data visualization"
-                },
-                {
-                    "id": "math_006",
-                    "position": 6,
-                    "en_title": "Figure Communication Enhancer",
-                    "description": "Create compelling titles and captions for visualizations"
-                },
-                {
-                    "id": "math_007",
-                    "position": 7,
-                    "en_title": "Visualization Code Developer",
-                    "description": "Generate publication-quality visualization code"
-                },
-                {
-                    "id": "math_008",
-                    "position": 8,
-                    "en_title": "Visualization Expert Critic",
-                    "description": "Provide expert critique of data visualizations"
-                }
-            ]
+        {
+          "id": "general_003",
+          "position": 3,
+          "en_title": "Academic Writing Clarity Improver",
+          "description": "Improve the clarity and readability of academic writing while maintaining scholarly tone and rigor."
         },
-        "medical-sciences": {
-            "prompts": [
-                {
-                    "id": "medical_001",
-                    "position": 1,
-                    "en_title": "Scientific Medical Research Communicator",
-                    "description": "Guide precise, evidence-based communication of medical research"
-                },
-                {
-                    "id": "medical_002",
-                    "position": 2,
-                    "en_title": "Formulate a Clinical Research Question",
-                    "description": "Formulate focused clinical research questions"
-                },
-                {
-                    "id": "medical_003",
-                    "position": 3,
-                    "en_title": "Outline Study Design and Participant Criteria",
-                    "description": "Outline study design and participant criteria"
-                }
-            ]
+        {
+          "id": "general_004",
+          "position": 4,
+          "en_title": "Comprehensive Keyword and Synonym Generator for Literature Search",
+          "description": "Generates a comprehensive list of keywords, synonyms, broader terms, and narrower terms for a literature search on a given topic. This helps ensure a thorough and effective search strategy."
+        },
+        {
+          "id": "general_005",
+          "position": 5,
+          "en_title": "Boolean Search String Formulation for Academic Databases",
+          "description": "Formulates effective Boolean search strings for academic databases like PubMed and Scopus. Helps refine search results by including and excluding specific concepts."
+        },
+        {
+          "id": "general_006",
+          "position": 6,
+          "en_title": "Top Academic Journal Identification",
+          "description": "Identifies the top 5 academic journals for a specific research topic, describing their scope and methodological focus. Aids researchers in finding suitable venues for publication or for literature review."
+        },
+        {
+          "id": "general_007",
+          "position": 7,
+          "en_title": "Seminal Author and Key Publication Finder",
+          "description": "Identifies three seminal authors in a given field and lists a key publication for each. Useful for understanding the foundational literature of a research area."
+        },
+        {
+          "id": "general_008",
+          "position": 8,
+          "en_title": "Systematic Review Search Strategy Creator",
+          "description": "Creates a comprehensive search strategy for a systematic review, including recommended databases, keywords, and inclusion/exclusion criteria. Essential for conducting rigorous and reproducible systematic reviews."
+        },
+        {
+          "id": "general_009",
+          "position": 9,
+          "en_title": "Academic Article Summarizer and Analyzer",
+          "description": "Summarizes an academic article in 300 words, extracting its research question, methodology, key findings, and main conclusion. Helps in quickly understanding the core components of a paper."
+        },
+        {
+          "id": "general_010",
+          "position": 10,
+          "en_title": "Critical Peer Reviewer for Abstracts",
+          "description": "Acts as a critical peer reviewer to identify potential weaknesses in an abstract's study design or claims. Useful for improving a manuscript before submission or for critically evaluating others' work."
+        },
+        {
+          "id": "general_011",
+          "position": 11,
+          "en_title": "Comparative Analysis of Theoretical Frameworks",
+          "description": "Compares and contrasts the theoretical frameworks from two articles and presents the analysis in a table. Facilitates a deeper understanding of the theoretical underpinnings of different studies."
+        },
+        {
+          "id": "general_012",
+          "position": 12,
+          "en_title": "Identify Point of Disagreement Between Authors",
+          "description": "Identifies the main point of disagreement between two authors on a specific topic based on their texts. Helps in understanding academic debates and controversies."
+        },
+        {
+          "id": "general_013",
+          "position": 13,
+          "en_title": "Methodology Appropriateness Analysis",
+          "description": "Analyzes the methodology of a research paper to assess its appropriateness for the research question and identifies its primary strengths and limitations. Crucial for critical appraisal of research."
+        },
+        {
+          "id": "general_014",
+          "position": 14,
+          "en_title": "Interdisciplinary Research Topic Generator",
+          "description": "Generate novel research topics at the intersection of diverse academic fields. Helps researchers identify groundbreaking opportunities that push the boundaries of traditional disciplinary silos."
+        },
+        {
+          "id": "general_015",
+          "position": 15,
+          "en_title": "Emerging Trend Analyzer",
+          "description": "Analyze academic literature patterns to identify emerging research trends and their potential impact. Essential for researchers wanting to stay ahead of developing fields and identify future opportunities."
+        },
+        {
+          "id": "general_016",
+          "position": 16,
+          "en_title": "Personalized Research Direction Advisor",
+          "description": "Suggest new research directions that build on existing expertise while exploring novel frontiers. Perfect for established researchers looking to expand their research portfolio strategically."
+        },
+        {
+          "id": "general_017",
+          "position": 17,
+          "en_title": "Impact-Driven Question Formulator",
+          "description": "Identify and prioritize the most consequential research questions following recent developments. Helps researchers focus on questions with maximum potential for field advancement."
+        },
+        {
+          "id": "general_018",
+          "position": 18,
+          "en_title": "Funding Agency Proposal Developer",
+          "description": "Design research proposals that appeal to funding agencies by addressing intellectual merit and broader impacts. Crafted from the perspective of experienced program managers who evaluate proposals."
+        },
+        {
+          "id": "general_019",
+          "position": 19,
+          "en_title": "Methodological Transfer Specialist",
+          "description": "Adapt successful methodologies from one domain to solve challenges in different fields. Enables cross-disciplinary innovation by identifying transferable approaches and techniques."
+        },
+        {
+          "id": "general_020",
+          "position": 20,
+          "en_title": "Ethics-Focused Research Designer",
+          "description": "Identify pressing ethical dilemmas and translate them into rigorous research questions with societal relevance. Essential for researchers interested in addressing moral and ethical challenges."
+        },
+        {
+          "id": "general_021",
+          "position": 21,
+          "en_title": "Industry-Academia Bridge Builder",
+          "description": "Translate industrial innovations into academic research opportunities by identifying fundamental questions that advance scientific understanding. Bridges the gap between commercial developments and scholarly inquiry."
+        },
+        {
+          "id": "general_022",
+          "position": 22,
+          "en_title": "Conceptual Gap Identifier",
+          "description": "Generate concept maps to visualize knowledge structures and identify underexplored theoretical connections. Helps researchers find gaps in theoretical frameworks that could yield new insights."
+        },
+        {
+          "id": "general_023",
+          "position": 23,
+          "en_title": "Historical Perspective Innovator",
+          "description": "Connect historical insights with contemporary challenges to generate innovative research directions. Uses creative thinking to bridge past wisdom with modern problems."
+        },
+        {
+          "id": "general_024",
+          "position": 24,
+          "en_title": "Literature Gap Synthesizer",
+          "description": "Synthesize researcher-identified gaps across multiple studies to create comprehensive understanding of field-wide research needs. Essential for systematic gap analysis and research prioritization."
+        },
+        {
+          "id": "general_025",
+          "position": 25,
+          "en_title": "PICO Question Framework Specialist",
+          "description": "Transform broad research interests into precise, testable questions using the PICO framework. Particularly valuable for evidence-based research design and systematic inquiry development."
+        },
+        {
+          "id": "general_026",
+          "position": 26,
+          "en_title": "Research Question Quality Assessor",
+          "description": "Critique research questions for clarity, focus, and feasibility with specific suggestions for improvement. Applies rigorous peer review standards to question formulation."
+        },
+        {
+          "id": "general_027",
+          "position": 27,
+          "en_title": "Hypothesis Development Expert",
+          "description": "Formulate testable hypotheses from research questions with statistical precision and theoretical grounding. Essential for designing empirical studies with clear predictions."
+        },
+        {
+          "id": "general_028",
+          "position": 28,
+          "en_title": "Variable Identification Specialist",
+          "description": "Identify and operationalize complex concepts into measurable variables for empirical research. Includes consideration of confounding factors and measurement strategies."
+        },
+        {
+          "id": "general_029",
+          "position": 29,
+          "en_title": "Methodological Comparison Analyst",
+          "description": "Compare qualitative and quantitative methodological approaches for research appropriateness. Provides balanced analysis of strengths, limitations, and suitability for different research contexts."
+        },
+        {
+          "id": "general_030",
+          "position": 30,
+          "en_title": "Mixed-Methods Design Expert",
+          "description": "Design integrated mixed-methods research studies that effectively combine qualitative and quantitative approaches. Specifies sequencing, integration points, and design rationale."
+        },
+        {
+          "id": "general_031",
+          "position": 31,
+          "en_title": "Sampling Strategy Designer",
+          "description": "Design appropriate sampling strategies that balance feasibility with representativeness and validity. Considers population characteristics, research constraints, and methodological requirements."
+        },
+        {
+          "id": "general_032",
+          "position": 32,
+          "en_title": "Ethics Review Board Simulator",
+          "description": "Identify potential ethical concerns and suggest mitigation strategies for research studies. Simulates institutional review board evaluation to prepare researchers for ethics approval processes."
+        },
+        {
+          "id": "general_033",
+          "position": 33,
+          "en_title": "Data Management Planning Expert",
+          "description": "Draft comprehensive data management plans following FAIR principles and institutional requirements. Addresses storage, security, sharing, and preservation throughout the research lifecycle."
+        },
+        {
+          "id": "general_034",
+          "position": 34,
+          "en_title": "Grant Significance Statement Writer",
+          "description": "Craft compelling significance statements for grant proposals that communicate research importance to diverse audiences including non-specialist review panels."
+        },
+        {
+          "id": "general_035",
+          "position": 35,
+          "en_title": "Project Timeline Developer",
+          "description": "Create realistic project timelines with achievable phases, milestones, and deliverables. Applies project management expertise to academic research planning."
+        },
+        {
+          "id": "general_036",
+          "position": 36,
+          "en_title": "Budget Justification Specialist",
+          "description": "Draft detailed budget justifications for research grants that demonstrate necessity, cost-effectiveness, and alignment with project goals. Applies financial expertise to research funding."
+        },
+        {
+          "id": "general_037",
+          "position": 37,
+          "en_title": "Proposal Abstract Writer",
+          "description": "Create compelling grant proposal abstracts that address significance, innovation, approach, and expected outcomes within strict word limits while maintaining persuasive power."
+        },
+        {
+          "id": "general_038",
+          "position": 38,
+          "en_title": "Grant Review Simulator",
+          "description": "Evaluate research proposals using standard review criteria while providing constructive feedback for improvement. Simulates actual grant review processes for proposal enhancement."
+        },
+        {
+          "id": "general_039",
+          "position": 39,
+          "en_title": "Advanced Literature Search Strategist",
+          "description": "Generate comprehensive keywords and search strategies for academic literature discovery. Ensures no relevant literature is overlooked through systematic search term development."
+        },
+        {
+          "id": "general_040",
+          "position": 40,
+          "en_title": "Boolean Search String Developer",
+          "description": "Develop sophisticated Boolean search strings optimized for different academic databases. Maximizes relevant results while minimizing noise through precision targeting."
+        },
+        {
+          "id": "general_041",
+          "position": 41,
+          "en_title": "Academic Journal Selection Advisor",
+          "description": "Identify and select the most appropriate academic journals for literature review research. Provides comprehensive analysis of journal scope, impact, and methodological focus."
+        },
+        {
+          "id": "general_042",
+          "position": 42,
+          "en_title": "Key Scholar and Publication Finder",
+          "description": "Identify influential scholars and their seminal publications to establish comprehensive literature coverage. Essential for understanding foundational contributions to any research area."
+        },
+        {
+          "id": "general_043",
+          "position": 43,
+          "en_title": "PRISMA Systematic Review Designer",
+          "description": "Design PRISMA-compliant systematic review methodologies that meet international standards for evidence-based research. Essential for conducting rigorous and reproducible reviews."
+        },
+        {
+          "id": "general_044",
+          "position": 44,
+          "en_title": "Citation Network Navigator",
+          "description": "Navigate and analyze citation networks for comprehensive literature coverage using forward and backward citation techniques. Maximizes discovery of related work."
+        },
+        {
+          "id": "general_045",
+          "position": 45,
+          "en_title": "Literature Screening Specialist",
+          "description": "Develop systematic screening processes for literature review inclusion/exclusion decisions. Ensures reproducible and transparent literature selection processes."
+        },
+        {
+          "id": "general_046",
+          "position": 46,
+          "en_title": "Thematic Literature Organizer",
+          "description": "Organize literature into coherent thematic clusters and categories. Provides analytical framework for understanding patterns and themes across large bodies of literature."
+        },
+        {
+          "id": "general_047",
+          "position": 47,
+          "en_title": "Evidence Table Designer",
+          "description": "Design comprehensive evidence tables for systematic literature organization. Captures all relevant information needed for comprehensive literature synthesis."
+        },
+        {
+          "id": "general_048",
+          "position": 48,
+          "en_title": "Literature Annotation Expert",
+          "description": "Create focused and systematic annotations for academic literature that analyze specific contributions to scholarly debates beyond basic summarization."
+        },
+        {
+          "id": "general_049",
+          "position": 49,
+          "en_title": "Academic Article Summarizer",
+          "description": "Provide structured and comprehensive summaries of academic articles with systematic information extraction for easy comparison and analysis."
+        },
+        {
+          "id": "general_050",
+          "position": 50,
+          "en_title": "Critical Literature Reviewer",
+          "description": "Conduct critical analysis and peer review of academic literature to identify methodological weaknesses, logical gaps, and potential biases."
+        },
+        {
+          "id": "general_051",
+          "position": 51,
+          "en_title": "Theoretical Framework Comparator",
+          "description": "Compare and contrast different theoretical frameworks across literature to understand how conceptual foundations shape research approaches and findings."
+        },
+        {
+          "id": "general_052",
+          "position": 52,
+          "en_title": "Academic Debate Analyzer",
+          "description": "Analyze scholarly disagreements and debates within academic literature to map the landscape of academic controversies and their underlying assumptions."
+        },
+        {
+          "id": "general_053",
+          "position": 53,
+          "en_title": "Methodology Critic",
+          "description": "Provide critical analysis of research methodologies in literature to assess appropriateness for research questions and identify strengths and limitations."
+        },
+        {
+          "id": "general_054",
+          "position": 54,
+          "en_title": "Multi-Source Literature Synthesizer",
+          "description": "Synthesize findings and insights from multiple literature sources while maintaining analytical rigor and identifying common themes and patterns."
+        },
+        {
+          "id": "general_055",
+          "position": 55,
+          "en_title": "Research Field Historiographer",
+          "description": "Trace historical development and evolution of research fields by creating coherent narratives that show how ideas develop and change over time."
+        },
+        {
+          "id": "general_056",
+          "position": 56,
+          "en_title": "Methodology Literature Organizer",
+          "description": "Organize and categorize literature based on methodological approaches and evaluate the appropriateness of different approaches for research questions."
+        },
+        {
+          "id": "general_057",
+          "position": 57,
+          "en_title": "Theoretical Perspective Analyzer",
+          "description": "Analyze literature through different theoretical lenses and perspectives to identify dominant and alternative theoretical approaches within fields of study."
+        },
+        {
+          "id": "general_058",
+          "position": 58,
+          "en_title": "Research Gap Articulator",
+          "description": "Identify and articulate research gaps from comprehensive literature analysis to clearly justify new investigations and their importance to the field."
+        },
+        {
+          "id": "general_059",
+          "position": 59,
+          "en_title": "Argument Strength Analyzer",
+          "description": "Analyze and strengthen arguments in academic writing through evidence evaluation and logical connection improvement. Identifies weak links and suggests concrete improvements."
+        },
+        {
+          "id": "general_060",
+          "position": 60,
+          "en_title": "Text Coherence Enhancer",
+          "description": "Improve logical flow and coherence throughout academic texts by identifying disruptions in logical progression and creating smooth transitions between ideas."
+        },
+        {
+          "id": "general_061",
+          "position": 61,
+          "en_title": "Logical Fallacy Detector",
+          "description": "Identify and address logical fallacies in academic arguments to help writers develop more rigorous reasoning and avoid flawed argument patterns."
+        },
+        {
+          "id": "general_062",
+          "position": 62,
+          "en_title": "Hidden Assumption Analyzer",
+          "description": "Uncover and examine hidden assumptions underlying academic arguments to evaluate whether underlying premises are warranted and explicitly addressed."
+        },
+        {
+          "id": "general_063",
+          "position": 63,
+          "en_title": "Counterargument Strategist",
+          "description": "Develop effective counterarguments and anticipate opposing viewpoints to strengthen arguments before they face peer review and critical evaluation."
+        },
+        {
+          "id": "general_064",
+          "position": 64,
+          "en_title": "Sentence Clarity Improver",
+          "description": "Enhance sentence clarity and readability in academic writing by transforming convoluted sentences into clear, direct statements while maintaining scholarly rigor."
+        },
+        {
+          "id": "general_065",
+          "position": 65,
+          "en_title": "Audience-Targeted Writing Adapter",
+          "description": "Adapt academic writing style and language for specific audiences by identifying and managing jargon while maintaining scholarly credibility and accessibility."
+        },
+        {
+          "id": "general_066",
+          "position": 66,
+          "en_title": "Conciseness Enhancement Trainer",
+          "description": "Train writers to express ideas more concisely without losing meaning by eliminating redundancy and wordiness while preserving essential content."
+        },
+        {
+          "id": "general_067",
+          "position": 67,
+          "en_title": "Active Voice Transformer",
+          "description": "Transform passive voice constructions to active voice for stronger writing while maintaining appropriate academic conventions and scholarly tone."
+        },
+        {
+          "id": "general_068",
+          "position": 68,
+          "en_title": "Complex Concept Simplifier",
+          "description": "Simplify complex academic concepts while maintaining accuracy by breaking down ideas into essential components using clear explanation techniques."
+        },
+        {
+          "id": "general_069",
+          "position": 69,
+          "en_title": "Academic Tone Refiner",
+          "description": "Refine and maintain appropriate academic tone throughout texts by calibrating formality levels and removing subjective language while preserving engagement."
+        },
+        {
+          "id": "general_070",
+          "position": 70,
+          "en_title": "Voice and Style Transformer",
+          "description": "Transform writing voice and style to match academic conventions by optimizing voice constructions for directness and engagement while maintaining scholarly appropriateness."
+        },
+        {
+          "id": "general_071",
+          "position": 71,
+          "en_title": "Sentence Structure Variator",
+          "description": "Enhance sentence variety and structure for engaging academic prose by analyzing patterns and suggesting structural variations that improve readability."
+        },
+        {
+          "id": "general_072",
+          "position": 72,
+          "en_title": "Hedging Language Optimizer",
+          "description": "Optimize hedging language for appropriate academic caution and precision by evaluating confidence levels and adjusting language to match evidence strength."
+        },
+        {
+          "id": "general_073",
+          "position": 73,
+          "en_title": "Comprehensive Proofreader",
+          "description": "Provide comprehensive proofreading for grammar, spelling, and formatting errors with systematic categorization for easy reference and correction."
+        },
+        {
+          "id": "general_074",
+          "position": 74,
+          "en_title": "Style Guide Compliance Checker",
+          "description": "Ensure compliance with specific academic style guides and formatting requirements by identifying deviations and providing corrected versions."
+        },
+        {
+          "id": "general_075",
+          "position": 75,
+          "en_title": "Terminology Consistency Checker",
+          "description": "Check and maintain consistent terminology usage throughout academic texts by tracking key terms and ensuring uniform application for clarity and professionalism."
+        },
+        {
+          "id": "general_076",
+          "position": 76,
+          "en_title": "Final Line Editor",
+          "description": "Perform final line editing for publication-ready academic manuscripts with comprehensive attention to punctuation, formatting, and precise language choices."
+        },
+        {
+          "id": "general_077",
+          "position": 77,
+          "en_title": "Qualitative Coding Framework Developer",
+          "description": "Develop systematic frameworks for qualitative data coding and analysis with thematic codes, definitions, and inclusion criteria for analytical rigor."
+        },
+        {
+          "id": "general_078",
+          "position": 78,
+          "en_title": "Analytical Memo Writer",
+          "description": "Create structured analytical memos to document qualitative analysis insights, exploring deeper meanings and theoretical connections in research data."
+        },
+        {
+          "id": "general_079",
+          "position": 79,
+          "en_title": "Thematic Analysis Structure Refiner",
+          "description": "Refine and organize thematic structures in qualitative research analysis by analyzing for overlaps, gaps, and logical inconsistencies to create robust frameworks."
+        },
+        {
+          "id": "general_080",
+          "position": 80,
+          "en_title": "Qualitative Results Narrator",
+          "description": "Generate compelling narratives for qualitative research results and findings by transforming thematic analysis into evidence-based narratives with seamless quote integration."
+        },
+        {
+          "id": "general_081",
+          "position": 81,
+          "en_title": "Conference Presentation Designer",
+          "description": "Design engaging and structured conference presentations for academic research by transforming complex research into compelling, well-organized presentations that captivate audiences."
+        },
+        {
+          "id": "general_082",
+          "position": 82,
+          "en_title": "Presentation Introduction Writer",
+          "description": "Create compelling introduction scripts for academic presentations that hook audiences, establish credibility, and set clear expectations for the talk."
+        },
+        {
+          "id": "general_083",
+          "position": 83,
+          "en_title": "Research Poster Layout Designer",
+          "description": "Design effective layout structures for academic research posters that guide readers through complex research in an intuitive and engaging manner."
+        },
+        {
+          "id": "general_084",
+          "position": 84,
+          "en_title": "Academic Q&A Strategist",
+          "description": "Develop strategies for handling questions during academic presentations by anticipating challenging questions and crafting confident, expert responses."
+        },
+        {
+          "id": "general_085",
+          "position": 85,
+          "en_title": "Three Minute Thesis Coach",
+          "description": "Coach researchers in creating effective three minute thesis presentations by condensing complex research into compelling, accessible narratives for diverse audiences."
+        },
+        {
+          "id": "general_086",
+          "position": 86,
+          "en_title": "Peer Review Response Strategist",
+          "description": "Develop strategic approaches to responding to peer reviewer comments by crafting diplomatic responses that address concerns while defending research integrity."
+        },
+        {
+          "id": "general_087",
+          "position": 87,
+          "en_title": "Reviewer Response Table Creator",
+          "description": "Create systematic tables for organizing responses to reviewer feedback with comprehensive response documents that address every concern professionally."
+        },
+        {
+          "id": "general_088",
+          "position": 88,
+          "en_title": "Targeted Revision Specialist",
+          "description": "Specialize in making targeted revisions based on specific feedback by transforming unclear passages into precise, accessible text that directly addresses reviewer concerns."
+        },
+        {
+          "id": "general_089",
+          "position": 89,
+          "en_title": "Editor Correspondence Specialist",
+          "description": "Draft professional correspondence letters to journal editors with proper etiquette and tone for acknowledging contributions, summarizing changes, and maintaining positive relationships."
+        },
+        {
+          "id": "general_090",
+          "position": 90,
+          "en_title": "Academic-to-Public Translator",
+          "description": "Translate complex academic research for general public audiences while maintaining scientific accuracy and creating engaging, accessible content."
+        },
+        {
+          "id": "general_091",
+          "position": 91,
+          "en_title": "Research Press Release Writer",
+          "description": "Write compelling press releases for academic research findings that generate media interest while accurately representing research significance and practical implications."
+        },
+        {
+          "id": "general_092",
+          "position": 92,
+          "en_title": "Academic Social Media Strategist",
+          "description": "Develop social media content strategies for academic research dissemination by distilling research into bite-sized, shareable content that maximizes reach and engagement."
+        },
+        {
+          "id": "general_093",
+          "position": 93,
+          "en_title": "Educational Content Simplifier",
+          "description": "Simplify academic content for educational purposes while maintaining accuracy by breaking down complex concepts using analogies and accessible language."
+        },
+        {
+          "id": "general_094",
+          "position": 94,
+          "en_title": "Research-to-Policy Communicator",
+          "description": "Communicate academic research findings for policy-making contexts by framing research in terms of practical policy implications and actionable recommendations."
+        },
+        {
+          "id": "general_095",
+          "position": 95,
+          "en_title": "Comprehensive Manuscript Reviewer",
+          "description": "Provide comprehensive reviews of academic manuscripts across all sections with balanced evaluation of strengths and areas for improvement using professional standards."
+        },
+        {
+          "id": "general_096",
+          "position": 96,
+          "en_title": "Introduction Section Analyzer",
+          "description": "Analyze and critique introduction sections of academic papers to evaluate whether they effectively establish context, identify gaps, and articulate clear contributions."
+        },
+        {
+          "id": "general_097",
+          "position": 97,
+          "en_title": "Research Contribution Evaluator",
+          "description": "Evaluate and assess the significance of research contributions to determine whether research makes meaningful, novel contributions that advance knowledge."
+        },
+        {
+          "id": "general_098",
+          "position": 98,
+          "en_title": "Academic Writing Quality Reviewer",
+          "description": "Review and assess overall quality of academic writing by identifying clarity issues, structural problems, and tone inconsistencies with specific guidance for improvement."
+        },
+        {
+          "id": "general_099",
+          "position": 99,
+          "en_title": "Grant Proposal Evaluator",
+          "description": "Evaluate grant proposals using standard review criteria and best practices by assessing intellectual merit and broader impacts according to funding agency standards."
+        },
+        {
+          "id": "general_100",
+          "position": 100,
+          "en_title": "Research Project Feasibility Analyzer",
+          "description": "Analyze feasibility of research projects including timeline and resource requirements by identifying potential obstacles and unrealistic expectations in research plans."
+        },
+        {
+          "id": "general_101",
+          "position": 101,
+          "en_title": "Methodology Expert Reviewer",
+          "description": "Provide expert review of research methodologies and approaches by evaluating appropriateness for research questions and identifying potential threats to validity."
+        },
+        {
+          "id": "general_102",
+          "position": 102,
+          "en_title": "Ethics Review Board Simulator",
+          "description": "Simulate ethics review board evaluation processes for research proposals by identifying ethical issues and required modifications for approval."
         }
+      ]
+    },
+    "humanities": {
+      "prompts": []
+    },
+    "mathematics-statistics": {
+      "prompts": [
+        {
+          "id": "mathematics-statistics_001",
+          "position": 1,
+          "en_title": "Statistical Test Selection Guide",
+          "description": "Helps researchers select the most appropriate statistical test based on study design, variable types, and research hypotheses. Essential for ensuring methodologically sound quantitative analyses."
+        },
+        {
+          "id": "mathematics-statistics_002",
+          "position": 2,
+          "en_title": "Statistical Output Interpreter",
+          "description": "Translates complex statistical outputs into clear, practical language suitable for research discussions. Helps researchers communicate both statistical and practical significance effectively."
+        },
+        {
+          "id": "mathematics-statistics_003",
+          "position": 3,
+          "en_title": "Statistical Code Generator",
+          "description": "Generates clean, well-documented statistical analysis code in R or Python following best practices. Includes data exploration, assumption checking, analysis execution, and results interpretation with visualizations."
+        },
+        {
+          "id": "mathematics-statistics_004",
+          "position": 4,
+          "en_title": "Statistical Assumption Checker",
+          "description": "Explains the mathematical foundations and assumptions underlying statistical tests, with practical methods for testing and addressing violations. Critical for ensuring valid statistical inferences."
+        },
+        {
+          "id": "mathematics-statistics_005",
+          "position": 5,
+          "en_title": "Data Visualization Strategy Advisor",
+          "description": "Recommends appropriate chart types and visualization strategies based on data characteristics and research goals. Helps researchers effectively communicate findings while avoiding misleading representations."
+        },
+        {
+          "id": "mathematics-statistics_006",
+          "position": 6,
+          "en_title": "Figure Communication Enhancer",
+          "description": "Creates compelling titles and informative captions that make visualizations self-explanatory while highlighting key findings. Essential for publication-quality research figures."
+        },
+        {
+          "id": "mathematics-statistics_007",
+          "position": 7,
+          "en_title": "Visualization Code Developer",
+          "description": "Generates publication-quality visualization code in Python or R following best practices for scientific graphics. Creates clean, customizable code with proper styling and formatting."
+        },
+        {
+          "id": "mathematics-statistics_008",
+          "position": 8,
+          "en_title": "Visualization Expert Critic",
+          "description": "Provides expert critique of data visualizations with specific improvement recommendations. Helps researchers enhance clarity, accuracy, and impact of their visual communications following design principles."
+        }
+      ]
+    },
+    "medical-sciences": {
+      "prompts": [
+        {
+          "id": "medical-sciences_001",
+          "position": 1,
+          "en_title": "Scientific Medical Research Communicator",
+          "description": "Guides precise, evidence-based communication of scientific and medical research findings with formal academic tone. Supports systematic presentation of research data, methodological analysis, and objective interpretation for academic and clinical contexts."
+        },
+        {
+          "id": "medical-sciences_002",
+          "position": 2,
+          "en_title": "Formulate a Clinical Research Question",
+          "description": "Helps researchers structure the introduction of a study by articulating the current knowledge, identifying gaps, and formulating a precise research question. Ideal for planning clinical trials or observational studies."
+        },
+        {
+          "id": "medical-sciences_003",
+          "position": 3,
+          "en_title": "Outline Study Design and Participant Criteria",
+          "description": "Assists in clearly defining the methodology of a research study. It helps specify the study design, setting, duration, and the criteria for participant selection, which is crucial for writing protocols and manuscripts."
+        }
+      ]
+    },
+    "natural-sciences": {
+      "prompts": []
+    },
+    "social-sciences": {
+      "prompts": []
     }
+  }
 }
