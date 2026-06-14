@@ -48,13 +48,15 @@ generate_category_entry() {
         return 1
     fi
     
-    local prompt_count=$(count_prompts "$file")
+    local prompt_count
+    prompt_count="$(count_prompts "$file")"
     
     echo "    \"$category\": {"
     echo "      \"prompts\": ["
     
     if [ "$prompt_count" -gt 0 ]; then
-        local titles=$(extract_prompt_titles "$file")
+        local titles
+        titles="$(extract_prompt_titles "$file")"
         local position=1
         
         while IFS= read -r title; do
@@ -66,7 +68,8 @@ generate_category_entry() {
             fi
             
             # Generate ID
-            local id_num=$(printf "%03d" "$position")
+            local id_num
+            id_num="$(printf "%03d" "$position")"
             local id="${prefix}_${id_num}"
             
             echo "        {"
@@ -98,7 +101,8 @@ main() {
     
     echo -e "${BOLD}Categories to synchronize:${NC}"
     for cat in "${missing_cats[@]}"; do
-        local count=$(count_prompts "${PROMPTS_DIR}/EN/${cat}.md")
+        local count
+        count="$(count_prompts "${PROMPTS_DIR}/EN/${cat}.md")"
         echo -e "${GREEN}✓${NC} ${cat}: ${count} prompts"
     done
     
@@ -121,7 +125,8 @@ main() {
     
     local total=0
     for cat in "${missing_cats[@]}"; do
-        local count=$(count_prompts "${PROMPTS_DIR}/EN/${cat}.md")
+        local count
+        count="$(count_prompts "${PROMPTS_DIR}/EN/${cat}.md")"
         echo "- ${cat}: ${count} prompts"
         ((total += count))
     done

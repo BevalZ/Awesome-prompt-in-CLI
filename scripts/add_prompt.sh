@@ -37,7 +37,8 @@ command_exists() {
 
 # Function to check dependencies
 check_dependencies() {
-    local os=$(detect_os)
+    local os
+    os="$(detect_os)"
     local missing_deps=()
     local warnings=()
     

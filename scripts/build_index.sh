@@ -87,7 +87,8 @@ extract_prompts_from_markdown() {
             # Save previous prompt if exists
             if [[ -n "$title" ]]; then
                 ((position++))
-                local padded_position=$(printf "%03d" "$position")
+                local padded_position
+                padded_position="$(printf "%03d" "$position")"
                 local id="${category}_${padded_position}"
 
                 # Validate description exists
@@ -125,7 +126,8 @@ extract_prompts_from_markdown() {
     # Save last prompt
     if [[ -n "$title" ]]; then
         ((position++))
-        local padded_position=$(printf "%03d" "$position")
+        local padded_position
+        padded_position="$(printf "%03d" "$position")"
         local id="${category}_${padded_position}"
 
         if [[ -z "$description" ]]; then
@@ -156,7 +158,8 @@ build_index() {
     fi
 
     # Initialize index structure using temp file
-    local temp_index=$(mktemp)
+    local temp_index
+    temp_index="$(mktemp)"
     jq -n '{
         version: "1.0",
         description: "Index mapping prompts across different languages by unique ID and position",
@@ -172,7 +175,8 @@ build_index() {
             continue
         fi
 
-        local category=$(basename "$md_file" .md)
+        local category
+        category="$(basename "$md_file" .md)"
         print_color "$BLUE" "  Processing: $category"
 
         # Validate markdown structure
@@ -189,15 +193,18 @@ build_index() {
         fi
 
         # Extract prompts
-        local prompts_json=$(extract_prompts_from_markdown "$md_file" "$category")
-        local prompt_count=$(echo "$prompts_json" | jq 'length')
+        local prompts_json
+        prompts_json="$(extract_prompts_from_markdown "$md_file" "$category")"
+        local prompt_count
+        prompt_count="$(echo "$prompts_json" | jq 'length')"
         # Remove whitespace from count
         prompt_count=$(echo "$prompt_count" | tr -d '[:space:]')
 
         print_color "$GREEN" "    ✓ Extracted $prompt_count prompts"
 
         # Add to index using temp file to avoid arg length limits
-        local temp_prompts=$(mktemp)
+        local temp_prompts
+        temp_prompts="$(mktemp)"
         echo "$prompts_json" > "$temp_prompts"
 
         jq --arg cat "$category" \

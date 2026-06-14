@@ -49,15 +49,22 @@ source "$SCRIPT_DIR/Profiles/language_strings.sh" 2>/dev/null || true
 # Function to print header
 print_header() {
     clear
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
-    local title=$(get_string "MAIN_TITLE" "$interface_lang")
-    local subtitle=$(get_string "MAIN_SUBTITLE" "$interface_lang")
-    local subtitle2=$(get_string "MAIN_SUBTITLE2" "$interface_lang")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
+    local title
+    title="$(get_string "MAIN_TITLE" "$interface_lang")"
+    local subtitle
+    subtitle="$(get_string "MAIN_SUBTITLE" "$interface_lang")"
+    local subtitle2
+    subtitle2="$(get_string "MAIN_SUBTITLE2" "$interface_lang")"
     
     # Calculate dynamic width based on content using display width
-    local title_len=$(get_display_width "$title")
-    local subtitle_len=$(get_display_width "$subtitle")
-    local subtitle2_len=$(get_display_width "$subtitle2")
+    local title_len
+    title_len="$(get_display_width "$title")"
+    local subtitle_len
+    subtitle_len="$(get_display_width "$subtitle")"
+    local subtitle2_len
+    subtitle2_len="$(get_display_width "$subtitle2")"
     
     # Find the longest line and add padding
     local max_len=$((title_len > subtitle_len ? title_len : subtitle_len))
@@ -132,7 +139,8 @@ print_header() {
 
 # Function to show main menu
 show_main_menu() {
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     print_color "$CYAN" "$(get_string "AVAILABLE_TOOLS" "$interface_lang")"
     echo ""
@@ -166,13 +174,15 @@ show_main_menu() {
 # Function to show statistics
 show_statistics() {
     # Save current shell options
-    local old_opts=$(set +o)
+    local old_opts
+    old_opts="$(set +o)"
     
     # Disable strict error handling for this function
     set +euo pipefail
     
     print_header
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     print_color "$BOLD$CYAN" "$(get_string "STATS_MENU_TITLE" "$interface_lang")"
     echo ""
     
@@ -200,8 +210,10 @@ show_statistics() {
         [[ -f "$file" ]] || continue
         
         ((total_files++))
-        local category=$(basename "$file" .md)
-        local title=$(head -n 1 "$file" | sed 's/^# //')
+        local category
+        category="$(basename "$file" .md)"
+        local title
+        title="$(head -n 1 "$file" | sed 's/^# //')"
         
         # Count prompts
         local prompt_count=0
@@ -256,7 +268,8 @@ show_statistics() {
     # Add return to main menu option
     print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo ""
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     print_color "$GREEN" "  1. $(get_string "RETURN_TO_MAIN" "$interface_lang")"
     print_color "$GREEN" "  2. $(get_string "VIEW_STATS_AGAIN" "$interface_lang")"
     echo ""
@@ -285,7 +298,8 @@ show_statistics() {
 show_documentation_menu() {
     while true; do
         print_header
-        local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+        local interface_lang
+        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
         
         print_color "$BOLD$CYAN" "$(get_string "DOC_MENU_TITLE" "$interface_lang")"
         echo ""
@@ -368,7 +382,8 @@ show_documentation_menu() {
 # Function to show quick start guide
 show_quick_start_guide() {
     print_header
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     print_color "$BOLD$CYAN" "$(get_string "QUICK_START_TITLE" "$interface_lang")"
     echo ""
@@ -401,7 +416,8 @@ show_quick_start_guide() {
 # Function to show tools overview
 show_tools_overview() {
     print_header
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     print_color "$BOLD$CYAN" "$(get_string "TOOLS_OVERVIEW_TITLE" "$interface_lang")"
     echo ""
@@ -437,7 +453,8 @@ show_tools_overview() {
 # Function to show structure and format guide
 show_structure_and_format() {
     print_header
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     print_color "$BOLD$CYAN" "$(get_string "STRUCTURE_FORMAT_TITLE" "$interface_lang")"
     echo ""
@@ -476,7 +493,8 @@ show_structure_and_format() {
 # Function to show command help
 show_command_help() {
     print_header
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     print_color "$BOLD$CYAN" "$(get_string "COMMAND_HELP_TITLE" "$interface_lang")"
     echo ""
@@ -514,7 +532,8 @@ show_command_help() {
 # Function to show languages and categories guide
 show_languages_categories_guide() {
     print_header
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     print_color "$BOLD$CYAN" "$(get_string "LANGUAGES_GUIDE_TITLE" "$interface_lang")"
     echo ""
@@ -550,7 +569,8 @@ show_languages_categories_guide() {
 # Function to show smart navigation guide
 show_smart_navigation_guide() {
     print_header
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     print_color "$BOLD$CYAN" "$(get_string "SMART_NAV_TITLE" "$interface_lang")"
     echo ""
@@ -593,8 +613,10 @@ show_smart_navigation_guide() {
 show_deeplx_menu() {
     while true; do
         print_header
-        local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
-        local deeplx_enabled=$(read_profile_value "DEEPLX_API_ENABLED" "false")
+        local interface_lang
+        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
+        local deeplx_enabled
+        deeplx_enabled="$(read_profile_value "DEEPLX_API_ENABLED" "false")"
         
         print_color "$BOLD$CYAN" "$(get_string "DEEPLX_TRANSLATION_TITLE" "$interface_lang")"
         echo ""
@@ -709,7 +731,8 @@ show_deeplx_menu() {
 show_translation_menu() {
     while true; do
         print_header
-        local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+        local interface_lang
+        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
         
         print_color "$BOLD$CYAN" "$(get_string "TRANSLATION_MENU_TITLE" "$interface_lang")"
         echo ""
@@ -898,7 +921,8 @@ main() {
                 # Search options menu
                 while true; do
                     print_header
-                    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+                    local interface_lang
+                    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
                     
                     print_color "$BOLD$CYAN" "$(get_string "SEARCH_MENU_TITLE" "$interface_lang")"
                     echo ""
@@ -985,7 +1009,8 @@ main() {
 # Show welcome message on first run
 show_welcome() {
     # Check if welcome should be shown based on profile
-    local show_welcome_setting=$(read_profile_value "SHOW_WELCOME" "true")
+    local show_welcome_setting
+    show_welcome_setting="$(read_profile_value "SHOW_WELCOME" "true")"
     
     if [[ "${1:-}" != "--no-welcome" ]] && [[ "$show_welcome_setting" == "true" ]]; then
         print_header

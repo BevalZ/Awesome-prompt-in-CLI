@@ -85,7 +85,8 @@ check_index_freshness() {
         if [[ ! -f "$md_file" ]]; then
             continue
         fi
-        local count=$(grep -c "^### " "$md_file" 2>/dev/null || echo "0")
+        local count
+        count="$(grep -c "^### " "$md_file" 2>/dev/null || echo "0")"
         count=$(echo "$count" | tr -d '[:space:]')
         if [[ "$count" =~ ^[0-9]+$ ]]; then
             en_count=$((en_count + count))
@@ -93,7 +94,8 @@ check_index_freshness() {
     done
 
     # Count index prompts
-    local index_count=$(jq '[.categories[].prompts | length] | add // 0' "$INDEX_FILE" 2>/dev/null || echo "0")
+    local index_count
+    index_count="$(jq '[.categories[].prompts | length] | add // 0' "$INDEX_FILE" 2>/dev/null || echo "0")"
     index_count=$(echo "$index_count" | tr -d '[:space:]')
 
     echo "EN markdown prompts: $en_count" | tee -a "$OUTPUT_FILE"
@@ -119,6 +121,7 @@ validate_language_sync() {
     print_header "2. Multilingual Sync Validation"
 
     # Extract categories from index
+    # shellcheck disable=SC2207  # intentional word-splitting to build array
     local categories=($(jq -r '.categories | keys[]' "$INDEX_FILE" 2>/dev/null || echo ""))
 
     if [[ ${#categories[@]} -eq 0 ]]; then
@@ -134,7 +137,8 @@ validate_language_sync() {
         echo -e "${BOLD}Category: $category${NC}" | tee -a "$OUTPUT_FILE"
 
         # Get expected count from index
-        local expected_count=$(jq -r ".categories.\"$category\".prompts | length" "$INDEX_FILE" 2>/dev/null || echo "0")
+        local expected_count
+        expected_count="$(jq -r ".categories.\"$category\".prompts | length" "$INDEX_FILE" 2>/dev/null || echo "0")"
 
         if [[ "$expected_count" -eq 0 ]]; then
             print_color "$YELLOW" "  ⚠️  Category is empty in index"
@@ -164,7 +168,8 @@ validate_language_sync() {
             fi
 
             # Count prompts in file
-            local actual_count=$(grep -c "^### " "$md_file" 2>/dev/null || echo "0")
+            local actual_count
+            actual_count="$(grep -c "^### " "$md_file" 2>/dev/null || echo "0")"
             actual_count=$(echo "$actual_count" | tr -d '[:space:]')
 
             if [[ "$actual_count" -eq "$expected_count" ]]; then

@@ -33,7 +33,8 @@ source "$SCRIPT_LIB"
 
 # Function to get prompts directory based on interface language
 get_prompts_directory() {
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     local lang_dir="$SCRIPT_DIR/Prompts/$interface_lang"
 
     # Check if the language directory exists, fallback to EN if not
@@ -84,7 +85,8 @@ add_search_results() {
 
 # Function to show usage
 show_usage() {
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     print_color "$BLUE" "$(get_string "SEARCH_TOOL_TITLE" "$interface_lang")"
     echo ""
@@ -108,7 +110,8 @@ show_usage() {
 
 # Function to list categories
 list_categories() {
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     print_color "$BLUE" "$(get_string "AVAILABLE_CATEGORIES" "$interface_lang")"
     echo ""
@@ -121,8 +124,10 @@ list_categories() {
     local count=1
     for file in "$PROMPTS_DIR"/*.md; do
         if [[ -f "$file" ]]; then
-            local category=$(basename "$file" .md)
-            local title=$(head -n 1 "$file" | sed 's/^# //')
+            local category
+            category="$(basename "$file" .md)"
+            local title
+            title="$(head -n 1 "$file" | sed 's/^# //')"
             printf "%2d. %-25s %s\n" "$count" "$category" "($title)"
             ((count++))
         fi
@@ -134,7 +139,8 @@ list_categories() {
 browse_category_prompts() {
     local category_name="$1"
     local category_file="$PROMPTS_DIR/$category_name.md"
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     if [[ ! -f "$category_file" ]]; then
         print_color "$RED" "$(get_string "ERROR_CATEGORY_FILE_NOT_FOUND" "$interface_lang") $category_file"
@@ -148,7 +154,8 @@ browse_category_prompts() {
     echo ""
     
     # Get all prompts in the category
-    local prompts_data=$(grep -n "^### " "$category_file" 2>/dev/null || echo "")
+    local prompts_data
+    prompts_data="$(grep -n "^### " "$category_file" 2>/dev/null || echo "")"
     
     if [[ -z "$prompts_data" ]]; then
         print_color "$YELLOW" "$(get_string "NO_PROMPTS_FOUND_CATEGORY" "$interface_lang")"
@@ -157,7 +164,8 @@ browse_category_prompts() {
         echo ""
     else
         # Count total prompts
-        local total_prompts=$(echo "$prompts_data" | wc -l | tr -d ' ')
+        local total_prompts
+        total_prompts="$(echo "$prompts_data" | wc -l | tr -d ' ')"
         print_color "$GREEN" "$(get_string "FOUND_PROMPTS_IN" "$interface_lang") $category_name $(get_string "FOUND_PROMPTS_IN_SUFFIX" "$interface_lang") $total_prompts $(get_string "PROMPTS_SUFFIX" "$interface_lang")"
         echo ""
         
@@ -165,27 +173,33 @@ browse_category_prompts() {
         local prompt_count=1
         while IFS= read -r prompt_line; do
             if [[ -n "$prompt_line" ]]; then
-                local line_num=$(echo "$prompt_line" | cut -d: -f1)
-                local prompt_title=$(echo "$prompt_line" | cut -d: -f2-)
+                local line_num
+                line_num="$(echo "$prompt_line" | cut -d: -f1)"
+                local prompt_title
+                prompt_title="$(echo "$prompt_line" | cut -d: -f2-)"
                 
                 # Extract prompt section
                 local next_prompt_line=$((line_num + 100))
-                local prompt_section=$(sed -n "${line_num},${next_prompt_line}p" "$category_file")
+                local prompt_section
+                prompt_section="$(sed -n "${line_num},${next_prompt_line}p" "$category_file")"
                 
                 # Display prompt information
                 printf "%2d. %s\n" "$prompt_count" "$prompt_title"
                 
                 # Show tags if available
-                local tags_line=$(echo "$prompt_section" | grep -m 1 "^\*\*Tags:\*\*" || echo "")
+                local tags_line
+                tags_line="$(echo "$prompt_section" | grep -m 1 "^\*\*Tags:\*\*" || echo "")"
                 if [[ -n "$tags_line" ]]; then
                     print_color "$YELLOW" "   🏷️  $tags_line"
                 fi
                 
                 # Show description if available
-                local desc_line=$(echo "$prompt_section" | grep -m 1 "^\*\*Description:\*\*" || echo "")
+                local desc_line
+                desc_line="$(echo "$prompt_section" | grep -m 1 "^\*\*Description:\*\*" || echo "")"
                 if [[ -n "$desc_line" ]]; then
                     # Remove the **Description:** prefix and show the actual description
-                    local description=$(echo "$desc_line" | sed 's/^\*\*Description:\*\* //')
+                    local description
+                    description="$(echo "$desc_line" | sed 's/^\*\*Description:\*\* //')"
                     print_color "$MAGENTA" "   📝 $description"
                 fi
                 
@@ -215,12 +229,15 @@ browse_category_prompts() {
                     
                     if [[ "$prompt_selection" =~ ^[0-9]+$ ]] && [[ $prompt_selection -ge 1 ]] && [[ $prompt_selection -le $total_prompts ]]; then
                         # Find the selected prompt
-                        local selected_line=$(echo "$prompts_data" | sed -n "${prompt_selection}p")
-                        local line_num=$(echo "$selected_line" | cut -d: -f1)
+                        local selected_line
+                        selected_line="$(echo "$prompts_data" | sed -n "${prompt_selection}p")"
+                        local line_num
+                        line_num="$(echo "$selected_line" | cut -d: -f1)"
                         
                         # Set up search results arrays for the copy language functionality
                         clear_search_results
-                        local prompt_title=$(echo "$selected_line" | cut -d: -f2-)
+                        local prompt_title
+                        prompt_title="$(echo "$selected_line" | cut -d: -f2-)"
                         add_search_results "$prompt_title" "$category_file" "$line_num"
                         
                         # Clear and show prompt details
@@ -231,28 +248,32 @@ browse_category_prompts() {
                         
                         # Extract and display full prompt
                         local next_prompt_line=$((line_num + 100))
-                        local full_prompt=$(sed -n "${line_num},${next_prompt_line}p" "$category_file")
+                        local full_prompt
+                        full_prompt="$(sed -n "${line_num},${next_prompt_line}p" "$category_file")"
                         
                         # Display the prompt
                         print_color "$CYAN" "$(echo \"$selected_line\" | cut -d: -f2-)"
                         echo ""
                         
                         # Show tags
-                        local tags_line=$(echo "$full_prompt" | grep -m 1 "^\*\*Tags:\*\*" || echo "")
+                        local tags_line
+                        tags_line="$(echo "$full_prompt" | grep -m 1 "^\*\*Tags:\*\*" || echo "")"
                         if [[ -n "$tags_line" ]]; then
                             print_color "$YELLOW" "$tags_line"
                             echo ""
                         fi
                         
                         # Show description
-                        local desc_line=$(echo "$full_prompt" | grep -m 1 "^\*\*Description:\*\*" || echo "")
+                        local desc_line
+                        desc_line="$(echo "$full_prompt" | grep -m 1 "^\*\*Description:\*\*" || echo "")"
                         if [[ -n "$desc_line" ]]; then
                             echo "$desc_line"
                             echo ""
                         fi
                         
                         # Show prompt content
-                        local prompt_content=$(echo "$full_prompt" | sed -n '/```/,/```/p' | sed '1d' | sed '$d')
+                        local prompt_content
+                        prompt_content="$(echo "$full_prompt" | sed -n '/```/,/```/p' | sed '1d' | sed '$d')"
                         if [[ -n "$prompt_content" ]]; then
                             print_color "$MAGENTA" "**Prompt:**"
                             echo ""
@@ -295,7 +316,8 @@ show_category_browser() {
         # Refresh prompts directory in case language changed
         refresh_prompts_directory
         
-        local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+        local interface_lang
+        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
         print_color "$BOLD$CYAN" "$(get_string "AVAILABLE_CATEGORIES" "$interface_lang")"
         echo ""
         
@@ -309,8 +331,10 @@ show_category_browser() {
         local count=1
         for file in "$PROMPTS_DIR"/*.md; do
             if [[ -f "$file" ]]; then
-                local category=$(basename "$file" .md)
-                local title=$(head -n 1 "$file" | sed 's/^# //')
+                local category
+                category="$(basename "$file" .md)"
+                local title
+                title="$(head -n 1 "$file" | sed 's/^# //')"
                 categories+=("$category")
                 printf "%2d. %-25s %s\n" "$count" "$category" "($title)"
                 ((count++))
@@ -372,7 +396,8 @@ search_in_file() {
     fi
     
     # Search for prompts (lines starting with ###)
-    local prompt_lines_raw=$(grep -n "^### " "$file" 2>/dev/null || true)
+    local prompt_lines_raw
+    prompt_lines_raw="$(grep -n "^### " "$file" 2>/dev/null || true)"
     
     if [[ -z "$prompt_lines_raw" ]]; then
         return 0
@@ -380,12 +405,15 @@ search_in_file() {
     
     # Check each prompt
     while IFS= read -r prompt_line; do
-        local line_num=$(echo "$prompt_line" | cut -d: -f1)
-        local prompt_title=$(echo "$prompt_line" | cut -d: -f2-)
+        local line_num
+        line_num="$(echo "$prompt_line" | cut -d: -f1)"
+        local prompt_title
+        prompt_title="$(echo "$prompt_line" | cut -d: -f2-)"
         
         # Look ahead 100 lines for content (prompts can be longer and in code blocks)
         local next_prompt_line=$((line_num + 100))
-        local prompt_section=$(sed -n "${line_num},${next_prompt_line}p" "$file")
+        local prompt_section
+        prompt_section="$(sed -n "${line_num},${next_prompt_line}p" "$file")"
         
         # Check if any search term matches in this section
         local matches=false
@@ -419,30 +447,35 @@ display_search_summary() {
     
     # Display detailed information for each result
     for i in "${!SEARCH_RESULTS_TITLES[@]}"; do
-        local category=$(basename "${SEARCH_RESULTS_FILES[$i]}" .md)
+        local category
+        category="$(basename "${SEARCH_RESULTS_FILES[$i]}" .md)"
         local title="${SEARCH_RESULTS_TITLES[$i]}"
         local file="${SEARCH_RESULTS_FILES[$i]}"
         local line_num="${SEARCH_RESULTS_LINES[$i]}"
         
         # Get additional details for this prompt
         local next_prompt_line=$((line_num + 100))
-        local prompt_section=$(sed -n "${line_num},${next_prompt_line}p" "$file")
+        local prompt_section
+        prompt_section="$(sed -n "${line_num},${next_prompt_line}p" "$file")"
         
         # Display result number and title
         printf "%2d. %s\n" "$((i + 1))" "$title"
         print_color "$CYAN" "   📁 Category: $category"
         
         # Show tags if available
-        local tags_line=$(echo "$prompt_section" | grep -m 1 "^\*\*Tags:\*\*" || echo "")
+        local tags_line
+        tags_line="$(echo "$prompt_section" | grep -m 1 "^\*\*Tags:\*\*" || echo "")"
         if [[ -n "$tags_line" ]]; then
             print_color "$YELLOW" "   🏷️  $tags_line"
         fi
         
         # Show description if available
-        local desc_line=$(echo "$prompt_section" | grep -m 1 "^\*\*Description:\*\*" || echo "")
+        local desc_line
+        desc_line="$(echo "$prompt_section" | grep -m 1 "^\*\*Description:\*\*" || echo "")"
         if [[ -n "$desc_line" ]]; then
             # Remove the **Description:** prefix and show the actual description
-            local description=$(echo "$desc_line" | sed 's/^\*\*Description:\*\* //')
+            local description
+            description="$(echo "$desc_line" | sed 's/^\*\*Description:\*\* //')"
             print_color "$MAGENTA" "   📝 $description"
             fi
             
@@ -481,24 +514,28 @@ show_prompt_details() {
     
     # Look ahead 100 lines for content
     local next_prompt_line=$((line_num + 100))
-    local prompt_section=$(sed -n "${line_num},${next_prompt_line}p" "$file")
+    local prompt_section
+    prompt_section="$(sed -n "${line_num},${next_prompt_line}p" "$file")"
     
     # Show tags if available
-    local tags_line=$(echo "$prompt_section" | grep -m 1 "^\*\*Tags:\*\*" || echo "")
+    local tags_line
+    tags_line="$(echo "$prompt_section" | grep -m 1 "^\*\*Tags:\*\*" || echo "")"
     if [[ -n "$tags_line" ]]; then
         print_color "$YELLOW" "$tags_line"
         echo ""
     fi
     
     # Show description if available
-    local desc_line=$(echo "$prompt_section" | grep -m 1 "^\*\*Description:\*\*" || echo "")
+    local desc_line
+    desc_line="$(echo "$prompt_section" | grep -m 1 "^\*\*Description:\*\*" || echo "")"
     if [[ -n "$desc_line" ]]; then
         echo "$desc_line"
         echo ""
     fi
     
     # Show the full prompt content
-    local prompt_content=$(echo "$prompt_section" | sed -n '/```/,/```/p' | sed '1d' | sed '$d')
+    local prompt_content
+    prompt_content="$(echo "$prompt_section" | sed -n '/```/,/```/p' | sed '1d' | sed '$d')"
     if [[ -n "$prompt_content" ]]; then
         print_color "$MAGENTA" "**Prompt:**"
         echo ""
@@ -516,7 +553,8 @@ show_prompt_details() {
 # Function to show prompt action menu
 show_prompt_action_menu() {
     local prompt_content="$1"
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     while true; do
         echo ""
@@ -566,7 +604,8 @@ copy_prompt_to_clipboard() {
         clipboard_cmd="clip.exe"  # Windows with clip.exe
     fi
     
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     if [[ -z "$clipboard_cmd" ]]; then
         print_color "$RED" "$(get_string "CLIPBOARD_NOT_FOUND" "$interface_lang")"
@@ -599,7 +638,8 @@ copy_prompt_to_clipboard() {
 show_category_prompt_action_menu() {
     local prompt_content="$1"
     local category_name="$2"
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     while true; do
         echo ""
@@ -638,7 +678,8 @@ show_category_prompt_action_menu() {
 # Function to copy specific language version
 copy_language_version() {
     local prompt_content="$1"
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     echo ""
     print_color "$BOLD$CYAN" "$(get_string "SELECT_LANGUAGE_VERSION" "$interface_lang")"
@@ -734,19 +775,23 @@ get_prompt_by_position() {
     
     if [[ -n "$target_line_num" ]]; then
         # Find the next prompt or end of file to determine the section boundary
-        local next_prompt_line=$(sed -n "$((target_line_num + 1)),\$p" "$category_file" | grep -n "^###" | head -1 | cut -d: -f1)
+        local next_prompt_line
+        next_prompt_line="$(sed -n "$((target_line_num + 1)),\$p" "$category_file" | grep -n "^###" | head -1 | cut -d: -f1)"
         
         if [[ -n "$next_prompt_line" ]]; then
             # There's another prompt after this one
             local end_line=$((target_line_num + next_prompt_line - 1))
-            local prompt_section=$(sed -n "${target_line_num},${end_line}p" "$category_file")
+            local prompt_section
+            prompt_section="$(sed -n "${target_line_num},${end_line}p" "$category_file")"
         else
             # This is the last prompt in the file
-            local prompt_section=$(sed -n "${target_line_num},\$p" "$category_file")
+            local prompt_section
+            prompt_section="$(sed -n "${target_line_num},\$p" "$category_file")"
         fi
         
         # Extract the prompt content (between ``` blocks)
-        local prompt_text=$(echo "$prompt_section" | sed -n '/```/,/```/p' | sed '1d' | sed '$d')
+        local prompt_text
+        prompt_text="$(echo "$prompt_section" | sed -n '/```/,/```/p' | sed '1d' | sed '$d')"
         echo "$prompt_text"
     fi
 }
@@ -755,7 +800,8 @@ get_prompt_by_position() {
 copy_language_prompt() {
     local prompt_content="$1"
     local language="$2"
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
     print_color "$BLUE" "$(get_string "LOOKING_FOR_LANGUAGE_VERSION" "$interface_lang") $language $(get_string "VERSION" "$interface_lang")"
     
@@ -804,7 +850,8 @@ copy_language_prompt() {
     
     # Find the position of the current prompt in the English file
     local english_category_file="$SCRIPT_DIR/Prompts/EN/$current_category.md"
-    local prompt_position=$(find_prompt_position "$english_category_file" "$current_prompt_title")
+    local prompt_position
+    prompt_position="$(find_prompt_position "$english_category_file" "$current_prompt_title")"
     
     if [[ $prompt_position -eq 0 ]]; then
         print_color "$YELLOW" "$(get_string "COULD_NOT_FIND_PROMPT_POSITION" "$interface_lang") '$current_prompt_title'"
@@ -816,7 +863,8 @@ copy_language_prompt() {
     print_color "$CYAN" "$(get_string "FOUND_PROMPT_AT_POSITION" "$interface_lang") $prompt_position $(get_string "FOUND_PROMPT_AT_POSITION_SUFFIX" "$interface_lang") $current_category"
     
     # Get the prompt at the same position in the target language
-    local translated_prompt=$(get_prompt_by_position "$language_category_file" "$prompt_position")
+    local translated_prompt
+    translated_prompt="$(get_prompt_by_position "$language_category_file" "$prompt_position")"
     
     if [[ -z "$translated_prompt" ]]; then
         print_color "$YELLOW" "$(get_string "COULD_NOT_FIND_AT_POSITION" "$interface_lang") $prompt_position $(get_string "NOT_FOUND_IN_LANGUAGE" "$interface_lang") $language"
@@ -835,7 +883,8 @@ interactive_search() {
     # Refresh prompts directory in case language changed
     refresh_prompts_directory
     
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     print_color "$BLUE" "$(get_string "SEARCH_TOOL_TITLE" "$interface_lang")"
     echo ""
     print_color "$CYAN" "Type 'quit' or 'q' to exit, 'help' for tips"
@@ -921,7 +970,8 @@ interactive_search() {
 show_search_options_menu() {
     while true; do
         print_header
-        local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+        local interface_lang
+        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
         
         print_color "$BOLD$CYAN" "$(get_string "SEARCH_MENU_TITLE" "$interface_lang")"
         echo ""

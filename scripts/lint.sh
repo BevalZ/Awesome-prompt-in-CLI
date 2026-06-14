@@ -66,11 +66,15 @@ run_shellcheck() {
             fi
 
             ((total_files++))
-            local basename_file=$(basename "$file")
+            local basename_file
+            basename_file="$(basename "$file")"
 
             # Run shellcheck (error + warning level, ignore info and style)
-            # SC2034: unused variable (too noisy, many intentional exports)
-            if shellcheck -e SC2034 "$file" 2>&1; then
+            # Excluded checks (pattern-level false positives in this codebase):
+            #   SC2034: unused variable (too noisy, many intentional exports)
+            #   SC2154: var referenced but not assigned (safe_read assigns by name,
+            #           which the linter cannot statically detect)
+            if shellcheck -e SC2034 -e SC2154 "$file" 2>&1; then
                 print_color "$GREEN" "  ✓ $basename_file"
                 ((clean_files++))
             else

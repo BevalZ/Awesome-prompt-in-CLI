@@ -61,8 +61,10 @@ get_deeplx_code() {
 
 # Function to validate API configuration
 validate_api_config() {
-    local api_enabled=$(read_profile_value "DEEPLX_API_ENABLED" "false")
-    local api_key=$(read_profile_value "DEEPLX_API_KEY" "")
+    local api_enabled
+    api_enabled="$(read_profile_value "DEEPLX_API_ENABLED" "false")"
+    local api_key
+    api_key="$(read_profile_value "DEEPLX_API_KEY" "")"
     
     if [[ "$api_enabled" != "true" ]]; then
         print_color "$RED" "$(get_string "DEEPLX_API_NOT_CONFIGURED" "EN")"
@@ -84,8 +86,10 @@ call_deeplx_api() {
     local text="$1"
     local source_lang="$2"
     local target_lang="$3"
-    local api_endpoint=$(read_profile_value "DEEPLX_API_ENDPOINT" "https://api.deeplx.org/translate")
-    local api_key=$(read_profile_value "DEEPLX_API_KEY" "")
+    local api_endpoint
+    api_endpoint="$(read_profile_value "DEEPLX_API_ENDPOINT" "https://api.deeplx.org/translate")"
+    local api_key
+    api_key="$(read_profile_value "DEEPLX_API_KEY" "")"
     local max_retries=3
     local retry_count=0
 
@@ -128,8 +132,10 @@ call_deeplx_api() {
 
         # P0-4: Detect errors structurally (not substring "error")
         if echo "$response" | jq -e 'has("error") or (.code? and .code>=400)' >/dev/null 2>&1; then
-            local error_msg=$(echo "$response" | jq -r '.error // .message // "Unknown error"' 2>/dev/null)
-            local code=$(echo "$response" | jq -r '.code // empty' 2>/dev/null)
+            local error_msg
+            error_msg="$(echo "$response" | jq -r '.error // .message // "Unknown error"' 2>/dev/null)"
+            local code
+            code="$(echo "$response" | jq -r '.code // empty' 2>/dev/null)"
 
             # Rate limit / 429
             if [[ "$code" == "429" ]] || [[ "$error_msg" == *"rate"* ]]; then
@@ -150,7 +156,8 @@ call_deeplx_api() {
         fi
 
         # Extract translated text with jq
-        local translated=$(echo "$response" | jq -r '.data // empty' 2>/dev/null)
+        local translated
+        translated="$(echo "$response" | jq -r '.data // empty' 2>/dev/null)"
 
         if [[ -n "$translated" ]]; then
             echo "$translated"
@@ -222,7 +229,8 @@ translate_prompt() {
     fi
     
     # Extract prompt content
-    local prompt_content=$(awk "/^### $prompt_title$/,/^###/ {if (!/^###$/ || NR==1) print}" "$source_file" | sed '$d')
+    local prompt_content
+    prompt_content="$(awk "/^### $prompt_title$/,/^###/ {if (!/^###$/ || NR==1) print}" "$source_file" | sed '$d')"
     
     if [[ -z "$prompt_content" ]]; then
         print_color "$RED" "Prompt not found: $prompt_title"
@@ -334,7 +342,8 @@ show_status() {
         local lang_dir="$PROMPTS_DIR/$lang"
         
         if [[ -d "$lang_dir" ]]; then
-            local file_count=$(find "$lang_dir" -name "*.md" -type f | wc -l)
+            local file_count
+            file_count="$(find "$lang_dir" -name "*.md" -type f | wc -l)"
             printf "%-12s %-15s %s files\n" "🌍 $lang" "$lang_name" "$file_count"
         else
             printf "%-12s %-15s %s\n" "❌ $lang" "$lang_name" "Missing"
@@ -377,7 +386,8 @@ count_prompts() {
             local total_prompts=0
             for file in "$lang_dir"/*.md; do
                 if [[ -f "$file" ]]; then
-                    local prompt_count=$(grep -c "^### " "$file" 2>/dev/null || echo "0")
+                    local prompt_count
+                    prompt_count="$(grep -c "^### " "$file" 2>/dev/null || echo "0")"
                     if [[ "$prompt_count" =~ ^[0-9]+$ ]]; then
                         total_prompts=$((total_prompts + prompt_count))
                     fi

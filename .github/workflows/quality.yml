@@ -33,8 +33,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y jq
 
-      - name: Install bats
-        run: npm install -g bats
+      - name: Verify bats submodule
+        run: |
+          if [[ ! -x test/bats/bin/bats ]]; then
+            echo "ERROR: bats submodule not found at test/bats/bin/bats"
+            echo "Ensure .gitmodules is configured and checkout uses submodules: recursive"
+            exit 1
+          fi
+          echo "✅ bats submodule found: $(test/bats/bin/bats --version)"
 
       - name: Run tests
         run: bash scripts/test.sh

@@ -92,7 +92,8 @@ create_user_profile() {
 # Function to show current profile
 show_current_profile() {
     print_header
-    local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+    local interface_lang
+    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
 
     print_color "$BOLD$CYAN" "$(get_string "CURRENT_PROFILE_TITLE" "$interface_lang")"
     echo ""
@@ -107,18 +108,30 @@ show_current_profile() {
     fi
     
     # Read and display current settings
-    local show_welcome=$(read_profile_value "SHOW_WELCOME" "true")
-    local show_colors=$(read_profile_value "SHOW_COLORS" "true")
-    local auto_save=$(read_profile_value "AUTO_SAVE" "true")
-    local interface_language=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
-    local default_language=$(read_profile_value "DEFAULT_LANGUAGE" "EN")
-    local default_category=$(read_profile_value "DEFAULT_CATEGORY" "general")
-    local interface_style=$(read_profile_value "INTERFACE_STYLE" "modern")
-    local search_history_size=$(read_profile_value "SEARCH_HISTORY_SIZE" "10")
-    local default_search_mode=$(read_profile_value "DEFAULT_SEARCH_MODE" "interactive")
-    local prompt_validation_strict=$(read_profile_value "PROMPT_VALIDATION_STRICT" "true")
-    local auto_translate=$(read_profile_value "AUTO_TRANSLATE" "false")
-    local backup_before_edit=$(read_profile_value "BACKUP_BEFORE_EDIT" "true")
+    local show_welcome
+    show_welcome="$(read_profile_value "SHOW_WELCOME" "true")"
+    local show_colors
+    show_colors="$(read_profile_value "SHOW_COLORS" "true")"
+    local auto_save
+    auto_save="$(read_profile_value "AUTO_SAVE" "true")"
+    local interface_language
+    interface_language="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
+    local default_language
+    default_language="$(read_profile_value "DEFAULT_LANGUAGE" "EN")"
+    local default_category
+    default_category="$(read_profile_value "DEFAULT_CATEGORY" "general")"
+    local interface_style
+    interface_style="$(read_profile_value "INTERFACE_STYLE" "modern")"
+    local search_history_size
+    search_history_size="$(read_profile_value "SEARCH_HISTORY_SIZE" "10")"
+    local default_search_mode
+    default_search_mode="$(read_profile_value "DEFAULT_SEARCH_MODE" "interactive")"
+    local prompt_validation_strict
+    prompt_validation_strict="$(read_profile_value "PROMPT_VALIDATION_STRICT" "true")"
+    local auto_translate
+    auto_translate="$(read_profile_value "AUTO_TRANSLATE" "false")"
+    local backup_before_edit
+    backup_before_edit="$(read_profile_value "BACKUP_BEFORE_EDIT" "true")"
     
     print_color "$GREEN" "🔧 Display Settings:"
     print_color "$CYAN" "  Show Welcome:     $show_welcome"
@@ -154,7 +167,8 @@ show_current_profile() {
 edit_profile_settings() {
     while true; do
         print_header
-        local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+        local interface_lang
+        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
         
         print_color "$BOLD$CYAN" "$(get_string "EDIT_SETTINGS_TITLE" "$interface_lang")"
         echo ""
@@ -202,14 +216,18 @@ edit_profile_settings() {
 edit_display_settings() {
     while true; do
         print_header
-        local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+        local interface_lang
+        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
         
         print_color "$BOLD$CYAN" "$(get_string "DISPLAY_SETTINGS_TITLE" "$interface_lang")"
         echo ""
         
-        local show_welcome=$(read_profile_value "SHOW_WELCOME" "true")
-        local show_colors=$(read_profile_value "SHOW_COLORS" "true")
-        local auto_save=$(read_profile_value "AUTO_SAVE" "true")
+        local show_welcome
+        show_welcome="$(read_profile_value "SHOW_WELCOME" "true")"
+        local show_colors
+        show_colors="$(read_profile_value "SHOW_COLORS" "true")"
+        local auto_save
+        auto_save="$(read_profile_value "AUTO_SAVE" "true")"
         
         print_color "$GREEN" "$(get_string "CURRENT_SETTINGS" "$interface_lang")"
         print_color "$CYAN" "  1. $(get_string "SHOW_WELCOME" "$interface_lang"): $show_welcome $(get_string "IMPLEMENTED" "$interface_lang")"
@@ -275,15 +293,20 @@ edit_display_settings() {
 edit_interface_settings() {
     while true; do
         print_header
-        local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+        local interface_lang
+        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
         
         print_color "$BOLD$CYAN" "$(get_string "INTERFACE_SETTINGS_TITLE" "$interface_lang")"
         echo ""
         
-        local interface_language=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
-        local default_language=$(read_profile_value "DEFAULT_LANGUAGE" "EN")
-        local default_category=$(read_profile_value "DEFAULT_CATEGORY" "general")
-        local interface_style=$(read_profile_value "INTERFACE_STYLE" "modern")
+        local interface_language
+        interface_language="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
+        local default_language
+        default_language="$(read_profile_value "DEFAULT_LANGUAGE" "EN")"
+        local default_category
+        default_category="$(read_profile_value "DEFAULT_CATEGORY" "general")"
+        local interface_style
+        interface_style="$(read_profile_value "INTERFACE_STYLE" "modern")"
         
         print_color "$GREEN" "$(get_string "CURRENT_SETTINGS" "$interface_lang")"
         print_color "$CYAN" "  1. $(get_string "INTERFACE_LANGUAGE_SETTING" "$interface_lang"): $(get_language_name "$interface_language") $(get_string "IMPLEMENTED" "$interface_lang")"
@@ -347,19 +370,23 @@ edit_interface_settings() {
 show_interface_language_menu() {
     while true; do
         print_header
-        local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+        local interface_lang
+        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
         
         print_color "$BOLD$CYAN" "$(get_string "INTERFACE_LANG_SELECTION" "$interface_lang")"
         echo ""
         print_color "$GREEN" "$(get_string "SELECT_LANGUAGE" "$interface_lang")"
         echo ""
         
-        local current_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+        local current_lang
+        current_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
+        # shellcheck disable=SC2207  # intentional word-splitting to build array
         local supported_langs=($(get_supported_languages))
         local i=1
         
         for lang in "${supported_langs[@]}"; do
-            local lang_name=$(get_language_name "$lang")
+            local lang_name
+            lang_name="$(get_language_name "$lang")"
             if [[ "$lang" == "$current_lang" ]]; then
                 print_color "$GREEN" "  $i. $lang_name ✅ (Current)"
             else
@@ -379,7 +406,8 @@ show_interface_language_menu() {
         if [[ "$choice" =~ ^[0-9]+$ ]] && [[ $choice -ge 1 ]] && [[ $choice -le ${#supported_langs[@]} ]]; then
             local selected_lang="${supported_langs[$((choice-1))]}"
             write_profile_value "INTERFACE_LANGUAGE" "$selected_lang"
-            local lang_name=$(get_language_name "$selected_lang")
+            local lang_name
+            lang_name="$(get_language_name "$selected_lang")"
             print_color "$GREEN" "✅ Interface language changed to $lang_name"
             print_color "$BLUE" "$(get_string "CHANGES_TAKE_EFFECT" "$interface_lang")"
             sleep 2
@@ -400,8 +428,10 @@ edit_search_settings() {
         print_color "$BOLD$CYAN" "🔍 Search Settings"
         echo ""
         
-        local search_history_size=$(read_profile_value "SEARCH_HISTORY_SIZE" "10")
-        local default_search_mode=$(read_profile_value "DEFAULT_SEARCH_MODE" "interactive")
+        local search_history_size
+        search_history_size="$(read_profile_value "SEARCH_HISTORY_SIZE" "10")"
+        local default_search_mode
+        default_search_mode="$(read_profile_value "DEFAULT_SEARCH_MODE" "interactive")"
         
         print_color "$GREEN" "Current Settings:"
         print_color "$CYAN" "  1. Search History Size: $search_history_size queries ⚠️  TODO: Not implemented in main scripts"
@@ -455,9 +485,12 @@ edit_tool_settings() {
         print_color "$BOLD$CYAN" "🛠️  Tool Settings"
         echo ""
         
-        local prompt_validation_strict=$(read_profile_value "PROMPT_VALIDATION_STRICT" "true")
-        local auto_translate=$(read_profile_value "AUTO_TRANSLATE" "false")
-        local backup_before_edit=$(read_profile_value "BACKUP_BEFORE_EDIT" "true")
+        local prompt_validation_strict
+        prompt_validation_strict="$(read_profile_value "PROMPT_VALIDATION_STRICT" "true")"
+        local auto_translate
+        auto_translate="$(read_profile_value "AUTO_TRANSLATE" "false")"
+        local backup_before_edit
+        backup_before_edit="$(read_profile_value "BACKUP_BEFORE_EDIT" "true")"
         
         print_color "$GREEN" "Current Settings:"
         print_color "$CYAN" "  1. Strict Validation: $prompt_validation_strict ⚠️  TODO: Not implemented in add_prompt.sh"
@@ -550,7 +583,8 @@ reset_to_defaults() {
 show_profile_menu() {
     while true; do
         print_header
-        local interface_lang=$(read_profile_value "INTERFACE_LANGUAGE" "EN")
+        local interface_lang
+        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
         
         print_color "$BOLD$CYAN" "$(get_string "PROFILE_MENU_TITLE" "$interface_lang")"
         echo ""

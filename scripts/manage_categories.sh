@@ -64,8 +64,10 @@ list_categories() {
     local count=1
     for file in "$PROMPTS_DIR"/*.md; do
         if [[ -f "$file" ]]; then
-            local category=$(basename "$file" .md)
-            local title=$(head -n 1 "$file" | sed 's/^# //')
+            local category
+            category="$(basename "$file" .md)"
+            local title
+            title="$(head -n 1 "$file" | sed 's/^# //')"
             printf "%2d. %-25s %s\n" "$count" "$category" "($title)"
             ((count++))
         fi
@@ -76,12 +78,14 @@ list_categories() {
 # Function to display existing research areas
 show_research_areas() {
     local file="$1"
-    local category=$(basename "$file" .md)
+    local category
+    category="$(basename "$file" .md)"
     
     print_color "$CYAN" "🔬 Current Research Areas in $category:"
     echo ""
     
-    local areas=$(sed -n '/## Research Areas/,/^## /p' "$file" | grep '^- ' | sed 's/^- //')
+    local areas
+    areas="$(sed -n '/## Research Areas/,/^## /p' "$file" | grep '^- ' | sed 's/^- //')"
     
     if [[ -z "$areas" ]]; then
         print_color "$YELLOW" "  No research areas found."
@@ -98,12 +102,14 @@ show_research_areas() {
 # Function to display existing prompt categories
 show_prompt_categories() {
     local file="$1"
-    local category=$(basename "$file" .md)
+    local category
+    category="$(basename "$file" .md)"
     
     print_color "$MAGENTA" "📋 Current Prompt Categories in $category:"
     echo ""
     
-    local categories=$(sed -n '/## Prompt Categories/,/^## /p' "$file" | grep '^- ' | sed 's/^- //')
+    local categories
+    categories="$(sed -n '/## Prompt Categories/,/^## /p' "$file" | grep '^- ' | sed 's/^- //')"
     
     if [[ -z "$categories" ]]; then
         print_color "$YELLOW" "  No prompt categories found."
@@ -120,7 +126,8 @@ show_prompt_categories() {
 # Function to add research area
 add_research_area() {
     local file="$1"
-    local category=$(basename "$file" .md)
+    local category
+    category="$(basename "$file" .md)"
     
     while true; do
         echo ""
@@ -135,14 +142,16 @@ add_research_area() {
         fi
         
         # Check if area already exists
-        local existing_areas=$(sed -n '/## Research Areas/,/^## /p' "$file" | grep '^- ' | sed 's/^- //')
+        local existing_areas
+        existing_areas="$(sed -n '/## Research Areas/,/^## /p' "$file" | grep '^- ' | sed 's/^- //')"
         if echo "$existing_areas" | grep -q "^$new_area$"; then
             print_color "$YELLOW" "Research area '$new_area' already exists."
             continue
         fi
         
         # Find the line number of "## Research Areas"
-        local research_line=$(grep -n "^## Research Areas" "$file" | cut -d: -f1)
+        local research_line
+        research_line="$(grep -n "^## Research Areas" "$file" | cut -d: -f1)"
         
         if [[ -z "$research_line" ]]; then
             print_color "$RED" "Error: Could not find '## Research Areas' section in $file"
@@ -150,14 +159,16 @@ add_research_area() {
         fi
         
         # Find the line number where research areas end (before next ## section)
-        local next_section_line=$(sed -n "$((research_line + 1)),\$p" "$file" | grep -n "^## " | head -n 1 | cut -d: -f1)
+        local next_section_line
+        next_section_line="$(sed -n "$((research_line + 1)),\$p" "$file" | grep -n "^## " | head -n 1 | cut -d: -f1)"
         
         if [[ -n "$next_section_line" ]]; then
             # There's another section after Research Areas
             local insert_line=$((research_line + next_section_line - 1))
         else
             # Research Areas is the last section, append at the end
-            local insert_line=$(wc -l < "$file")
+            local insert_line
+            insert_line="$(wc -l < "$file")"
         fi
         
         # Insert the new research area with proper formatting
@@ -178,7 +189,8 @@ add_research_area() {
 # Function to add prompt category
 add_prompt_category() {
     local file="$1"
-    local category=$(basename "$file" .md)
+    local category
+    category="$(basename "$file" .md)"
     
     while true; do
         echo ""
@@ -193,14 +205,16 @@ add_prompt_category() {
         fi
         
         # Check if category already exists
-        local existing_categories=$(sed -n '/## Prompt Categories/,/^## /p' "$file" | grep '^- ' | sed 's/^- //')
+        local existing_categories
+        existing_categories="$(sed -n '/## Prompt Categories/,/^## /p' "$file" | grep '^- ' | sed 's/^- //')"
         if echo "$existing_categories" | grep -q "^$new_category$"; then
             print_color "$YELLOW" "Prompt category '$new_category' already exists."
             continue
         fi
         
         # Find the line number of "## Prompt Categories"
-        local category_line=$(grep -n "^## Prompt Categories" "$file" | cut -d: -f1)
+        local category_line
+        category_line="$(grep -n "^## Prompt Categories" "$file" | cut -d: -f1)"
         
         if [[ -z "$category_line" ]]; then
             print_color "$RED" "Error: Could not find '## Prompt Categories' section in $file"
@@ -208,14 +222,16 @@ add_prompt_category() {
         fi
         
         # Find the line number where prompt categories end (before next ## section or end of file)
-        local next_section_line=$(sed -n "$((category_line + 1)),\$p" "$file" | grep -n "^## " | head -n 1 | cut -d: -f1)
+        local next_section_line
+        next_section_line="$(sed -n "$((category_line + 1)),\$p" "$file" | grep -n "^## " | head -n 1 | cut -d: -f1)"
         
         if [[ -n "$next_section_line" ]]; then
             # There's another section after Prompt Categories
             local insert_line=$((category_line + next_section_line - 1))
         else
             # Prompt Categories is the last section, append at the end
-            local insert_line=$(wc -l < "$file")
+            local insert_line
+            insert_line="$(wc -l < "$file")"
         fi
         
         # Insert the new prompt category with proper formatting
@@ -261,7 +277,8 @@ select_from_list() {
 # Function to manage a specific file
 manage_file() {
     local file="$1"
-    local category=$(basename "$file" .md)
+    local category
+    category="$(basename "$file" .md)"
     
     if [[ ! -f "$file" ]]; then
         print_color "$RED" "Error: File not found: $file"
@@ -269,7 +286,8 @@ manage_file() {
     fi
     
     print_color "$GREEN" "📝 Managing: $category"
-    local title=$(head -n 1 "$file" | sed 's/^# //')
+    local title
+    title="$(head -n 1 "$file" | sed 's/^# //')"
     print_color "$BLUE" "Title: $title"
     echo ""
     
@@ -382,15 +400,18 @@ list_all_items() {
     
     for file in "$PROMPTS_DIR"/*.md; do
         if [[ -f "$file" ]]; then
-            local category=$(basename "$file" .md)
-            local title=$(head -n 1 "$file" | sed 's/^# //')
+            local category
+            category="$(basename "$file" .md)"
+            local title
+            title="$(head -n 1 "$file" | sed 's/^# //')"
             
             print_color "$GREEN" "📂 $category ($title)"
             echo ""
             
             # Show research areas
             print_color "$CYAN" "  🔬 Research Areas:"
-            local areas=$(sed -n '/## Research Areas/,/^## /p' "$file" | grep '^- ' | sed 's/^- //')
+            local areas
+            areas="$(sed -n '/## Research Areas/,/^## /p' "$file" | grep '^- ' | sed 's/^- //')"
             if [[ -z "$areas" ]]; then
                 echo "    $(get_string "NONE" "$interface_lang")"
             else
@@ -402,7 +423,8 @@ list_all_items() {
             
             # Show prompt categories
             print_color "$MAGENTA" "  📋 Prompt Categories:"
-            local categories=$(sed -n '/## Prompt Categories/,/^## /p' "$file" | grep '^- ' | sed 's/^- //')
+            local categories
+            categories="$(sed -n '/## Prompt Categories/,/^## /p' "$file" | grep '^- ' | sed 's/^- //')"
             if [[ -z "$categories" ]]; then
                 echo "    $(get_string "NONE" "$interface_lang")"
             else

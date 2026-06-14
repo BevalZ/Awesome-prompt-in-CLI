@@ -397,11 +397,14 @@ jq -r '.categories | keys[]' "${INDEX_FILE}" | sed 's/^/   /' | sort
 
 # Find missing from index
 echo -e "\n${CYAN}2. Missing Categories${NC}"
+# shellcheck disable=SC2207  # intentional word-splitting to build arrays
 DISK_CATS=($(ls "${PROMPTS_DIR}/EN/" | sed 's/.md//' | sort))
+# shellcheck disable=SC2207
 INDEX_CATS=($(jq -r '.categories | keys[]' "${INDEX_FILE}" | sort))
 
 MISSING=()
 for cat in "${DISK_CATS[@]}"; do
+    # shellcheck disable=SC2199,SC2076  # array-contains idiom: join with spaces and regex-match
     if [[ ! " ${INDEX_CATS[@]} " =~ " ${cat} " ]]; then
         MISSING+=("$cat")
         echo -e "${RED}✗${NC} ${cat} - NOT IN INDEX"

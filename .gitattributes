@@ -1,0 +1,19 @@
+# Normalize line endings — Bash scripts must always use LF
+# Prevents SC1017 (literal carriage return) in shellcheck on Windows
+
+*.sh text eol=lf
+*.bash text eol=lf
+*.bats text eol=lf
+
+# Windows batch files keep CRLF (native format)
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# YAML/Markdown/JSON use LF
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+
+# VERSION file is single-line, LF
+VERSION text eol=lf

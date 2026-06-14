@@ -67,7 +67,8 @@ validate_index_structure() {
     # List all categories
     echo -e "\nCategories in index:"
     jq -r '.categories | keys[]' "${INDEX_FILE}" | while read -r category; do
-        local count=$(jq -r ".categories.\"${category}\".prompts | length" "${INDEX_FILE}")
+        local count
+        count="$(jq -r ".categories.\"${category}\".prompts | length" "${INDEX_FILE}")"
         echo -e "  • ${category}: ${count} prompts"
     done
 }
@@ -99,7 +100,8 @@ validate_index_completeness() {
     # Check for missing IDs or titles
     echo -e "\nPrompts with missing critical fields:"
     
-    local missing_count=$(jq '[.categories[] | .prompts[]? | select(.id == null or .en_title == null or .description == null)] | length' "${INDEX_FILE}")
+    local missing_count
+    missing_count="$(jq '[.categories[] | .prompts[]? | select(.id == null or .en_title == null or .description == null)] | length' "${INDEX_FILE}")"
     
     if [ "${missing_count}" -gt 0 ]; then
         log_warning "Found ${missing_count} prompts with missing critical fields"
@@ -118,7 +120,8 @@ validate_positions() {
     jq -r '.categories | keys[]' "${INDEX_FILE}" | while read -r category; do
         echo -e "\n  Category: ${category}"
         
-        local result=$(jq -r ".categories.\"${category}\".prompts | 
+        local result
+        result=$(jq -r ".categories.\"${category}\".prompts |
             (map(.position) | max) as \$max |
             (map(.position) | min) as \$min |
             (length) as \$count |
@@ -130,10 +133,14 @@ validate_positions() {
                 sequential: (\$count == (\$max - \$min + 1))
             }" "${INDEX_FILE}")
         
-        local sequential=$(echo "${result}" | jq -r '.sequential')
-        local count=$(echo "${result}" | jq -r '.count')
-        local start=$(echo "${result}" | jq -r '.start')
-        local end=$(echo "${result}" | jq -r '.end')
+        local sequential
+        sequential="$(echo "${result}" | jq -r '.sequential')"
+        local count
+        count="$(echo "${result}" | jq -r '.count')"
+        local start
+        start="$(echo "${result}" | jq -r '.start')"
+        local end
+        end="$(echo "${result}" | jq -r '.end')"
         
         if [ "${sequential}" = "true" ]; then
             log_success "Positions are sequential (1-${end}, ${count} prompts)"
@@ -169,7 +176,8 @@ validate_markdown_files() {
             if [ -f "${filepath}" ]; then
                 ((found++))
                 # Show file size
-                local size=$(wc -l < "${filepath}")
+                local size
+                size="$(wc -l < "${filepath}")"
                 echo -e "    ${GREEN}✓${NC} ${lang}: ${size} lines"
             else
                 echo -e "    ${RED}✗${NC} ${lang}: MISSING"
@@ -206,10 +214,14 @@ validate_markdown_content() {
             echo -e "\n    Language: ${lang}"
             
             # Check for required sections
-            local has_title=$(head -1 "${filepath}" | grep -c "^#" || echo 0)
-            local has_research=$(grep -c "^## Research Areas" "${filepath}" || echo 0)
-            local has_categories=$(grep -c "^## Prompt Categories" "${filepath}" || echo 0)
-            local h3_count=$(grep -c "^### " "${filepath}" || echo 0)
+            local has_title
+            has_title="$(head -1 "${filepath}" | grep -c "^#" || echo 0)"
+            local has_research
+            has_research="$(grep -c "^## Research Areas" "${filepath}" || echo 0)"
+            local has_categories
+            has_categories="$(grep -c "^## Prompt Categories" "${filepath}" || echo 0)"
+            local h3_count
+            h3_count="$(grep -c "^### " "${filepath}" || echo 0)"
             
             if [ "${has_title}" -gt 0 ]; then
                 log_success "Has main title"
@@ -229,7 +241,8 @@ validate_markdown_content() {
                 log_error "Missing Prompt Categories section"
             fi
             
-            local indexed_count=$(jq -r ".categories.\"${category}\".prompts | length" "${INDEX_FILE}")
+            local indexed_count
+            indexed_count="$(jq -r ".categories.\"${category}\".prompts | length" "${INDEX_FILE}")"
             
             if [ "${h3_count}" -eq "${indexed_count}" ]; then
                 log_success "Prompt count matches index (${h3_count})"
@@ -248,7 +261,8 @@ detect_data_drift() {
     
     # Check for title consistency across versions
     jq -r '.categories | keys[]' "${INDEX_FILE}" | while read -r category; do
-        local indexed_count=$(jq -r ".categories.\"${category}\".prompts | length" "${INDEX_FILE}")
+        local indexed_count
+        indexed_count="$(jq -r ".categories.\"${category}\".prompts | length" "${INDEX_FILE}")"
         
         if [ "${indexed_count}" -eq 0 ]; then
             log_warning "Category '${category}' has no prompts in index"
@@ -264,11 +278,13 @@ detect_data_drift() {
             continue
         fi
         
-        local lang=$(basename "${lang_dir}")
+        local lang
+        lang="$(basename "${lang_dir}")"
         [ "${lang}" = "prompt_index.json" ] && continue
         
         for md_file in "${lang_dir}"/*.md; do
-            local category=$(basename "${md_file}" .md)
+            local category
+            category="$(basename "${md_file}" .md)"
             
             if ! jq -e ".categories.\"${category}\"" "${INDEX_FILE}" > /dev/null 2>&1; then
                 log_warning "Orphaned file: ${lang}/${category}.md (not in index)"

@@ -43,7 +43,8 @@ count_en_prompts() {
             continue
         fi
 
-        local count=$(grep -c "^### " "$md_file" 2>/dev/null || echo "0")
+        local count
+        count="$(grep -c "^### " "$md_file" 2>/dev/null || echo "0")"
         # Remove any whitespace
         count=$(echo "$count" | tr -d '[:space:]')
         if [[ "$count" =~ ^[0-9]+$ ]]; then
@@ -61,7 +62,8 @@ count_index_prompts() {
         return
     fi
 
-    local total=$(jq '[.categories[].prompts | length] | add // 0' "$INDEX_FILE" 2>/dev/null || echo "0")
+    local total
+    total="$(jq '[.categories[].prompts | length] | add // 0' "$INDEX_FILE" 2>/dev/null || echo "0")"
     echo "$total"
 }
 
@@ -77,8 +79,10 @@ main() {
     fi
 
     # Count prompts
-    local en_count=$(count_en_prompts)
-    local index_count=$(count_index_prompts)
+    local en_count
+    en_count="$(count_en_prompts)"
+    local index_count
+    index_count="$(count_index_prompts)"
 
     if [[ "$en_count" -eq "$index_count" ]]; then
         print_color "$GREEN" "✅ Index is fresh ($en_count prompts)"
