@@ -447,9 +447,19 @@ main() {
         echo "$prompt_text"
         echo '```'
     } >> "$selected_file"
-    
+
     print_color "$GREEN" "✅ Prompt successfully added to $selected_category.md!"
     print_color "$BLUE" "📍 Location: $selected_file"
+
+    # Auto-rebuild index
+    echo ""
+    print_color "$BLUE" "🔄 Regenerating prompt index..."
+
+    if bash "$SCRIPT_DIR/scripts/build_index.sh"; then
+        print_color "$GREEN" "✅ Index regenerated automatically."
+    else
+        print_color "$YELLOW" "⚠️  Warning: Index regeneration failed. Run manually: bash scripts/build_index.sh"
+    fi
 }
 
 # Run main function
