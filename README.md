@@ -63,6 +63,7 @@ A comprehensive collection of AI prompts specifically designed for academic rese
 - [Getting Started](#-getting-started)
 
 ### 🛠️ Tools & Usage
+- [Continuum-AI-Corp/OrcaReplay](https://github.com/Continuum-AI-Corp/OrcaReplay) — record & replay AI coding-agent runs offline.
 - [CLI Tools](#using-the-cli-tools)
   - [Add Prompts](#1-add-new-prompts) | [Search](#2-search-existing-prompts) | [Manage Categories](#3-manage-categories) | [Translations](#4-translation-tools)
 - [Tools Reference](#-tools-reference)
