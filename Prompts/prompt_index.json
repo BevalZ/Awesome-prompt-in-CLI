@@ -6,7 +6,14 @@
       "prompts": []
     },
     "computer-science": {
-      "prompts": []
+      "prompts": [
+        {
+          "id": "computer-science_001",
+          "position": 1,
+          "en_title": "Check how a paper and its code compute F1",
+          "description": "Compare the reported F1 with the evaluation code before you rerun a classifier."
+        }
+      ]
     },
     "engineering": {
       "prompts": []
