@@ -114,277 +114,94 @@ show_usage() {
     echo ""
 }
 
-# Function to list categories
+# Both -l and -b use the same ordering and counts.
 list_categories() {
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
-    print_color "$BLUE" "$(get_string "AVAILABLE_CATEGORIES" "$interface_lang")"
-    echo ""
-    
-    if [[ ! -d "$PROMPTS_DIR" ]]; then
-        print_color "$RED" "$(get_string "ERROR_PROMPTS_DIR_NOT_FOUND" "$interface_lang") $PROMPTS_DIR"
-        exit 1
-    fi
-    
-    local count=1
+    local file category title count lang
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    categories=()
+    printf '\n  %s%s%s  %s\n' "$UI_STRONG" "$(get_string AVAILABLE_CATEGORIES "$lang")" "$UI_RESET" "$lang"
+    ui_rule
     for file in "$PROMPTS_DIR"/*.md; do
-        if [[ -f "$file" ]]; then
-            local category
-            category="$(basename "$file" .md)"
-            local title
-            title="$(head -n 1 "$file" | sed 's/^# //')"
-            printf "%2d. %-25s %s\n" "$count" "$category" "($title)"
-            ((count++))
+        [[ -f $file ]] || continue
+        category=${file##*/}
+        category=${category%.md}
+        categories+=("$category")
+        IFS= read -r title < "$file" || true
+        title=${title%$'\r'}
+        count=$(awk '/^### / { ++n } END { print n+0 }' "$file")
+        printf '  %s%2d%s  %3d  %-23s' "$UI_ACCENT" "${#categories[@]}" "$UI_RESET" "$count" "$category"
+        if (( UI_WIDTH >= 68 )); then
+            printf '  %s%s%s' "$UI_FAINT" "${title#\# }" "$UI_RESET"
         fi
+        printf '\n'
     done
-    echo ""
-}
-
-# Function to browse prompts in a specific category
-browse_category_prompts() {
-    local category_name="$1"
-    local category_file="$PROMPTS_DIR/$category_name.md"
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
-    if [[ ! -f "$category_file" ]]; then
-        print_color "$RED" "$(get_string "ERROR_CATEGORY_FILE_NOT_FOUND" "$interface_lang") $category_file"
+    if (( ${#categories[@]} == 0 )); then
+        print_color "$YELLOW" "$(get_string NO_CATEGORIES_FOUND "$lang")"
         return 1
     fi
-    
-    # Clear screen and show header
-    clear
-    print_header
-    print_color "$BOLD$CYAN" "📂 $(get_string "CATEGORY" "$interface_lang") $category_name"
-    echo ""
-    
-    # Get all prompts in the category
-    local prompts_data
-    prompts_data="$(grep -n "^### " "$category_file" 2>/dev/null || echo "")"
-    
-    if [[ -z "$prompts_data" ]]; then
-        print_color "$YELLOW" "$(get_string "NO_PROMPTS_FOUND_CATEGORY" "$interface_lang")"
-        echo ""
-        print_color "$BLUE" "0 $(get_string "PROMPTS_AVAILABLE" "$interface_lang")"
-        echo ""
-    else
-        # Count total prompts
-        local total_prompts
-        total_prompts="$(echo "$prompts_data" | wc -l | tr -d ' ')"
-        print_color "$GREEN" "$(get_string "FOUND_PROMPTS_IN" "$interface_lang") $category_name $(get_string "FOUND_PROMPTS_IN_SUFFIX" "$interface_lang") $total_prompts $(get_string "PROMPTS_SUFFIX" "$interface_lang")"
-        echo ""
-        
-        # Process each prompt
-        local prompt_count=1
-        while IFS= read -r prompt_line; do
-            if [[ -n "$prompt_line" ]]; then
-                local line_num
-                line_num="$(echo "$prompt_line" | cut -d: -f1)"
-                local prompt_title
-                prompt_title="$(echo "$prompt_line" | cut -d: -f2-)"
-                
-                # Extract prompt section
-                local prompt_section
-                prompt_section="$(prompt_section_at "$category_file" "$line_num")"
-                
-                # Display prompt information
-                printf "%2d. %s\n" "$prompt_count" "$prompt_title"
-                
-                # Show tags if available
-                local tags_line
-                tags_line="$(echo "$prompt_section" | grep -m 1 "^\*\*Tags:\*\*" || echo "")"
-                if [[ -n "$tags_line" ]]; then
-                    print_color "$YELLOW" "   🏷️  $tags_line"
-                fi
-                
-                # Show description if available
-                local desc_line
-                desc_line="$(echo "$prompt_section" | grep -m 1 "^\*\*Description:\*\*" || echo "")"
-                if [[ -n "$desc_line" ]]; then
-                    # Remove the **Description:** prefix and show the actual description
-                    local description
-                    description="$(echo "$desc_line" | sed 's/^\*\*Description:\*\* //')"
-                    print_color "$MAGENTA" "   📝 $description"
-                fi
-                
-                echo ""
-                ((prompt_count++))
-            fi
-        done <<< "$prompts_data"
-    fi
-    
-    # Show navigation options
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
-    print_color "$GREEN" "  1. $(get_string "VIEW_SPECIFIC_PROMPT" "$interface_lang")"
-    print_color "$GREEN" "  2. $(get_string "BACK_TO_LIST_CATEGORIES" "$interface_lang")"
-    print_color "$GREEN" "  3. $(get_string "BACK_TO_SEARCH_MENU_OPTION" "$interface_lang")"
-    echo ""
-    
+}
+
+browse_category_prompts() {
+    local category=$1 lang choice selection
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    clear_search_results
+    search_in_file "$PROMPTS_DIR/$category.md" ''
     while true; do
-        echo -n "$(get_string "SELECT_OPTION_1_3" "$interface_lang") "
-        safe_read -r browse_choice
-        
-        case $browse_choice in
-            1)
-                if [[ -n "$prompts_data" ]]; then
-                    echo -n "$(get_string "ENTER_PROMPT_NUMBER" "$interface_lang") (1-$total_prompts): "
-                    safe_read -r prompt_selection
-                    
-                    if [[ "$prompt_selection" =~ ^[0-9]+$ ]] && [[ $prompt_selection -ge 1 ]] && [[ $prompt_selection -le $total_prompts ]]; then
-                        # Find the selected prompt
-                        local selected_line
-                        selected_line="$(echo "$prompts_data" | sed -n "${prompt_selection}p")"
-                        local line_num
-                        line_num="$(echo "$selected_line" | cut -d: -f1)"
-                        
-                        # Set up search results arrays for the copy language functionality
-                        clear_search_results
-                        local prompt_title
-                        prompt_title="$(echo "$selected_line" | cut -d: -f2-)"
-                        add_search_results "$prompt_title" "$category_file" "$line_num"
-                        
-                        # Clear and show prompt details
-                        clear
-                        print_header
-                        print_color "$BOLD$CYAN" "$(get_string "PROMPT_DETAILS" "$interface_lang")"
-                        echo ""
-                        
-                        # Extract and display full prompt
-                        local full_prompt
-                        full_prompt="$(prompt_section_at "$category_file" "$line_num")"
-                        
-                        # Display the prompt
-                        print_color "$CYAN" "$(echo \"$selected_line\" | cut -d: -f2-)"
-                        echo ""
-                        
-                        # Show tags
-                        local tags_line
-                        tags_line="$(echo "$full_prompt" | grep -m 1 "^\*\*Tags:\*\*" || echo "")"
-                        if [[ -n "$tags_line" ]]; then
-                            print_color "$YELLOW" "$tags_line"
-                            echo ""
+        ui_clear
+        if (( SEARCH_RESULTS_COUNT )); then
+            display_search_summary "$category"
+        else
+            printf '\n  %s\n  %s\n' "$category" "$(get_string NO_PROMPTS_FOUND_CATEGORY "$lang")"
+        fi
+        ui_rule
+        if (( SEARCH_RESULTS_COUNT )); then
+            ui_choice 1 "$(get_string VIEW_SPECIFIC_PROMPT "$lang")"
+        fi
+        ui_choice 2 "$(get_string BACK_TO_LIST_CATEGORIES "$lang")"
+        ui_choice 3 "$(get_string BACK_TO_SEARCH_MENU_OPTION "$lang")"
+        while true; do
+            ui_prompt "$(get_string SELECT_OPTION "$lang")"
+            safe_read -r choice || return 1
+            case $choice in
+                1)
+                    if (( SEARCH_RESULTS_COUNT )); then
+                        ui_prompt "$(get_string ENTER_PROMPT_NUMBER "$lang")" "1-$SEARCH_RESULTS_COUNT"
+                        safe_read -r selection || return 1
+                        if [[ $selection =~ ^[1-9][0-9]{0,8}$ ]] && (( selection <= SEARCH_RESULTS_COUNT )); then
+                            show_prompt_details "$selection" BACK_TO_CATEGORY
+                            break
                         fi
-                        
-                        # Show description
-                        local desc_line
-                        desc_line="$(echo "$full_prompt" | grep -m 1 "^\*\*Description:\*\*" || echo "")"
-                        if [[ -n "$desc_line" ]]; then
-                            echo "$desc_line"
-                            echo ""
-                        fi
-                        
-                        # Show prompt content
-                        local prompt_content
-                        prompt_content="$(prompt_body <<< "$full_prompt")"
-                        if [[ -n "$prompt_content" ]]; then
-                            print_color "$MAGENTA" "**Prompt:**"
-                            echo ""
-                            echo "$prompt_content"
-                            echo ""
-                        fi
-                        
-                        print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-                        
-                        # Show category-specific prompt action menu
-                        show_category_prompt_action_menu "$prompt_content" "$category_name" "$category_file" "$line_num"
-                        return
+                        print_color "$RED" "$(get_string INVALID_PROMPT_NUMBER "$lang")"
                     else
-                        print_color "$RED" "$(get_string "INVALID_PROMPT_NUMBER" "$interface_lang")"
+                        print_color "$YELLOW" "$(get_string NO_PROMPTS_FOUND_CATEGORY "$lang")"
                     fi
-                else
-                    print_color "$YELLOW" "$(get_string "NO_PROMPTS_AVAILABLE_VIEW" "$interface_lang")"
-                fi
-                ;;
-            2)
-                # Back to list all categories
-                return 0
-                ;;
-            3)
-                # Back to search menu
-                return 1
-                ;;
-            *)
-                print_color "$RED" "$(get_string "INVALID_CHOICE_SELECT_1_3" "$interface_lang")"
-                ;;
-        esac
+                    ;;
+                2|'') return 0 ;;
+                3|q) return 1 ;;
+                *) print_color "$RED" "$(get_string INVALID_CHOICE_ENTER_NUMBER "$lang")" ;;
+            esac
+        done
     done
 }
 
-# Function to show interactive category browser
 show_category_browser() {
+    local lang choice
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
     while true; do
-        clear
-        print_header
-        # Refresh prompts directory in case language changed
-        refresh_prompts_directory
-        
-        local interface_lang
-        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-        print_color "$BOLD$CYAN" "$(get_string "AVAILABLE_CATEGORIES" "$interface_lang")"
-        echo ""
-        
-        if [[ ! -d "$PROMPTS_DIR" ]]; then
-            print_color "$RED" "$(get_string "ERROR_PROMPTS_DIR_NOT_FOUND" "$interface_lang") $PROMPTS_DIR"
-            return 1
-        fi
-        
-        # List categories with numbers
-        local categories=()
-        local count=1
-        for file in "$PROMPTS_DIR"/*.md; do
-            if [[ -f "$file" ]]; then
-                local category
-                category="$(basename "$file" .md)"
-                local title
-                title="$(head -n 1 "$file" | sed 's/^# //')"
-                categories+=("$category")
-                printf "%2d. %-25s %s\n" "$count" "$category" "($title)"
-                ((count++))
+        ui_clear
+        list_categories || return 0
+        ui_rule
+        ui_choice 0 "$(get_string BACK_TO_SEARCH_MENU_OPTION "$lang")"
+        while true; do
+            ui_prompt "$(get_string SELECT_OPTION "$lang")" "0-${#categories[@]}"
+            safe_read -r choice || return 0
+            case $choice in 0|q|'') return 0 ;; esac
+            if [[ $choice =~ ^[1-9][0-9]{0,8}$ ]] && (( choice <= ${#categories[@]} )); then
+                browse_category_prompts "${categories[choice - 1]}" || return 0
+                break
             fi
+            print_color "$RED" "$(get_string INVALID_CATEGORY_NUMBER "$lang")"
         done
-        
-        if [[ ${#categories[@]} -eq 0 ]]; then
-            print_color "$YELLOW" "$(get_string "NO_CATEGORIES_FOUND" "$interface_lang")"
-            return 1
-        fi
-        
-        echo ""
-        print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo ""
-        print_color "$GREEN" "$(get_string "SELECT_CATEGORY_TO_BROWSE" "$interface_lang")"
-        print_color "$GREEN" "  0. $(get_string "BACK_TO_SEARCH_MENU" "$interface_lang")"
-        echo ""
-        
-        echo -n "$(get_string "ENTER_CATEGORY_NUMBER" "$interface_lang") (1-${#categories[@]}) $(get_string "OR_RETURN" "$interface_lang") "
-        safe_read -r category_choice
-        
-        case $category_choice in
-            0)
-                return 1
-                ;;
-            [1-9]|[1-9][0-9])
-                if [[ $category_choice -ge 1 ]] && [[ $category_choice -le ${#categories[@]} ]]; then
-                    local selected_category="${categories[$((category_choice-1))]}"
-                    browse_category_prompts "$selected_category"
-                    
-                    # Check return value to determine next action
-                    if [[ $? -eq 1 ]]; then
-                        # User chose to go back to search menu
-                        return 1
-                    fi
-                    # Otherwise, continue browsing categories
-                else
-                    print_color "$RED" "$(get_string "INVALID_CATEGORY_NUMBER" "$interface_lang")"
-                    sleep 1
-                fi
-                ;;
-            *)
-                print_color "$RED" "$(get_string "INVALID_CHOICE_ENTER_NUMBER" "$interface_lang")"
-                sleep 1
-                ;;
-        esac
     done
 }
 
@@ -450,9 +267,10 @@ search_in_file() {
 }
 
 display_search_summary() {
-    local lang i category tags description
+    local lang i category tags description heading=${1:-}
     lang=$(read_profile_value INTERFACE_LANGUAGE EN)
-    printf '\n  %s%s%s  %s%s%s\n\n' "$UI_STRONG" "$(get_string RESULTS "$lang")" "$UI_RESET" "$UI_ACCENT" "$SEARCH_RESULTS_COUNT" "$UI_RESET"
+    if [[ -z $heading ]]; then heading=$(get_string RESULTS "$lang"); fi
+    printf '\n  %s%s%s  %s%s%s\n\n' "$UI_STRONG" "$heading" "$UI_RESET" "$UI_ACCENT" "$SEARCH_RESULTS_COUNT" "$UI_RESET"
     for i in "${!SEARCH_RESULTS_TITLES[@]}"; do
         category=${SEARCH_RESULTS_FILES[i]##*/}
         tags=${SEARCH_RESULTS_TAGS[i]}
@@ -540,47 +358,6 @@ copy_prompt_to_clipboard() {
         echo "$prompt_content"
         echo "----------------------------------------"
     fi
-}
-
-# Function to show category-specific prompt action menu
-show_category_prompt_action_menu() {
-    local prompt_content="$1"
-    local category_name="$2"
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
-    while true; do
-        echo ""
-        print_color "$BOLD$CYAN" "$(get_string "WHAT_TO_DO_WITH_PROMPT" "$interface_lang")"
-        echo ""
-        print_color "$GREEN" "  1. $(get_string "COPY_PROMPT_TO_CLIPBOARD" "$interface_lang")"
-        print_color "$GREEN" "  2. $(get_string "COPY_SPECIFIC_LANGUAGE" "$interface_lang")"
-        print_color "$GREEN" "  3. $(get_string "BACK_TO_CATEGORY" "$interface_lang") ($category_name)"
-        echo ""
-        print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo ""
-        
-        echo -n "$(get_string "SELECT_OPTION_1_3_PROMPT" "$interface_lang") "
-        safe_read -r action_choice || return 0
-        
-        case $action_choice in
-            1)
-                copy_prompt_to_clipboard "$prompt_content"
-                ;;
-            2)
-                copy_language_version "$3" "$4"
-                ;;
-            3)
-                print_color "$BLUE" "$(get_string "RETURNING_TO_CATEGORY_VIEW" "$interface_lang")"
-                # Return to category view
-                browse_category_prompts "$category_name"
-                return
-                ;;
-            *)
-                print_color "$RED" "$(get_string "INVALID_CHOICE_SELECT_1_3" "$interface_lang")"
-                ;;
-        esac
-    done
 }
 
 # Function to copy specific language version

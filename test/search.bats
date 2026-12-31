@@ -175,3 +175,27 @@ EOF
     [[ "$output" == *'\newcommand{\test}{\alpha}'* ]]
     [ "$(cat "$CLIPBOARD_FILE")" = $'\\newcommand{\\test}{\\alpha}\n-n' ]
 }
+
+@test "category browser returns from a preview and copies the chosen translation" {
+    stub_clipboard
+    run bash "$search" -b <<< $'1\n1\n2\n2\n3\n3\n2\n0'
+    [ "$status" -eq 0 ]
+    [ "$(cat "$CLIPBOARD_FILE")" = 第二条 ]
+    [[ "$output" == *'onlySecond'*'Back to category'*'Alpha'*'Categories'* ]]
+    [[ "$output" != *'###'* && "$output" != *'**Tags:'* ]]
+}
+
+@test "empty categories offer navigation without a dead preview action" {
+    printf '# Empty\n' > "$app/Prompts/EN/empty.md"
+    run bash "$search" -b <<< $'1\n2\n0'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'No prompts'*'Back to categories'* ]]
+    [[ "$output" != *'View prompt'* ]]
+}
+
+@test "category browser can recover after invalid input and exit on EOF" {
+    run bash "$search" -b <<< $'999\n1\n1\n08\n2'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Invalid'*'Alpha'*'Invalid'* ]]
+    [[ "$output" != *'value too great'* ]]
+}
