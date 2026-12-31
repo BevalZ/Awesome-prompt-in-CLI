@@ -139,3 +139,22 @@ setup() {
     [[ "$output" != *'base'* && "$output" != *'TODO'* ]]
     cmp "$app/before" "$profile"
 }
+
+@test "tool preferences show saved-only status and write just the chosen switches" {
+    run bash "$settings" <<< $'2\n4\n1\nn\n2\ny\n3\nN\n4\n6\n5'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Saved only'*'Strict validation'*'Auto-translate'*'Back up before edit'* ]]
+    [[ "$output" != *'TODO'* && "$output" != *'translation enabled'* ]]
+    grep -qx 'PROMPT_VALIDATION_STRICT=false' "$profile"
+    grep -qx 'AUTO_TRANSLATE=true' "$profile"
+    grep -qx 'BACKUP_BEFORE_EDIT=false' "$profile"
+}
+
+@test "tool preferences can be cancelled without overwriting saved values" {
+    printf 'INTERFACE_LANGUAGE=ZH\nAUTO_TRANSLATE=true\n' > "$profile"
+    cp "$profile" "$app/before"
+    run bash "$settings" <<< $'2\n4\n2\nmaybe\n\n1\nq\n3'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'仅保存'*'自动翻译'*'请输入 y 或 n'*'编辑前备份'* ]]
+    cmp "$app/before" "$profile"
+}

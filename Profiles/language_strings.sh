@@ -93,7 +93,6 @@ get_string() {
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 Languages & Categories Guide" ;;
                 "SMART_NAV_TITLE") echo "🎭 Smart Navigation Guide" ;;
                 # Profile Management sub-functions
-                "TOOL_SETTINGS_TITLE") echo "🛠️ Tool Settings" ;;
                 "RESET_DEFAULTS_TITLE") echo "🔄 Reset to Default Settings" ;;
                 # Common UI elements
                 "CURRENT_SETTINGS") echo "Current Settings:" ;;
@@ -253,10 +252,6 @@ get_string() {
                 "BULLET_POINT") echo "•" ;;
                 "SELECT_INTERFACE_STYLE") echo "Invalid style. Choose a listed value." ;;
                 "SELECT_DEFAULT_SEARCH_MODE") echo "Choose a listed search mode." ;;
-                "SELECT_TOOL_SETTING_TO_EDIT") echo "Select setting to edit (1-4):" ;;
-                "ENABLE_STRICT_PROMPT_VALIDATION") echo "Enable strict prompt validation? (y/n):" ;;
-                "ENABLE_AUTO_TRANSLATION") echo "Enable auto-translation? (y/n):" ;;
-                "CREATE_BACKUP_BEFORE_EDITING") echo "Create backup before editing? (y/n):" ;;
                 "ARE_YOU_SURE") echo "Are you sure? (y/N):" ;;
                 "TRANSLATION_HELPER_TITLE") echo "🌍 Translation Helper for Academic Prompts" ;;
                 "SHOW_TRANSLATION_STATUS") echo "Show translation status across all languages" ;;
@@ -390,7 +385,6 @@ get_string() {
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 语言与类别指南" ;;
                 "SMART_NAV_TITLE") echo "🎭 智能导航指南" ;;
                 # Profile Management sub-functions
-                "TOOL_SETTINGS_TITLE") echo "🛠️ 工具设置" ;;
                 "RESET_DEFAULTS_TITLE") echo "🔄 重置为默认设置" ;;
                 # Common UI elements
                 "CURRENT_SETTINGS") echo "当前设置:" ;;
@@ -553,10 +547,6 @@ get_string() {
                 "BULLET_POINT") echo "•" ;;
                 "SELECT_INTERFACE_STYLE") echo "样式无效，请选择列出的值。" ;;
                 "SELECT_DEFAULT_SEARCH_MODE") echo "请选择列出的搜索模式。" ;;
-                "SELECT_TOOL_SETTING_TO_EDIT") echo "选择要编辑的设置 (1-4)：" ;;
-                "ENABLE_STRICT_PROMPT_VALIDATION") echo "启用严格提示验证？(y/n)：" ;;
-                "ENABLE_AUTO_TRANSLATION") echo "启用自动翻译？(y/n)：" ;;
-                "CREATE_BACKUP_BEFORE_EDITING") echo "编辑前创建备份？(y/n)：" ;;
                 "ARE_YOU_SURE") echo "您确定吗？(y/N)：" ;;
                 "TRANSLATION_HELPER_TITLE") echo "🌍 学术提示翻译助手" ;;
                 "SHOW_TRANSLATION_STATUS") echo "显示所有语言的翻译状态" ;;

@@ -113,6 +113,10 @@ profile_row() {
     printf '  %s%*s%s\n' "$label" "$padding" '' "$LABEL_TEXT"
 }
 
+saved_only_notice() {
+    printf '  %s%s%s\n' "$UI_STRONG" "$(get_string SAVED_ONLY "$1")" "$UI_RESET"
+}
+
 show_current_profile() {
     local lang
     lang=$(read_profile_value INTERFACE_LANGUAGE EN)
@@ -121,7 +125,8 @@ show_current_profile() {
     profile_row "$lang" INTERFACE_LANGUAGE EN INTERFACE_LANGUAGE_SETTING
     profile_row "$lang" SHOW_WELCOME true
     profile_row "$lang" SHOW_COLORS true
-    printf '\n  %s%s%s\n' "$UI_STRONG" "$(get_string SAVED_ONLY "$lang")" "$UI_RESET"
+    printf '\n'
+    saved_only_notice "$lang"
     profile_row "$lang" AUTO_SAVE true
     profile_row "$lang" DEFAULT_LANGUAGE EN
     profile_row "$lang" DEFAULT_CATEGORY general
@@ -215,7 +220,8 @@ edit_display_settings() {
         ui_header "$(get_string DISPLAY_SETTINGS "$lang")" "$lang"
         profile_choice "$lang" 1 SHOW_WELCOME true
         profile_choice "$lang" 2 SHOW_COLORS true
-        printf '\n  %s%s%s\n' "$UI_STRONG" "$(get_string SAVED_ONLY "$lang")" "$UI_RESET"
+        printf '\n'
+        saved_only_notice "$lang"
         profile_choice "$lang" 3 AUTO_SAVE true
         printf '\n'
         ui_choice 4 "$(get_string BACK_TO_EDIT_MENU "$lang")"
@@ -235,7 +241,8 @@ edit_interface_settings() {
         lang=$(read_profile_value INTERFACE_LANGUAGE EN)
         ui_header "$(get_string INTERFACE_SETTINGS "$lang")" "$lang"
         profile_choice "$lang" 1 INTERFACE_LANGUAGE EN INTERFACE_LANGUAGE_SETTING
-        printf '\n  %s%s%s\n' "$UI_STRONG" "$(get_string SAVED_ONLY "$lang")" "$UI_RESET"
+        printf '\n'
+        saved_only_notice "$lang"
         profile_choice "$lang" 2 DEFAULT_LANGUAGE EN
         profile_choice "$lang" 3 DEFAULT_CATEGORY general
         profile_choice "$lang" 4 INTERFACE_STYLE modern
@@ -292,7 +299,7 @@ edit_search_settings() {
     lang=$(read_profile_value INTERFACE_LANGUAGE EN)
     while true; do
         ui_header "$(get_string SEARCH_SETTINGS "$lang")" "$lang"
-        printf '  %s%s%s\n' "$UI_STRONG" "$(get_string SAVED_ONLY "$lang")" "$UI_RESET"
+        saved_only_notice "$lang"
         profile_choice "$lang" 1 SEARCH_HISTORY_SIZE 10
         profile_choice "$lang" 2 DEFAULT_SEARCH_MODE interactive
         printf '\n'
@@ -327,80 +334,23 @@ edit_search_settings() {
     done
 }
 
-# Function to edit tool settings
 edit_tool_settings() {
+    local lang REPLY
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
     while true; do
-        print_header
-        print_color "$BOLD$CYAN" "🛠️  Tool Settings"
-        echo ""
-        
-        local prompt_validation_strict
-        prompt_validation_strict="$(read_profile_value "PROMPT_VALIDATION_STRICT" "true")"
-        local auto_translate
-        auto_translate="$(read_profile_value "AUTO_TRANSLATE" "false")"
-        local backup_before_edit
-        backup_before_edit="$(read_profile_value "BACKUP_BEFORE_EDIT" "true")"
-        
-        print_color "$GREEN" "Current Settings:"
-        print_color "$CYAN" "  1. Strict Validation: $prompt_validation_strict ⚠️  TODO: Not implemented in add_prompt.sh"
-        print_color "$CYAN" "  2. Auto Translate:    $auto_translate ⚠️  TODO: Not implemented in translate_prompts.sh"
-        print_color "$CYAN" "  3. Backup Before Edit: $backup_before_edit ⚠️  TODO: Not implemented in any scripts"
-        print_color "$GREEN" "  4. 🔙 Back to Edit Menu"
-        echo ""
-        
-        echo -n "$(get_string "SELECT_TOOL_SETTING_TO_EDIT" "$interface_lang"): "
-        safe_read -r setting_choice
-        
-        case $setting_choice in
-            1)
-                echo -n "$(get_string "ENABLE_STRICT_PROMPT_VALIDATION" "$interface_lang"): "
-                safe_read -r value
-                if [[ "$value" =~ ^[Yy]$ ]]; then
-                    write_profile_value "PROMPT_VALIDATION_STRICT" "true"
-                    print_color "$GREEN" "✅ Strict validation enabled"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in add_prompt.sh"
-                else
-                    write_profile_value "PROMPT_VALIDATION_STRICT" "false"
-                    print_color "$GREEN" "✅ Strict validation disabled"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in add_prompt.sh"
-                fi
-                sleep 1
-                ;;
-            2)
-                echo -n "$(get_string "ENABLE_AUTO_TRANSLATION" "$interface_lang"): "
-                safe_read -r value
-                if [[ "$value" =~ ^[Yy]$ ]]; then
-                    write_profile_value "AUTO_TRANSLATE" "true"
-                    print_color "$GREEN" "✅ Auto-translation enabled"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in translate_prompts.sh"
-                else
-                    write_profile_value "AUTO_TRANSLATE" "false"
-                    print_color "$GREEN" "✅ Auto-translation disabled"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in translate_prompts.sh"
-                fi
-                sleep 1
-                ;;
-            3)
-                echo -n "$(get_string "CREATE_BACKUP_BEFORE_EDITING" "$interface_lang"): "
-                safe_read -r value
-                if [[ "$value" =~ ^[Yy]$ ]]; then
-                    write_profile_value "BACKUP_BEFORE_EDIT" "true"
-                    print_color "$GREEN" "✅ Backup before edit enabled"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in any scripts"
-                else
-                    write_profile_value "BACKUP_BEFORE_EDIT" "false"
-                    print_color "$GREEN" "✅ Backup before edit disabled"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in any scripts"
-                fi
-                sleep 1
-                ;;
-            4)
-                break
-                ;;
-            *)
-                print_color "$RED" "Invalid choice. Please select 1-4."
-                sleep 1
-                ;;
+        ui_header "$(get_string TOOL_SETTINGS "$lang")" "$lang"
+        saved_only_notice "$lang"
+        profile_choice "$lang" 1 PROMPT_VALIDATION_STRICT true
+        profile_choice "$lang" 2 AUTO_TRANSLATE false
+        profile_choice "$lang" 3 BACKUP_BEFORE_EDIT true
+        printf '\n'
+        ui_choice 4 "$(get_string BACK_TO_EDIT_MENU "$lang")"
+        read_profile_choice "$lang" 4 || return 0
+        case $REPLY in
+            1) edit_switch "$lang" PROMPT_VALIDATION_STRICT ;;
+            2) edit_switch "$lang" AUTO_TRANSLATE ;;
+            3) edit_switch "$lang" BACKUP_BEFORE_EDIT ;;
+            4) return 0 ;;
         esac
     done
 }
