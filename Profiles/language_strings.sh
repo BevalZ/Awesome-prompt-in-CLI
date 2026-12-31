@@ -90,7 +90,6 @@ get_string() {
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 Languages & Categories Guide" ;;
                 "SMART_NAV_TITLE") echo "🎭 Smart Navigation Guide" ;;
                 # Profile Management sub-functions
-                "CURRENT_PROFILE_TITLE") echo "📋 Current User Profile Settings" ;;
                 "EDIT_SETTINGS_TITLE") echo "✏️ Edit Profile Settings" ;;
                 "DISPLAY_SETTINGS_TITLE") echo "🔧 Display Settings" ;;
                 "INTERFACE_SETTINGS_TITLE") echo "🎨 Interface Settings" ;;
@@ -199,17 +198,26 @@ get_string() {
                 "POSITION") echo "(position" ;;
                 "IN") echo "in" ;;
                 # Profile Management strings
+                "IN_USE") echo "In use" ;;
+                "SAVED_ONLY") echo "Saved only · not applied" ;;
+                "SETTING_ON") echo "On" ;;
+                "SETTING_OFF") echo "Off" ;;
+                "SEARCH_HISTORY_SIZE") echo "Search history" ;;
+                "DEFAULT_SEARCH_MODE") echo "Search mode" ;;
+                "PROMPT_VALIDATION_STRICT") echo "Strict validation" ;;
+                "AUTO_TRANSLATE") echo "Auto-translate" ;;
+                "BACKUP_BEFORE_EDIT") echo "Back up before edit" ;;
                 "DISPLAY_SETTINGS") echo "🔧 Display Settings" ;;
                 "INTERFACE_SETTINGS") echo "🎨 Interface Settings" ;;
                 "SEARCH_SETTINGS") echo "🔍 Search Settings" ;;
                 "TOOL_SETTINGS") echo "🛠️ Tool Settings" ;;
-                "SHOW_WELCOME") echo "Show Welcome" ;;
-                "SHOW_COLORS") echo "Show Colors" ;;
-                "AUTO_SAVE") echo "Auto Save" ;;
-                "INTERFACE_LANGUAGE_SETTING") echo "Interface Language" ;;
-                "DEFAULT_LANGUAGE") echo "Default Language" ;;
-                "DEFAULT_CATEGORY") echo "Default Category" ;;
-                "INTERFACE_STYLE") echo "Interface Style" ;;
+                "SHOW_WELCOME") echo "Welcome screen" ;;
+                "SHOW_COLORS") echo "Colors" ;;
+                "AUTO_SAVE") echo "Auto-save" ;;
+                "INTERFACE_LANGUAGE_SETTING") echo "Interface language" ;;
+                "DEFAULT_LANGUAGE") echo "Default language" ;;
+                "DEFAULT_CATEGORY") echo "Default category" ;;
+                "INTERFACE_STYLE") echo "Interface style" ;;
                 "IMPLEMENTED") echo "✅ IMPLEMENTED" ;;
                 "TODO_NOT_IMPLEMENTED") echo "⚠️ TODO: Not implemented in main scripts" ;;
                 # Add missing strings found in sub-scripts
@@ -392,7 +400,6 @@ get_string() {
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 语言与类别指南" ;;
                 "SMART_NAV_TITLE") echo "🎭 智能导航指南" ;;
                 # Profile Management sub-functions
-                "CURRENT_PROFILE_TITLE") echo "📋 当前用户配置文件设置" ;;
                 "EDIT_SETTINGS_TITLE") echo "✏️ 编辑配置文件设置" ;;
                 "DISPLAY_SETTINGS_TITLE") echo "🔧 显示设置" ;;
                 "INTERFACE_SETTINGS_TITLE") echo "🎨 界面设置" ;;
@@ -504,16 +511,25 @@ get_string() {
                 "ERROR_CATEGORY_FILE_NOT_FOUND") echo "错误：未找到类别文件：" ;;
                 "RETURNING_TO_CATEGORY_VIEW") echo "返回类别视图..." ;;
                 # Profile Management strings
+                "IN_USE") echo "已生效" ;;
+                "SAVED_ONLY") echo "仅保存，尚未生效" ;;
+                "SETTING_ON") echo "开" ;;
+                "SETTING_OFF") echo "关" ;;
+                "SEARCH_HISTORY_SIZE") echo "搜索历史条数" ;;
+                "DEFAULT_SEARCH_MODE") echo "搜索模式" ;;
+                "PROMPT_VALIDATION_STRICT") echo "严格校验" ;;
+                "AUTO_TRANSLATE") echo "自动翻译" ;;
+                "BACKUP_BEFORE_EDIT") echo "编辑前备份" ;;
                 "DISPLAY_SETTINGS") echo "🔧 显示设置" ;;
                 "INTERFACE_SETTINGS") echo "🎨 界面设置" ;;
                 "SEARCH_SETTINGS") echo "🔍 搜索设置" ;;
                 "TOOL_SETTINGS") echo "🛠️ 工具设置" ;;
-                "SHOW_WELCOME") echo "显示欢迎信息" ;;
-                "SHOW_COLORS") echo "显示颜色" ;;
+                "SHOW_WELCOME") echo "欢迎页" ;;
+                "SHOW_COLORS") echo "彩色输出" ;;
                 "AUTO_SAVE") echo "自动保存" ;;
                 "INTERFACE_LANGUAGE_SETTING") echo "界面语言" ;;
                 "DEFAULT_LANGUAGE") echo "默认语言" ;;
-                "DEFAULT_CATEGORY") echo "默认类别" ;;
+                "DEFAULT_CATEGORY") echo "默认分类" ;;
                 "INTERFACE_STYLE") echo "界面样式" ;;
                 "IMPLEMENTED") echo "✅ 已实现" ;;
                 "TODO_NOT_IMPLEMENTED") echo "⚠️ 待办：未在主脚本中实现" ;;

@@ -32,3 +32,21 @@ setup() {
     run bash "$settings" </dev/null
     [ "$status" -eq 0 ]
 }
+
+@test "current settings distinguish active values from stored preferences" {
+    printf 'INTERFACE_LANGUAGE=EN\nSHOW_COLORS=false\nDEFAULT_CATEGORY=physics\n' > "$profile"
+    cp "$profile" "$app/before"
+    run bash "$settings" <<< $'1\n\n5'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'In use'*'Welcome screen'*'On'*'Colors'*'Off'*'Saved only'*'physics'*'interactive'* ]]
+    [[ "$output" != *IMPLEMENTED* && "$output" != *TODO* ]]
+    cmp "$app/before" "$profile"
+}
+
+@test "a Chinese overview shows saved values and closes on EOF" {
+    printf 'INTERFACE_LANGUAGE=ZH\nSHOW_WELCOME=false\nSEARCH_HISTORY_SIZE=18\n' > "$profile"
+    run bash "$settings" <<< '1'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'欢迎页'*'关'*'仅保存'*'搜索历史'*'18'*'自动翻译'* ]]
+    [[ "$output" != *'Press Enter'* ]]
+}

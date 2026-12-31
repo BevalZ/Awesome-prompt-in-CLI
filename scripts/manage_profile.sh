@@ -88,78 +88,52 @@ create_user_profile() {
     fi
 }
 
-# Function to show current profile
-show_current_profile() {
-    print_header
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
+setting_value() {
+    local lang=$1 key=$2 value
+    value=$(read_profile_value "$key" "$3")
+    case $key in
+        SHOW_WELCOME|SHOW_COLORS|AUTO_SAVE|PROMPT_VALIDATION_STRICT|AUTO_TRANSLATE|BACKUP_BEFORE_EDIT)
+            case $value in
+                true) get_string SETTING_ON "$lang"; return ;;
+                false) get_string SETTING_OFF "$lang"; return ;;
+            esac
+            ;;
+    esac
+    printf '%s\n' "$value"
+}
 
-    print_color "$BOLD$CYAN" "$(get_string "CURRENT_PROFILE_TITLE" "$interface_lang")"
-    echo ""
-    
-    if [[ ! -f "$PROFILE_FILE" ]]; then
-        print_color "$YELLOW" "No user profile found. Using default settings."
-        echo ""
-        print_color "$BLUE" "Press Enter to create a new profile..."
-        safe_read -r
-        create_user_profile
-        return
-    fi
-    
-    # Read and display current settings
-    local show_welcome
-    show_welcome="$(read_profile_value "SHOW_WELCOME" "true")"
-    local show_colors
-    show_colors="$(read_profile_value "SHOW_COLORS" "true")"
-    local auto_save
-    auto_save="$(read_profile_value "AUTO_SAVE" "true")"
-    local interface_language
-    interface_language="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    local default_language
-    default_language="$(read_profile_value "DEFAULT_LANGUAGE" "EN")"
-    local default_category
-    default_category="$(read_profile_value "DEFAULT_CATEGORY" "general")"
-    local interface_style
-    interface_style="$(read_profile_value "INTERFACE_STYLE" "modern")"
-    local search_history_size
-    search_history_size="$(read_profile_value "SEARCH_HISTORY_SIZE" "10")"
-    local default_search_mode
-    default_search_mode="$(read_profile_value "DEFAULT_SEARCH_MODE" "interactive")"
-    local prompt_validation_strict
-    prompt_validation_strict="$(read_profile_value "PROMPT_VALIDATION_STRICT" "true")"
-    local auto_translate
-    auto_translate="$(read_profile_value "AUTO_TRANSLATE" "false")"
-    local backup_before_edit
-    backup_before_edit="$(read_profile_value "BACKUP_BEFORE_EDIT" "true")"
-    
-    print_color "$GREEN" "🔧 Display Settings:"
-    print_color "$CYAN" "  Show Welcome:     $show_welcome"
-    print_color "$CYAN" "  Show Colors:      $show_colors"
-    print_color "$CYAN" "  Auto Save:        $auto_save"
-    echo ""
-    
-    print_color "$GREEN" "🎨 Interface Settings:"
-    print_color "$CYAN" "  Interface Language: $(get_language_name "$interface_language") ✅ IMPLEMENTED"
-    print_color "$CYAN" "  Default Language: $default_language"
-    print_color "$CYAN" "  Default Category: $default_category"
-    print_color "$CYAN" "  Interface Style:  $interface_style"
-    echo ""
-    
-    print_color "$GREEN" "🔍 Search Settings:"
-    print_color "$CYAN" "  Search History:   $search_history_size queries"
-    print_color "$CYAN" "  Default Mode:     $default_search_mode"
-    echo ""
-    
-    print_color "$GREEN" "🛠️  Tool Settings:"
-    print_color "$CYAN" "  Strict Validation: $prompt_validation_strict"
-    print_color "$CYAN" "  Auto Translate:    $auto_translate"
-    print_color "$CYAN" "  Backup Before Edit: $backup_before_edit"
-    echo ""
-    
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
-    print_color "$BLUE" "Press Enter to continue..."
-    safe_read -r
+profile_row() {
+    local lang=$1 key=$2 label value padding
+    label=$(get_string "${4:-$key}" "$lang")
+    value=$(setting_value "$lang" "$key" "$3")
+    measure_label "$label"
+    padding=$((22 - LABEL_WIDTH))
+    (( padding >= 2 )) || padding=2
+    measure_label "$value" "$((UI_WIDTH - 25))"
+    printf '  %s%*s%s\n' "$label" "$padding" '' "$LABEL_TEXT"
+}
+
+show_current_profile() {
+    local lang
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    ui_header "$(get_string VIEW_CURRENT_PROFILE "$lang")" "$lang"
+    printf '  %s%s%s\n' "$UI_STRONG" "$(get_string IN_USE "$lang")" "$UI_RESET"
+    profile_row "$lang" INTERFACE_LANGUAGE EN INTERFACE_LANGUAGE_SETTING
+    profile_row "$lang" SHOW_WELCOME true
+    profile_row "$lang" SHOW_COLORS true
+    printf '\n  %s%s%s\n' "$UI_STRONG" "$(get_string SAVED_ONLY "$lang")" "$UI_RESET"
+    profile_row "$lang" AUTO_SAVE true
+    profile_row "$lang" DEFAULT_LANGUAGE EN
+    profile_row "$lang" DEFAULT_CATEGORY general
+    profile_row "$lang" INTERFACE_STYLE modern
+    profile_row "$lang" SEARCH_HISTORY_SIZE 10
+    profile_row "$lang" DEFAULT_SEARCH_MODE interactive
+    profile_row "$lang" PROMPT_VALIDATION_STRICT true
+    profile_row "$lang" AUTO_TRANSLATE false
+    profile_row "$lang" BACKUP_BEFORE_EDIT true
+    ui_rule
+    ui_prompt "$(get_string PRESS_ENTER_CONTINUE "$lang")"
+    safe_read -r || return 0
 }
 
 # Function to edit profile settings
