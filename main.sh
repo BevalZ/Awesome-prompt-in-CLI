@@ -44,131 +44,24 @@ source "$SCRIPT_LIB"
 # Load language strings
 source "$SCRIPT_DIR/Profiles/language_strings.sh" 2>/dev/null || true
 
-# get_display_width now provided by lib/common.sh
-
-# Function to print header
 print_header() {
-    clear
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    local title
-    title="$(get_string "MAIN_TITLE" "$interface_lang")"
-    local subtitle
-    subtitle="$(get_string "MAIN_SUBTITLE" "$interface_lang")"
-    local subtitle2
-    subtitle2="$(get_string "MAIN_SUBTITLE2" "$interface_lang")"
-    
-    # Calculate dynamic width based on content using display width
-    local title_len
-    title_len="$(get_display_width "$title")"
-    local subtitle_len
-    subtitle_len="$(get_display_width "$subtitle")"
-    local subtitle2_len
-    subtitle2_len="$(get_display_width "$subtitle2")"
-    
-    # Find the longest line and add padding
-    local max_len=$((title_len > subtitle_len ? title_len : subtitle_len))
-    max_len=$((max_len > subtitle2_len ? max_len : subtitle2_len))
-    max_len=$((max_len + 8))  # Add padding
-    
-    # Ensure minimum width
-    if [[ $max_len -lt 60 ]]; then
-        max_len=60
-    fi
-    
-    # Create border line
-    local border_line=""
-    for ((i=0; i<max_len; i++)); do
-        border_line="${border_line}═"
-    done
-    
-    # Create empty line
-    local empty_line=""
-    for ((i=0; i<max_len; i++)); do
-        empty_line="${empty_line} "
-    done
-    
-    # Center the text with proper padding
-    local title_left_pad=$(( (max_len - title_len) / 2 ))
-    local title_right_pad=$(( max_len - title_len - title_left_pad ))
-    
-    local subtitle_left_pad=$(( (max_len - subtitle_len) / 2 ))
-    local subtitle_right_pad=$(( max_len - subtitle_len - subtitle_left_pad ))
-    
-    local subtitle2_left_pad=$(( (max_len - subtitle2_len) / 2 ))
-    local subtitle2_right_pad=$(( max_len - subtitle2_len - subtitle2_left_pad ))
-    
-    local title_spaces_left=""
-    local title_spaces_right=""
-    local subtitle_spaces_left=""
-    local subtitle_spaces_right=""
-    local subtitle2_spaces_left=""
-    local subtitle2_spaces_right=""
-    
-    for ((i=0; i<title_left_pad; i++)); do
-        title_spaces_left="${title_spaces_left} "
-    done
-    for ((i=0; i<title_right_pad; i++)); do
-        title_spaces_right="${title_spaces_right} "
-    done
-    
-    for ((i=0; i<subtitle_left_pad; i++)); do
-        subtitle_spaces_left="${subtitle_spaces_left} "
-    done
-    for ((i=0; i<subtitle_right_pad; i++)); do
-        subtitle_spaces_right="${subtitle_spaces_right} "
-    done
-    
-    for ((i=0; i<subtitle2_left_pad; i++)); do
-        subtitle2_spaces_left="${subtitle2_spaces_left} "
-    done
-    for ((i=0; i<subtitle2_right_pad; i++)); do
-        subtitle2_spaces_right="${subtitle2_spaces_right} "
-    done
-    
-    print_color "$BOLD$BLUE" "╔${border_line}╗"
-    print_color "$BOLD$BLUE" "║${empty_line}║"
-    print_color "$BOLD$BLUE" "║${title_spaces_left}${title}${title_spaces_right}║"
-    print_color "$BOLD$BLUE" "║${empty_line}║"
-    print_color "$BOLD$BLUE" "║${subtitle_spaces_left}${subtitle}${subtitle_spaces_right}║"
-    print_color "$BOLD$BLUE" "║${subtitle2_spaces_left}${subtitle2}${subtitle2_spaces_right}║"
-    print_color "$BOLD$BLUE" "║${empty_line}║"
-    print_color "$BOLD$BLUE" "╚${border_line}╝"
-    echo ""
+    local lang
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    ui_header "$(get_string MAIN_TITLE "$lang")" "$lang"
 }
 
-# Function to show main menu
 show_main_menu() {
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
-    print_color "$CYAN" "$(get_string "AVAILABLE_TOOLS" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "  1. $(get_string "ADD_PROMPT" "$interface_lang")"
-    print_color "$YELLOW" "     └─ $(get_string "ADD_PROMPT_DESC" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "  2. $(get_string "SEARCH_PROMPTS" "$interface_lang")"
-    print_color "$YELLOW" "     └─ $(get_string "SEARCH_PROMPTS_DESC" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "  3. $(get_string "MANAGE_CATEGORIES" "$interface_lang")"
-    print_color "$YELLOW" "     └─ $(get_string "MANAGE_CATEGORIES_DESC" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "  4. $(get_string "REPO_STATS" "$interface_lang")"
-    print_color "$YELLOW" "     └─ $(get_string "REPO_STATS_DESC" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "  5. $(get_string "TRANSLATION_TOOLS" "$interface_lang")"
-    print_color "$YELLOW" "     └─ $(get_string "TRANSLATION_TOOLS_DESC" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "  6. $(get_string "DOCUMENTATION" "$interface_lang")"
-    print_color "$YELLOW" "     └─ $(get_string "DOCUMENTATION_DESC" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "  7. $(get_string "SETTINGS" "$interface_lang")"
-    print_color "$YELLOW" "     └─ $(get_string "SETTINGS_DESC" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "  8. $(get_string "EXIT" "$interface_lang")"
-    echo ""
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
+    local lang=$1 key hint number=1
+    for key in ADD_PROMPT SEARCH_PROMPTS MANAGE_CATEGORIES REPO_STATS TRANSLATION_TOOLS DOCUMENTATION SETTINGS EXIT; do
+        case $number in 4|6|8) printf '\n' ;; esac
+        hint=''
+        if [[ $key != EXIT && $UI_WIDTH -ge 68 ]]; then
+            hint=$(get_string "${key}_DESC" "$lang")
+        fi
+        ui_choice "$number" "$(get_string "$key" "$lang")" "$hint"
+        ((number++))
+    done
+    ui_rule
 }
 
 # Function to show statistics
@@ -906,12 +799,17 @@ main() {
     # Check for required scripts
     check_scripts
     
+    local lang choice error=''
     while true; do
+        lang=$(read_profile_value INTERFACE_LANGUAGE EN)
         print_header
-        show_main_menu
-        
-        echo -n "Select option (1-8): "
-        safe_read -r choice
+        show_main_menu "$lang"
+        if [[ -n $error ]]; then
+            print_color "$RED" "  $error"
+            error=''
+        fi
+        ui_prompt "$(get_string SELECT_OPTION "$lang")" '1-8'
+        safe_read -r choice || { printf '\n'; return 0; }
         
         case $choice in
             1)
@@ -994,40 +892,29 @@ main() {
                 run_tool "scripts/manage_profile.sh" "Profile Management Tool"
                 ;;
             8)
-                print_color "$GREEN" "👋 Thank you for using Awesome Academic Prompts Toolkit!"
-                print_color "$BLUE" "Happy researching! 🎓✨"
-                exit 0
+                printf '\n'
+                return 0
                 ;;
             *)
-                print_color "$RED" "Invalid choice. Please select 1-8."
-                sleep 1
+                error="$(get_string INVALID_CHOICE "$lang") 1-8."
                 ;;
         esac
     done
 }
 
-# Show welcome message on first run
 show_welcome() {
-    # Check if welcome should be shown based on profile
-    local show_welcome_setting
-    show_welcome_setting="$(read_profile_value "SHOW_WELCOME" "true")"
-    
-    if [[ "${1:-}" != "--no-welcome" ]] && [[ "$show_welcome_setting" == "true" ]]; then
-        print_header
-        print_color "$YELLOW" "Welcome to the Academic Prompts Toolkit! 🎉"
-        echo ""
-        print_color "$CYAN" "This toolkit provides comprehensive tools for managing academic AI prompts:"
-        print_color "$CYAN" "• Add new prompts with proper formatting and validation"
-        print_color "$CYAN" "• Search existing prompts by keywords, categories, or tags"
-        print_color "$CYAN" "• Manage research areas and prompt categories"
-        print_color "$CYAN" "• View repository statistics and documentation"
-        print_color "$CYAN" "• Support for 12 major academic languages (108 total files)"
-        echo ""
-        print_color "$BLUE" "Press Enter to continue to the main menu..."
-        safe_read -r
-    fi
+    local lang
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    print_header
+    printf '\n  %s\n\n' "$(get_string MAIN_SUBTITLE "$lang")"
+    printf '  %s  ·  F1\n' "$(get_string SEARCH_PROMPTS "$lang")"
+    printf '  %s  ·  %s\n' "$(get_string SETTINGS "$lang")" "$(get_string INTERFACE_LANGUAGE "$lang")"
+    printf '\n'
+    ui_prompt "$(get_string PRESS_ENTER_CONTINUE "$lang")"
+    safe_read -r
 }
 
-# Run the application
-show_welcome "$@"
+if [[ ${1:-} != --no-welcome && $(read_profile_value SHOW_WELCOME true) == true ]]; then
+    show_welcome || exit 0
+fi
 main "$@"

@@ -102,3 +102,15 @@ teardown() {
     # "Test 🎓" = 6 chars + 1 emoji = 7 display width
     [ "$result" -ge 7 ]
 }
+
+@test "menu labels account for wide characters and combining marks" {
+    export LC_ALL=C.UTF-8
+    [ "$(get_display_width "搜索 F1")" -eq 7 ]
+    [ "$(get_display_width $'e\u0301')" -eq 1 ]
+}
+
+@test "print_color in a pipe preserves literal text without terminal controls" {
+    export TERM=xterm SHOW_COLORS=true
+    run print_color '\033[1m' 'C:\new\test\c'
+    [ "$output" = 'C:\new\test\c' ]
+}

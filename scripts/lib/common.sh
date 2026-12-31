@@ -155,48 +155,89 @@ write_profile_value() {
     fi
 }
 
-# Canonical print_color
-# Behavior preservation:
-#   - Honors SHOW_COLORS env if set (e.g. "false" suppresses colors).
-#   - Otherwise reads SHOW_COLORS from the user profile via read_profile_value (default "true").
-#   - Performs Windows path conversion in the message when needed.
-print_color() {
-    local color=$1
-    local message=$2
-    local NC='\033[0m'
+# Terminal controls stay out of piped output. Profile changes apply on redraw.
+terminal_colors() {
+    [[ -t 1 && -z ${NO_COLOR:-} && ${TERM:-dumb} != dumb ]] || return 1
+    [[ ${SHOW_COLORS:-$(read_profile_value SHOW_COLORS true)} == true ]]
+}
 
-    # Convert paths in message if needed
+print_color() {
+    local color=$1 message=$2
     if should_convert_paths; then
         message=$(convert_paths_in_text "$message")
     fi
-
-    # Color preference: env override > profile > "true"
-    local show_colors
-    if [[ -n "${SHOW_COLORS:-}" ]]; then
-        show_colors="${SHOW_COLORS}"
+    if terminal_colors; then
+        printf '%b%s\033[0m\n' "$color" "$message"
     else
-        show_colors=$(read_profile_value "SHOW_COLORS" "true")
-    fi
-
-    if [[ "$show_colors" == "true" ]]; then
-        echo -e "${color}${message}${NC}"
-    else
-        echo "$message"
+        printf '%s\n' "$message"
     fi
 }
 
-# Canonical get_display_width
-# Calculates the display width of text containing emojis.
-# Emojis take up more visual space than single characters, so we add 1 per emoji to the width.
+ui_clear() {
+    if [[ -t 1 && ${TERM:-dumb} != dumb ]]; then
+        clear 2>/dev/null || true
+    fi
+}
+
+ui_init() {
+    UI_WIDTH=${COLUMNS:-}
+    if [[ -z $UI_WIDTH && -t 1 ]]; then
+        UI_WIDTH=$(tput cols 2>/dev/null || true)
+    fi
+    [[ $UI_WIDTH =~ ^[1-9][0-9]{0,3}$ ]] || UI_WIDTH=80
+    UI_ACCENT='' UI_STRONG='' UI_FAINT='' UI_RESET=''
+    if terminal_colors; then
+        UI_ACCENT=$'\033[1;34m'
+        UI_STRONG=$'\033[1m'
+        UI_FAINT=$'\033[2m'
+        UI_RESET=$'\033[0m'
+    fi
+}
+
+ui_rule() {
+    local line width=$((UI_WIDTH < 72 ? UI_WIDTH : 72))
+    printf -v line '%*s' "$width" ''
+    printf '%s%s%s\n' "$UI_FAINT" "${line// /─}" "$UI_RESET"
+}
+
+ui_header() {
+    ui_init
+    ui_clear
+    printf '\n  %s%s%s  %s%s%s\n' "$UI_STRONG" "$1" "$UI_RESET" "$UI_ACCENT" "$2" "$UI_RESET"
+    ui_rule
+}
+
+ui_choice() {
+    local key=$1 label=$2 hint=${3:-} width
+    printf '  %s%2s%s  %s' "$UI_ACCENT" "$key" "$UI_RESET" "$label"
+    if [[ -n $hint && $UI_WIDTH -ge 68 ]]; then
+        width=$(get_display_width "$label")
+        if (( width < 23 && 30 + $(get_display_width "$hint") <= UI_WIDTH )); then
+            printf '%*s%s%s%s' "$((24 - width))" '' "$UI_FAINT" "$hint" "$UI_RESET"
+        fi
+    fi
+    printf '\n'
+}
+
+ui_prompt() {
+    printf '  %s%s%s  %s›%s ' "$1" "${2:+  }" "${2:-}" "$UI_ACCENT" "$UI_RESET"
+}
+
+# Cell widths for the scripts and symbols used in menu labels.
 get_display_width() {
-    local text="$1"
-    # Count emoji characters (common emojis used in the toolkit)
-    local emoji_count=$(echo "$text" | grep -o '[🎓⚙️🔍📊💾🌐📝🏷️📋📚🚪🔙]' 2>/dev/null | wc -l)
-    emoji_count=$(echo "$emoji_count" | tr -d ' \t\n')  # Trim whitespace
-    emoji_count=$((emoji_count + 0))  # Ensure it's a number
-    local char_count=${#text}
-    # Each emoji adds 1 extra character to display width
-    echo $((char_count + emoji_count))
+    local text=$1 width=0 i code
+    for ((i = 0; i < ${#text}; i++)); do
+        printf -v code '%d' "'${text:i:1}"
+        if (( (code >= 0x300 && code <= 0x36f) || code == 0xfe0f || code == 0x200d )); then
+            continue
+        elif (( (code >= 0x2e80 && code <= 0xa4cf) || (code >= 0xac00 && code <= 0xd7a3) ||
+                (code >= 0xff01 && code <= 0xff60) || (code >= 0x1f300 && code <= 0x1faff) )); then
+            width=$((width + 2))
+        else
+            width=$((width + 1))
+        fi
+    done
+    printf '%s\n' "$width"
 }
 
 # Export functions for use in other scripts
@@ -206,24 +247,15 @@ export -f to_windows_path
 export -f convert_paths_in_text
 export -f read_profile_value
 export -f write_profile_value
+export -f terminal_colors
 export -f print_color
 export -f get_display_width
 
 
 
-# Safe read function that works in both interactive and non-interactive environments
-# Handles stdin redirection gracefully
+# Keep redirected input on stdin even when the caller has a controlling terminal.
 safe_read() {
-    if [[ -t 0 ]]; then
-        # stdin is a terminal, read normally
-        read "$@"
-    elif { true >/dev/tty; } 2>/dev/null; then
-        # /dev/tty is writable (truly available), use it
-        read "$@" </dev/tty
-    else
-        # No TTY available, read from stdin
-        read "$@"
-    fi
+    read "$@"
 }
 
 # Check if jq is available (required for JSON processing)

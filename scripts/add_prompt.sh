@@ -302,7 +302,8 @@ get_multiline_input() {
 # Main function
 main() {
     print_color "$GREEN" "🚀 Academic Prompt Addition Tool"
-    print_color "$BLUE" "Following PROMPT_FORMAT.md guidelines\n"
+    print_color "$BLUE" "See the prompt format in README.md"
+    echo
     
     # Check dependencies first
     check_dependencies

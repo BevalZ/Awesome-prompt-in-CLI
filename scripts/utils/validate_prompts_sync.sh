@@ -130,7 +130,8 @@ validate_language_sync() {
     fi
 
     TOTAL_CATEGORIES=${#categories[@]}
-    print_color "$BLUE" "Found $TOTAL_CATEGORIES categories\n"
+    print_color "$BLUE" "Found $TOTAL_CATEGORIES categories"
+    echo
 
     # Check each category
     for category in "${categories[@]}"; do
@@ -235,7 +236,8 @@ generate_summary() {
 
 # Main execution
 main() {
-    print_color "$BLUE" "🔍 Prompt Synchronization Validator\n"
+    print_color "$BLUE" "🔍 Prompt Synchronization Validator"
+    echo
 
     check_dependencies
     initialize_report
