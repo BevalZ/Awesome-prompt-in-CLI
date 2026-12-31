@@ -207,15 +207,6 @@ check_english() {
     fi
 }
 
-# Only read list items in the requested section, before any prompt bodies.
-section_items() {
-    awk -v heading="$2" '
-        { sub(/\r$/, "") }
-        /^##+ / { active = ($0 == heading); next }
-        active && /^- / { print substr($0, 3) }
-    ' "$1"
-}
-
 # Function to validate input
 validate_input() {
     local input="$1"

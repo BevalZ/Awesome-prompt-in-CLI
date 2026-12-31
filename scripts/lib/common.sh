@@ -155,6 +155,16 @@ write_profile_value() {
     fi
 }
 
+# Only read list items in the requested section, before any prompt bodies.
+section_items() {
+    awk -v heading="$2" '
+        { sub(/\r$/, "") }
+        /^### / { exit }
+        /^##+ / { active = ($0 == heading); next }
+        active && /^- / { print substr($0, 3) }
+    ' "$1"
+}
+
 # Terminal controls stay out of piped output. Profile changes apply on redraw.
 terminal_colors() {
     [[ -t 1 && -z ${NO_COLOR:-} && ${TERM:-dumb} != dumb ]] || return 1

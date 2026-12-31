@@ -216,6 +216,14 @@ get_string() {
                 # Add missing strings found in sub-scripts
                 "ENTER_PROMPT_TITLE") echo "Enter prompt title" ;;
                 "ENTER_DESCRIPTION") echo "Description" ;;
+                "NEW_RESEARCH_AREA") echo "Add research area" ;;
+                "NEW_PROMPT_CATEGORY") echo "Add prompt category" ;;
+                "REFRESH") echo "Refresh" ;;
+                "MISSING_SECTION") echo "Missing section" ;;
+                "ITEM_EXISTS") echo "Already listed" ;;
+                "ITEM_FAILED") echo "Could not save" ;;
+                "ITEM_ADDED") echo "Added" ;;
+                "ADD_MORE") echo "Add another?" ;;
                 "RESEARCH_AREA_LABEL") echo "Research area" ;;
                 "PROMPT_CATEGORY_LABEL") echo "Prompt category" ;;
                 "BODY_INSTRUCTIONS") echo "Enter the prompt. Type END on a line of its own to finish." ;;
@@ -514,6 +522,14 @@ get_string() {
                 # Add missing strings found in sub-scripts
                 "ENTER_PROMPT_TITLE") echo "提示词标题" ;;
                 "ENTER_DESCRIPTION") echo "简短说明" ;;
+                "NEW_RESEARCH_AREA") echo "新增研究领域" ;;
+                "NEW_PROMPT_CATEGORY") echo "新增提示词类型" ;;
+                "REFRESH") echo "刷新" ;;
+                "MISSING_SECTION") echo "缺少标题" ;;
+                "ITEM_EXISTS") echo "已存在" ;;
+                "ITEM_FAILED") echo "保存失败" ;;
+                "ITEM_ADDED") echo "已添加" ;;
+                "ADD_MORE") echo "继续添加吗？" ;;
                 "RESEARCH_AREA_LABEL") echo "研究领域" ;;
                 "PROMPT_CATEGORY_LABEL") echo "提示词类型" ;;
                 "BODY_INSTRUCTIONS") echo "输入提示词正文，另起一行输入 END 完成。" ;;
