@@ -34,6 +34,14 @@ get_string() {
                 "INTERFACE_LANGUAGE") echo "Interface Language" ;;
                 "INTERFACE_LANGUAGE_DESC") echo "Change interface display language" ;;
                 # Search Menu
+                "PROMPT_COPIED_SUCCESS") echo "Copied to clipboard." ;;
+                "BACK_TO_PROMPT_ACTIONS") echo "Back to prompt" ;;
+                "SELECT_LANGUAGE_VERSION") echo "Copy in another language" ;;
+                "BACK_TO_CATEGORY") echo "Back to category" ;;
+                "BACK_TO_SEARCH_RESULTS") echo "Back to results" ;;
+                "COPY_SPECIFIC_LANGUAGE") echo "Copy in another language" ;;
+                "COPY_PROMPT_TO_CLIPBOARD") echo "Copy prompt" ;;
+                "RESULTS") echo "Results" ;;
                 "SEARCH_KEYS") echo "q  Quit    help  Search tips" ;;
                 "RESULT_KEYS") echo "Enter  Done    m  Menu" ;;
                 "NO_RESULTS") echo "No results for" ;;
@@ -149,11 +157,7 @@ get_string() {
                 "LAUNCHING_CATEGORY_BROWSER") echo "📂 Launching Category Browser..." ;;
                 "RETURNING_TO_MAIN_MENU") echo "Returning to main menu..." ;;
                 "WHAT_TO_DO_WITH_PROMPT") echo "📋 What would you like to do with this prompt?" ;;
-                "COPY_PROMPT_TO_CLIPBOARD") echo "📋 Copy prompt to clipboard" ;;
                 "TRANSLATION_UNAVAILABLE") echo "Translation unavailable. Clipboard unchanged." ;;
-                "COPY_SPECIFIC_LANGUAGE") echo "🌍 Copy specific language version" ;;
-                "BACK_TO_SEARCH_RESULTS") echo "↩️  Back to search results" ;;
-                "BACK_TO_CATEGORY") echo "↩️  Back to category" ;;
                 "SELECT_OPTION_1_3_PROMPT") echo "Select option (1-3):" ;;
                 "RETURNING_TO_SEARCH_RESULTS") echo "Returning to search results..." ;;
                 "RETURNING_TO_CATEGORY_VIEW") echo "Returning to category view..." ;;
@@ -162,9 +166,7 @@ get_string() {
                 "LINUX_XCLIP") echo "- Linux: wl-copy, xclip or xsel" ;;
                 "WINDOWS_CLIP") echo "- Windows: clip.exe (built-in)" ;;
                 "PROMPT_CONTENT_COPY_MANUALLY") echo "Prompt content (copy manually):" ;;
-                "PROMPT_COPIED_SUCCESS") echo "✅ Prompt copied to clipboard successfully!" ;;
                 "FAILED_COPY_CLIPBOARD") echo "❌ Failed to copy to clipboard" ;;
-                "SELECT_LANGUAGE_VERSION") echo "🌍 Select Language Version:" ;;
                 "ENGLISH_EN") echo "🇺🇸 English (EN)" ;;
                 "JAPANESE_JP") echo "🇯🇵 Japanese (JP)" ;;
                 "CHINESE_ZH") echo "🇨🇳 Chinese (ZH)" ;;
@@ -177,7 +179,6 @@ get_string() {
                 "ARABIC_AR") echo "🇸🇦 Arabic (AR)" ;;
                 "KOREAN_KO") echo "🇰🇷 Korean (KO)" ;;
                 "HINDI_HI") echo "🇮🇳 Hindi (HI)" ;;
-                "BACK_TO_PROMPT_ACTIONS") echo "↩️  Back to prompt actions" ;;
                 "SELECT_LANGUAGE_1_13") echo "Select language (1-13):" ;;
                 "RETURNING_TO_PROMPT_ACTIONS") echo "Returning to prompt actions..." ;;
                 "LOOKING_FOR_LANGUAGE_VERSION") echo "🌍 Looking for" ;;
@@ -318,6 +319,14 @@ get_string() {
                 "INTERFACE_LANGUAGE") echo "界面语言" ;;
                 "INTERFACE_LANGUAGE_DESC") echo "更改界面显示语言" ;;
                 # Search Menu
+                "PROMPT_COPIED_SUCCESS") echo "已复制到剪贴板。" ;;
+                "BACK_TO_PROMPT_ACTIONS") echo "返回提示词" ;;
+                "SELECT_LANGUAGE_VERSION") echo "选择要复制的语言" ;;
+                "BACK_TO_CATEGORY") echo "返回分类" ;;
+                "BACK_TO_SEARCH_RESULTS") echo "返回搜索结果" ;;
+                "COPY_SPECIFIC_LANGUAGE") echo "复制其他语言版本" ;;
+                "COPY_PROMPT_TO_CLIPBOARD") echo "复制提示词" ;;
+                "RESULTS") echo "搜索结果" ;;
                 "SEARCH_KEYS") echo "q  退出    help  搜索帮助" ;;
                 "RESULT_KEYS") echo "回车  结束    m  返回菜单" ;;
                 "NO_RESULTS") echo "未找到结果" ;;
@@ -433,11 +442,7 @@ get_string() {
                 "LAUNCHING_CATEGORY_BROWSER") echo "📂 启动类别浏览器..." ;;
                 "RETURNING_TO_MAIN_MENU") echo "返回主菜单..." ;;
                 "WHAT_TO_DO_WITH_PROMPT") echo "📋 您想对此提示做什么？" ;;
-                "COPY_PROMPT_TO_CLIPBOARD") echo "📋 复制提示到剪贴板" ;;
                 "TRANSLATION_UNAVAILABLE") echo "暂无此译文，剪贴板内容未变。" ;;
-                "COPY_SPECIFIC_LANGUAGE") echo "🌍 复制特定语言版本" ;;
-                "BACK_TO_SEARCH_RESULTS") echo "↩️  返回搜索结果" ;;
-                "BACK_TO_CATEGORY") echo "↩️  返回类别" ;;
                 "SELECT_OPTION_1_3_PROMPT") echo "选择选项 (1-3)：" ;;
                 "RETURNING_TO_SEARCH_RESULTS") echo "返回搜索结果..." ;;
                 "RETURNING_TO_CATEGORY_VIEW") echo "返回类别视图..." ;;
@@ -446,9 +451,7 @@ get_string() {
                 "LINUX_XCLIP") echo "Linux: wl-copy、xclip 或 xsel" ;;
                 "WINDOWS_CLIP") echo "Windows: clip.exe（内置）" ;;
                 "PROMPT_CONTENT_COPY_MANUALLY") echo "提示内容（手动复制）：" ;;
-                "PROMPT_COPIED_SUCCESS") echo "✅ 提示已成功复制到剪贴板！" ;;
                 "FAILED_COPY_CLIPBOARD") echo "❌ 复制到剪贴板失败" ;;
-                "SELECT_LANGUAGE_VERSION") echo "🌍 选择语言版本：" ;;
                 "ENGLISH_EN") echo "🇺🇸 英语 (EN)" ;;
                 "JAPANESE_JP") echo "🇯🇵 日语 (JP)" ;;
                 "CHINESE_ZH") echo "🇨🇳 中文 (ZH)" ;;
@@ -461,7 +464,6 @@ get_string() {
                 "ARABIC_AR") echo "🇸🇦 阿拉伯语 (AR)" ;;
                 "KOREAN_KO") echo "🇰🇷 韩语 (KO)" ;;
                 "HINDI_HI") echo "🇮🇳 印地语 (HI)" ;;
-                "BACK_TO_PROMPT_ACTIONS") echo "↩️  返回提示操作" ;;
                 "SELECT_LANGUAGE_1_13") echo "选择语言 (1-13)：" ;;
                 "RETURNING_TO_PROMPT_ACTIONS") echo "返回提示操作..." ;;
                 "LOOKING_FOR_LANGUAGE_VERSION") echo "🌍 正在寻找此提示的" ;;

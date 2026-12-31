@@ -140,3 +140,38 @@ EOF
     [ "$status" -ne 0 ]
     [[ "$output" == *'category'* ]]
 }
+
+@test "result rows show plain titles and localized metadata without Markdown" {
+    mkdir -p "$app/Prompts/JP"
+    echo 'INTERFACE_LANGUAGE=JP' > "$app/Profiles/user_profile.conf"
+    cat > "$app/Prompts/JP/general.md" <<'EOF'
+### 統計的検定
+**タグ:** `統計学` | `統計分析`
+**説明:** 検定を選ぶ
+**プロンプト:**
+```
+本文
+```
+EOF
+    run bash "$search" -c general 統計 </dev/null
+    [ "$status" -eq 0 ]
+    [[ "$output" == *統計的検定*統計学*統計分析*検定を選ぶ* ]]
+    [[ "$output" != *'###'* && "$output" != *'**'* && "$output" != *'RESULT_KEYS'* ]]
+}
+
+@test "copying the visible prompt preserves literal backslashes and line breaks" {
+    stub_clipboard
+    cat >> "$app/Prompts/EN/general.md" <<'EOF'
+
+### Equation
+**Prompt:**
+```
+\newcommand{\test}{\alpha}
+-n
+```
+EOF
+    run bash "$search" -c general Equation <<< $'1\n1\n3\n\n'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'\newcommand{\test}{\alpha}'* ]]
+    [ "$(cat "$CLIPBOARD_FILE")" = $'\\newcommand{\\test}{\\alpha}\n-n' ]
+}

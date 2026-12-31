@@ -63,6 +63,8 @@ SEARCH_RESULTS_COUNT=0
 SEARCH_RESULTS_TITLES=()
 SEARCH_RESULTS_FILES=()
 SEARCH_RESULTS_LINES=()
+SEARCH_RESULTS_TAGS=()
+SEARCH_RESULTS_DESCRIPTIONS=()
 
 # Function to clear search results
 clear_search_results() {
@@ -70,6 +72,8 @@ clear_search_results() {
     SEARCH_RESULTS_TITLES=()
     SEARCH_RESULTS_FILES=()
     SEARCH_RESULTS_LINES=()
+    SEARCH_RESULTS_TAGS=()
+    SEARCH_RESULTS_DESCRIPTIONS=()
 }
 
 # Function to add search results
@@ -78,6 +82,8 @@ add_search_results() {
     SEARCH_RESULTS_TITLES+=("$1")
     SEARCH_RESULTS_FILES+=("$2")
     SEARCH_RESULTS_LINES+=("$3")
+    SEARCH_RESULTS_TAGS+=("${4:-}")
+    SEARCH_RESULTS_DESCRIPTIONS+=("${5:-}")
 
     # Update the count
     SEARCH_RESULTS_COUNT=${#SEARCH_RESULTS_TITLES[@]}
@@ -399,8 +405,8 @@ prompt_body() {
 }
 
 search_in_file() {
-    local file=$1 line title='' term lower
-    local line_num=0 start=0 matched=false
+    local file=$1 line title='' term lower tags='' description='' value
+    local line_num=0 start=0 matched=false in_body=false
     shift
     [[ -f $file && -r $file ]] || return 0
 
@@ -408,167 +414,83 @@ search_in_file() {
         ((line_num += 1))
         line=${line%$'\r'}
         if [[ $line == '### '* ]]; then
+            if [[ $matched == true ]]; then
+                add_search_results "$title" "$file" "$start" "$tags" "$description"
+            fi
             start=$line_num
-            title=$line
-            matched=false
-        fi
-        if (( start == 0 )) || [[ $matched == true ]]; then
+            title=${line#'### '}
+            matched=false in_body=false tags='' description=''
+        elif (( start == 0 )); then
             continue
-        fi
-        lower=${line,,}
-        for term in "$@"; do
-            if [[ $lower == *"${term,,}"* ]]; then
-                add_search_results "$title" "$file" "$start"
-                matched=true
-                break
+        elif [[ $line == '```'* ]]; then
+            in_body=true
+        elif [[ $in_body == false && $line == '**'*'** '* ]]; then
+            # The field names are translated in some collections.
+            value=${line#*'** '*}
+            if [[ $value == '`'*' | '* ]]; then
+                tags=${value//\`/}
+                tags=${tags// | / · }
+            else
+                description=$value
             fi
-        done
+        fi
+        if [[ $matched == false ]]; then
+            lower=${line,,}
+            for term in "$@"; do
+                if [[ $lower == *"${term,,}"* ]]; then
+                    matched=true
+                    break
+                fi
+            done
+        fi
     done < "$file"
+    if [[ $matched == true ]]; then
+        add_search_results "$title" "$file" "$start" "$tags" "$description"
+    fi
 }
 
-# Function to display search results summary
 display_search_summary() {
-    local total_results=$1
-    
-    if [[ $total_results -eq 0 ]]; then
-        print_color "$YELLOW" "No results found"
-        return
-    fi
-    
-    print_color "$GREEN" "Found $total_results result(s):"
-                echo ""
-    
-    # Display detailed information for each result
+    local lang i category tags description
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    printf '\n  %s%s%s  %s%s%s\n\n' "$UI_STRONG" "$(get_string RESULTS "$lang")" "$UI_RESET" "$UI_ACCENT" "$SEARCH_RESULTS_COUNT" "$UI_RESET"
     for i in "${!SEARCH_RESULTS_TITLES[@]}"; do
-        local category
-        category="$(basename "${SEARCH_RESULTS_FILES[$i]}" .md)"
-        local title="${SEARCH_RESULTS_TITLES[$i]}"
-        local file="${SEARCH_RESULTS_FILES[$i]}"
-        local line_num="${SEARCH_RESULTS_LINES[$i]}"
-        
-        # Get additional details for this prompt
-        local prompt_section
-        prompt_section="$(prompt_section_at "$file" "$line_num")"
-        
-        # Display result number and title
-        printf "%2d. %s\n" "$((i + 1))" "$title"
-        print_color "$CYAN" "   📁 Category: $category"
-        
-        # Show tags if available
-        local tags_line
-        tags_line="$(echo "$prompt_section" | grep -m 1 "^\*\*Tags:\*\*" || echo "")"
-        if [[ -n "$tags_line" ]]; then
-            print_color "$YELLOW" "   🏷️  $tags_line"
+        category=${SEARCH_RESULTS_FILES[i]##*/}
+        tags=${SEARCH_RESULTS_TAGS[i]}
+        description=${SEARCH_RESULTS_DESCRIPTIONS[i]}
+        ui_choice "$((i+1))" "${SEARCH_RESULTS_TITLES[i]}"
+        printf '      %s%s%s%s\n' "$UI_FAINT" "${category%.md}" "${tags:+  ·  $tags}" "$UI_RESET"
+        if [[ -n $description ]]; then
+            printf '      %s\n' "$description"
         fi
-        
-        # Show description if available
-        local desc_line
-        desc_line="$(echo "$prompt_section" | grep -m 1 "^\*\*Description:\*\*" || echo "")"
-        if [[ -n "$desc_line" ]]; then
-            # Remove the **Description:** prefix and show the actual description
-            local description
-            description="$(echo "$desc_line" | sed 's/^\*\*Description:\*\* //')"
-            print_color "$MAGENTA" "   📝 $description"
-            fi
-            
-            echo ""
+        printf '\n'
     done
-    
 }
 
-# Function to show prompt details
 show_prompt_details() {
-    local selection=$1
-    
-    if [[ ! "$selection" =~ ^[0-9]+$ ]] || [[ $selection -lt 1 ]] || [[ $selection -gt ${#SEARCH_RESULTS_TITLES[@]} ]]; then
-        print_color "$RED" "Invalid selection. Please enter a number between 1 and ${#SEARCH_RESULTS_TITLES[@]}"
-        return 0 # Indicate failure
-    fi
-    
-    local index=$((selection - 1))
-    local file="${SEARCH_RESULTS_FILES[$index]}"
-    local line_num="${SEARCH_RESULTS_LINES[$index]}"
-    local title="${SEARCH_RESULTS_TITLES[$index]}"
-    
-    echo ""
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    print_color "$BOLD$GREEN" "📋 Prompt Details:"
-    echo ""
-    
-    # Display the full prompt details
-    print_color "$CYAN" "$title"
-    echo ""
-    
-    local prompt_section
-    prompt_section="$(prompt_section_at "$file" "$line_num")"
-    
-    # Show tags if available
-    local tags_line
-    tags_line="$(echo "$prompt_section" | grep -m 1 "^\*\*Tags:\*\*" || echo "")"
-    if [[ -n "$tags_line" ]]; then
-        print_color "$YELLOW" "$tags_line"
-        echo ""
-    fi
-    
-    # Show description if available
-    local desc_line
-    desc_line="$(echo "$prompt_section" | grep -m 1 "^\*\*Description:\*\*" || echo "")"
-    if [[ -n "$desc_line" ]]; then
-        echo "$desc_line"
-        echo ""
-    fi
-    
-    # Show the full prompt content
-    local prompt_content
-    prompt_content="$(prompt_body <<< "$prompt_section")"
-    if [[ -n "$prompt_content" ]]; then
-        print_color "$MAGENTA" "**Prompt:**"
-        echo ""
-        echo "$prompt_content"
-        echo ""
-    fi
-    
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    
-    # Show action menu
-    show_prompt_action_menu "$prompt_content" "$file" "$line_num"
-    return 0 # Indicate success
-}
+    local index=$(($1 - 1)) back=${2:-BACK_TO_SEARCH_RESULTS} lang
+    local file=${SEARCH_RESULTS_FILES[index]} line_num=${SEARCH_RESULTS_LINES[index]}
+    local tags=${SEARCH_RESULTS_TAGS[index]} description=${SEARCH_RESULTS_DESCRIPTIONS[index]}
+    local prompt_content action_choice
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    prompt_content=$(prompt_section_at "$file" "$line_num" | prompt_body)
 
-# Function to show prompt action menu
-show_prompt_action_menu() {
-    local prompt_content="$1"
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
+    printf '\n  %s%s%s\n' "$UI_STRONG" "${SEARCH_RESULTS_TITLES[index]}" "$UI_RESET"
+    [[ -z $tags ]] || printf '  %s%s%s\n' "$UI_FAINT" "$tags" "$UI_RESET"
+    [[ -z $description ]] || printf '\n%s\n' "$description"
+    ui_rule
+    printf '%s\n' "$prompt_content"
+    ui_rule
     while true; do
-        echo ""
-        print_color "$BOLD$CYAN" "$(get_string "WHAT_TO_DO_WITH_PROMPT" "$interface_lang")"
-        echo ""
-        print_color "$GREEN" "  1. $(get_string "COPY_PROMPT_TO_CLIPBOARD" "$interface_lang")"
-        print_color "$GREEN" "  2. $(get_string "COPY_SPECIFIC_LANGUAGE" "$interface_lang")"
-        print_color "$GREEN" "  3. $(get_string "BACK_TO_SEARCH_RESULTS" "$interface_lang")"
-        echo ""
-        print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo ""
-        
-        echo -n "$(get_string "SELECT_OPTION_1_3_PROMPT" "$interface_lang") "
+        ui_choice 1 "$(get_string COPY_PROMPT_TO_CLIPBOARD "$lang")"
+        ui_choice 2 "$(get_string COPY_SPECIFIC_LANGUAGE "$lang")"
+        ui_choice 3 "$(get_string "$back" "$lang")"
+        ui_prompt "$(get_string SELECT_OPTION "$lang")" '1-3'
         safe_read -r action_choice || return 0
-        
         case $action_choice in
-            1)
-                copy_prompt_to_clipboard "$prompt_content"
-                ;;
-            2)
-                copy_language_version "$2" "$3"
-                ;;
-            3)
-                print_color "$BLUE" "$(get_string "RETURNING_TO_SEARCH_RESULTS" "$interface_lang")"
-                return 0
-                ;;
-            *)
-                print_color "$RED" "$(get_string "INVALID_CHOICE_SELECT_1_3" "$interface_lang")"
-                ;;
+            1) copy_prompt_to_clipboard "$prompt_content" ;;
+            2) copy_language_version "$file" "$line_num" ;;
+            3|'') return 0 ;;
+            *) print_color "$RED" "  $(get_string INVALID_CHOICE "$lang") 1-3." ;;
         esac
     done
 }
@@ -711,7 +633,7 @@ copy_language_prompt() {
 
 # All keyword entry points share the same results loop. "m" returns to the menu.
 perform_search() {
-    local category=$1 file selection lang
+    local category=$1 file selection lang choices
     shift
     lang=$(read_profile_value INTERFACE_LANGUAGE EN)
     refresh_prompts_directory
@@ -728,12 +650,14 @@ perform_search() {
         printf '\n  %s  %s\n' "$(get_string NO_RESULTS "$lang")" "$*"
         return 0
     fi
+    choices=1
+    if (( SEARCH_RESULTS_COUNT > 1 )); then choices="1-$SEARCH_RESULTS_COUNT"; fi
     while true; do
-        display_search_summary "$SEARCH_RESULTS_COUNT"
+        display_search_summary
         ui_rule
         printf '  %s\n' "$(get_string RESULT_KEYS "$lang")"
         while true; do
-            ui_prompt "$(get_string SELECT_OPTION "$lang")" "1-$SEARCH_RESULTS_COUNT"
+            ui_prompt "$(get_string SELECT_OPTION "$lang")" "$choices"
             safe_read -r selection || return 0
             case $selection in
                 '') return 0 ;;
@@ -743,7 +667,7 @@ perform_search() {
                 show_prompt_details "$selection"
                 break
             fi
-            print_color "$RED" "  $(get_string INVALID_CHOICE "$lang") 1-$SEARCH_RESULTS_COUNT."
+            print_color "$RED" "  $(get_string INVALID_CHOICE "$lang") $choices."
         done
     done
 }
