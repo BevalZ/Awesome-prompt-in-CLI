@@ -176,12 +176,21 @@ edit_profile_settings() {
 }
 
 profile_choice() {
-    local lang=$1 number=$2 key=$3 label value
+    local lang=$1 number=$2 key=$3 label value label_width padding
     label=$(get_string "${5:-$key}" "$lang")
     value=$(setting_value "$lang" "$key" "$4")
     measure_label "$label"
-    printf -v label '%s%*s' "$label" "$((21 - LABEL_WIDTH))" ''
-    measure_label "$value" "$((UI_WIDTH - 28))"
+    label_width=$LABEL_WIDTH
+    padding=$((21 - label_width))
+    measure_label "$value"
+    if (( LABEL_WIDTH + 27 > UI_WIDTH )); then
+        padding=$((UI_WIDTH - 6 - label_width - LABEL_WIDTH))
+        if (( padding < 2 )); then
+            padding=2
+            measure_label "$value" "$((UI_WIDTH - 9 - label_width))"
+        fi
+    fi
+    printf -v label '%s%*s' "$label" "$padding" ''
     ui_choice "$number" "$label$LABEL_TEXT"
 }
 
@@ -220,80 +229,37 @@ edit_display_settings() {
     done
 }
 
-# Function to edit interface settings
 edit_interface_settings() {
+    local lang REPLY key value
     while true; do
-        print_header
-        local interface_lang
-        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-        
-        print_color "$BOLD$CYAN" "$(get_string "INTERFACE_SETTINGS_TITLE" "$interface_lang")"
-        echo ""
-        
-        local interface_language
-        interface_language="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-        local default_language
-        default_language="$(read_profile_value "DEFAULT_LANGUAGE" "EN")"
-        local default_category
-        default_category="$(read_profile_value "DEFAULT_CATEGORY" "general")"
-        local interface_style
-        interface_style="$(read_profile_value "INTERFACE_STYLE" "modern")"
-        
-        print_color "$GREEN" "$(get_string "CURRENT_SETTINGS" "$interface_lang")"
-        print_color "$CYAN" "  1. $(get_string "INTERFACE_LANGUAGE_SETTING" "$interface_lang"): $(get_language_name "$interface_language") $(get_string "IMPLEMENTED" "$interface_lang")"
-        print_color "$CYAN" "  2. $(get_string "DEFAULT_LANGUAGE" "$interface_lang"): $default_language $(get_string "TODO_NOT_IMPLEMENTED" "$interface_lang")"
-        print_color "$CYAN" "  3. $(get_string "DEFAULT_CATEGORY" "$interface_lang"): $default_category $(get_string "TODO_NOT_IMPLEMENTED" "$interface_lang")"
-        print_color "$CYAN" "  4. $(get_string "INTERFACE_STYLE" "$interface_lang"): $interface_style $(get_string "TODO_NOT_IMPLEMENTED" "$interface_lang")"
-        print_color "$GREEN" "  5. $(get_string "BACK_TO_EDIT_MENU" "$interface_lang")"
-        echo ""
-        
-        echo -n "$(get_string "SELECT_OPTION" "$interface_lang") (1-5): "
-        safe_read -r setting_choice
-        
-        case $setting_choice in
-            1)
-                show_interface_language_menu
-                ;;
-            2)
-                echo -n "$(get_string "ENTER_DEFAULT_LANGUAGE" "$interface_lang"): "
-                safe_read -r value
-                if [[ -n "$value" ]]; then
-                    write_profile_value "DEFAULT_LANGUAGE" "$value"
-                    print_color "$GREEN" "✅ Default language set to $value"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in the main scripts"
-                fi
-                sleep 1
-                ;;
-            3)
-                echo -n "$(get_string "ENTER_DEFAULT_CATEGORY" "$interface_lang"): "
-                safe_read -r value
-                if [[ -n "$value" ]]; then
-                    write_profile_value "DEFAULT_CATEGORY" "$value"
-                    print_color "$GREEN" "✅ Default category set to $value"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in the main scripts"
-                fi
-                sleep 1
-                ;;
-            4)
-                echo -n "$(get_string "SELECT_INTERFACE_STYLE" "$interface_lang"): "
-                safe_read -r value
-                if [[ "$value" =~ ^(modern|classic|minimal)$ ]]; then
-                    write_profile_value "INTERFACE_STYLE" "$value"
-                    print_color "$GREEN" "✅ Interface style set to $value"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in the main scripts"
-                else
-                    print_color "$RED" "Invalid style. Please choose: modern, classic, or minimal"
-                fi
-                sleep 1
-                ;;
-            5)
-                break
-                ;;
-            *)
-                print_color "$RED" "Invalid choice. Please select 1-5."
-                sleep 1
-                ;;
+        lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+        ui_header "$(get_string INTERFACE_SETTINGS "$lang")" "$lang"
+        profile_choice "$lang" 1 INTERFACE_LANGUAGE EN INTERFACE_LANGUAGE_SETTING
+        printf '\n  %s%s%s\n' "$UI_STRONG" "$(get_string SAVED_ONLY "$lang")" "$UI_RESET"
+        profile_choice "$lang" 2 DEFAULT_LANGUAGE EN
+        profile_choice "$lang" 3 DEFAULT_CATEGORY general
+        profile_choice "$lang" 4 INTERFACE_STYLE modern
+        printf '\n'
+        ui_choice 5 "$(get_string BACK_TO_EDIT_MENU "$lang")"
+        read_profile_choice "$lang" 5 || return 0
+        case $REPLY in
+            1) show_interface_language_menu; continue ;;
+            2) key=DEFAULT_LANGUAGE; printf '  EN ZH JP DE FR ES IT PT RU AR KO HI\n' ;;
+            3) key=DEFAULT_CATEGORY ;;
+            4) key=INTERFACE_STYLE; printf '  modern / classic / minimal\n' ;;
+            5) return 0 ;;
         esac
+        while true; do
+            ui_prompt "$(get_string "$key" "$lang")"
+            safe_read -r value || return 0
+            [[ -n $value ]] || break
+            if [[ $key == INTERFACE_STYLE && ! $value =~ ^(modern|classic|minimal)$ ]]; then
+                print_color "$RED" "  $(get_string SELECT_INTERFACE_STYLE "$lang")"
+                continue
+            fi
+            write_profile_value "$key" "$value"
+            break
+        done
     done
 }
 

@@ -86,3 +86,22 @@ setup() {
     [[ "$output" == *'彩色输出'*'请输入 y 或 n'*'仅保存'* ]]
     cmp "$app/before" "$profile"
 }
+
+@test "interface separates actual language and the three saved defaults" {
+    run bash "$settings" <<< $'2\n2\n2\nJP\n3\ncomputer-science\n4\nclassic\n5\n6\n5'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Interface language'*'Saved only'*'JP'*'computer-science'*'classic'* ]]
+    grep -q '^INTERFACE_LANGUAGE=EN' "$profile"
+    grep -qx 'DEFAULT_LANGUAGE=JP' "$profile"
+    grep -qx 'DEFAULT_CATEGORY=computer-science' "$profile"
+    grep -qx 'INTERFACE_STYLE=classic' "$profile"
+}
+
+@test "interface edits handle invalid style, empty answers and EOF" {
+    printf 'INTERFACE_LANGUAGE=ZH\nINTERFACE_STYLE=minimal\n' > "$profile"
+    cp "$profile" "$app/before"
+    run bash "$settings" <<< $'2\n2\n4\nbad\n\n3\n\n2'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'界面语言'*'仅保存'*'样式无效'* ]]
+    cmp "$app/before" "$profile"
+}

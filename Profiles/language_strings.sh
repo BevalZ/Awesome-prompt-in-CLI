@@ -91,7 +91,6 @@ get_string() {
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 Languages & Categories Guide" ;;
                 "SMART_NAV_TITLE") echo "🎭 Smart Navigation Guide" ;;
                 # Profile Management sub-functions
-                "INTERFACE_SETTINGS_TITLE") echo "🎨 Interface Settings" ;;
                 "SEARCH_SETTINGS_TITLE") echo "🔍 Search Settings" ;;
                 "TOOL_SETTINGS_TITLE") echo "🛠️ Tool Settings" ;;
                 "RESET_DEFAULTS_TITLE") echo "🔄 Reset to Default Settings" ;;
@@ -217,8 +216,6 @@ get_string() {
                 "DEFAULT_LANGUAGE") echo "Default language" ;;
                 "DEFAULT_CATEGORY") echo "Default category" ;;
                 "INTERFACE_STYLE") echo "Interface style" ;;
-                "IMPLEMENTED") echo "✅ IMPLEMENTED" ;;
-                "TODO_NOT_IMPLEMENTED") echo "⚠️ TODO: Not implemented in main scripts" ;;
                 # Add missing strings found in sub-scripts
                 "ENTER_PROMPT_TITLE") echo "Enter prompt title" ;;
                 "ENTER_DESCRIPTION") echo "Description" ;;
@@ -256,9 +253,7 @@ get_string() {
                 "ENTER_CATEGORY_NUMBER_OR_NAME") echo "Enter category number or name:" ;;
                 "NONE") echo "(none)" ;;
                 "BULLET_POINT") echo "•" ;;
-                "ENTER_DEFAULT_LANGUAGE") echo "Enter default language (EN, ZH, JP, DE, FR, ES, IT, PT, RU, AR, KO, HI):" ;;
-                "ENTER_DEFAULT_CATEGORY") echo "Enter default category:" ;;
-                "SELECT_INTERFACE_STYLE") echo "Select interface style (modern/classic/minimal):" ;;
+                "SELECT_INTERFACE_STYLE") echo "Invalid style. Choose a listed value." ;;
                 "SELECT_SETTING_TO_EDIT") echo "Select setting to edit (1-3):" ;;
                 "ENTER_SEARCH_HISTORY_SIZE") echo "Enter search history size (1-50):" ;;
                 "SELECT_DEFAULT_SEARCH_MODE") echo "Select default search mode (interactive/quick/category):" ;;
@@ -397,7 +392,6 @@ get_string() {
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 语言与类别指南" ;;
                 "SMART_NAV_TITLE") echo "🎭 智能导航指南" ;;
                 # Profile Management sub-functions
-                "INTERFACE_SETTINGS_TITLE") echo "🎨 界面设置" ;;
                 "SEARCH_SETTINGS_TITLE") echo "🔍 搜索设置" ;;
                 "TOOL_SETTINGS_TITLE") echo "🛠️ 工具设置" ;;
                 "RESET_DEFAULTS_TITLE") echo "🔄 重置为默认设置" ;;
@@ -526,8 +520,6 @@ get_string() {
                 "DEFAULT_LANGUAGE") echo "默认语言" ;;
                 "DEFAULT_CATEGORY") echo "默认分类" ;;
                 "INTERFACE_STYLE") echo "界面样式" ;;
-                "IMPLEMENTED") echo "✅ 已实现" ;;
-                "TODO_NOT_IMPLEMENTED") echo "⚠️ 待办：未在主脚本中实现" ;;
                 # Add missing strings found in sub-scripts
                 "ENTER_PROMPT_TITLE") echo "提示词标题" ;;
                 "ENTER_DESCRIPTION") echo "简短说明" ;;
@@ -565,9 +557,7 @@ get_string() {
                 "ENTER_CATEGORY_NUMBER_OR_NAME") echo "输入类别编号或名称：" ;;
                 "NONE") echo "（无）" ;;
                 "BULLET_POINT") echo "•" ;;
-                "ENTER_DEFAULT_LANGUAGE") echo "输入默认语言 (EN, ZH, JP, DE, FR, ES, IT, PT, RU, AR, KO, HI)：" ;;
-                "ENTER_DEFAULT_CATEGORY") echo "输入默认类别：" ;;
-                "SELECT_INTERFACE_STYLE") echo "选择界面样式 (modern/classic/minimal)：" ;;
+                "SELECT_INTERFACE_STYLE") echo "样式无效，请选择列出的值。" ;;
                 "SELECT_SETTING_TO_EDIT") echo "选择要编辑的设置 (1-3)：" ;;
                 "ENTER_SEARCH_HISTORY_SIZE") echo "输入搜索历史大小 (1-50)：" ;;
                 "SELECT_DEFAULT_SEARCH_MODE") echo "选择默认搜索模式 (interactive/quick/category)：" ;;
