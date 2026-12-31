@@ -40,3 +40,11 @@ setup() {
     run bash "$app/main.sh" </dev/null
     [ "$status" -eq 0 ]
 }
+
+@test "home and standalone search share the same menu and return directly" {
+    mkdir -p "$app/Prompts/EN"
+    run bash "$app/main.sh" --no-welcome <<< $'2\n4\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Interactive search'*'Browse categories'*'Academic prompts'* ]]
+    [[ "$output" != *'Press Enter'* ]]
+}

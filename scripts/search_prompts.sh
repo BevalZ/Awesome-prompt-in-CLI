@@ -100,8 +100,8 @@ show_usage() {
     echo "  -c, --category CATEGORY $(get_string "SEARCH_CATEGORY" "$interface_lang")"
     echo ""
     echo "$(get_string "EXAMPLES" "$interface_lang")"
-    echo "  $0 machine learning                    # Search for 'machine learning'"
-    echo "  $0 -c computer-science neural          # Search 'neural' in computer science"
+    echo "  $0 \"machine learning\"                  # Search for a phrase"
+    echo "  $0 -c computer-science F1              # Compare F1 calculations"
     echo "  $0 -i                                  # $(get_string "INTERACTIVE_MODE_DESC" "$interface_lang")"
     echo "  $0 -l                                  # $(get_string "LIST_ALL_CATEGORIES_DESC" "$interface_lang")"
     echo "  $0 -b                                  # $(get_string "BROWSE_CATEGORIES_DESC" "$interface_lang")"
@@ -474,11 +474,6 @@ display_search_summary() {
             echo ""
     done
     
-    # Ask user to select one for details
-    echo "----------------------------------------"
-    print_color "$BLUE" "Enter a number (1-$total_results) to view full prompt, or press Enter to skip: "
-    print_color "$CYAN" "Type 'm' to go back to search options menu"
-    echo ""
 }
 
 # Function to show prompt details
@@ -714,228 +709,112 @@ copy_language_prompt() {
     copy_prompt_to_clipboard "$translated_prompt"
 }
 
-# Function for interactive search
-interactive_search() {
-    # Refresh prompts directory in case language changed
+# All keyword entry points share the same results loop. "m" returns to the menu.
+perform_search() {
+    local category=$1 file selection lang
+    shift
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
     refresh_prompts_directory
-    
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    print_color "$BLUE" "$(get_string "SEARCH_TOOL_TITLE" "$interface_lang")"
-    echo ""
-    print_color "$CYAN" "Type 'quit' or 'q' to exit, 'help' for tips"
-    echo ""
-    
-    while true; do
-        echo -n "$(get_string "ENTER_SEARCH_KEYWORDS" "$interface_lang"): "
-        safe_read -r keywords
-        
-        if [[ "$keywords" == "quit" ]] || [[ "$keywords" == "q" ]]; then
-            print_color "$GREEN" "Goodbye!"
-            break
-        fi
-        
-        if [[ "$keywords" == "help" ]]; then
-            print_color "$YELLOW" "Search Tips:"
-            print_color "$CYAN" "  • Use multiple words: 'machine learning neural'"
-            print_color "$CYAN" "  • Be specific: 'data analysis' instead of just 'data'"
-            print_color "$CYAN" "  • Try different terms: 'AI' or 'artificial intelligence'"
-            echo ""
-            continue
-        fi
-        
-        if [[ -z "$keywords" ]]; then
-            print_color "$YELLOW" "Please enter some keywords to search."
-            continue
-        fi
-        
-        echo ""
-        print_color "$BLUE" "🔍 Searching for: '$keywords'"
-        echo ""
-        
-        # Convert keywords to array
-        read -ra search_terms <<< "$keywords"
-        
-        # Perform search
-        clear_search_results
+    clear_search_results
+    if [[ -n $category ]]; then
+        search_in_file "$PROMPTS_DIR/$category.md" "$@"
+    else
         for file in "$PROMPTS_DIR"/*.md; do
-            if [[ -f "$file" ]]; then
-                search_in_file "$file" "${search_terms[@]}"
-            fi
+            search_in_file "$file" "$@"
         done
-        
-        local total_results=$SEARCH_RESULTS_COUNT
-        
-        display_search_summary "$total_results"
-        
-        safe_read -r selection
-        
-        if [[ -z "$selection" ]]; then
-            print_color "$YELLOW" "Skipping prompt details."
-        elif [[ "$selection" == "m" ]] || [[ "$selection" == "M" ]]; then
-            print_color "$BLUE" "Returning to search options menu..."
-            return 0
-        elif [[ "$selection" =~ ^[0-9]+$ ]] && [[ $selection -ge 1 ]] && [[ $selection -le $total_results ]]; then
-            show_prompt_details "$selection"
-            # If user chose to go back to search results, redisplay them
-            if [[ $? -eq 0 ]]; then
-                echo ""
-                display_search_summary "$total_results"
-                safe_read -r selection2
-                
-                if [[ -z "$selection2" ]]; then
-                    print_color "$YELLOW" "Skipping prompt details."
-                elif [[ "$selection2" == "m" ]] || [[ "$selection2" == "M" ]]; then
-                    print_color "$BLUE" "Returning to search options menu..."
-                    return 0
-                elif [[ "$selection2" =~ ^[0-9]+$ ]] && [[ $selection2 -ge 1 ]] && [[ $selection2 -le $total_results ]]; then
-                    show_prompt_details "$selection2"
-                else
-                    print_color "$RED" "Invalid selection. Skipping prompt details."
-                fi
+    fi
+
+    if (( SEARCH_RESULTS_COUNT == 0 )); then
+        printf '\n  %s  %s\n' "$(get_string NO_RESULTS "$lang")" "$*"
+        return 0
+    fi
+    while true; do
+        display_search_summary "$SEARCH_RESULTS_COUNT"
+        ui_rule
+        printf '  %s\n' "$(get_string RESULT_KEYS "$lang")"
+        while true; do
+            ui_prompt "$(get_string SELECT_OPTION "$lang")" "1-$SEARCH_RESULTS_COUNT"
+            safe_read -r selection || return 0
+            case $selection in
+                '') return 0 ;;
+                m|M) return 1 ;;
+            esac
+            if [[ $selection =~ ^[1-9][0-9]{0,8}$ ]] && (( selection <= SEARCH_RESULTS_COUNT )); then
+                show_prompt_details "$selection"
+                break
             fi
-        else
-            print_color "$RED" "Invalid selection. Skipping prompt details."
-        fi
-        
-        echo ""
+            print_color "$RED" "  $(get_string INVALID_CHOICE "$lang") 1-$SEARCH_RESULTS_COUNT."
+        done
     done
 }
 
-# Function to show search options menu
-show_search_options_menu() {
+interactive_search() {
+    local lang keywords
+    local -a terms
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    print_header
+    printf '  %s\n\n' "$(get_string SEARCH_KEYS "$lang")"
     while true; do
+        ui_prompt "$(get_string ENTER_SEARCH_KEYWORDS "$lang")"
+        safe_read -r keywords || return 0
+        case $keywords in
+            quit|q) return 0 ;;
+            help) show_usage; continue ;;
+            '') continue ;;
+        esac
+        read -r -a terms <<< "$keywords"
+        perform_search '' "${terms[@]}" || return 0
+    done
+}
+
+show_search_options_menu() {
+    local lang search_choice keywords error=''
+    local -a terms
+    while true; do
+        lang=$(read_profile_value INTERFACE_LANGUAGE EN)
         print_header
-        local interface_lang
-        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-        
-        print_color "$BOLD$CYAN" "$(get_string "SEARCH_MENU_TITLE" "$interface_lang")"
-        echo ""
-        print_color "$GREEN" "$(get_string "SIMPLE_SEARCH_OPTIONS" "$interface_lang")"
-        echo ""
-        print_color "$YELLOW" "  1. $(get_string "INTERACTIVE_SEARCH_RECOMMENDED" "$interface_lang")"
-        print_color "$YELLOW" "  2. $(get_string "QUICK_KEYWORD_SEARCH" "$interface_lang")"
-        print_color "$YELLOW" "  3. $(get_string "BROWSE_ALL_CATEGORIES" "$interface_lang")"
-        print_color "$YELLOW" "  4. $(get_string "BACK_TO_MAIN_MENU" "$interface_lang")"
-        echo ""
-        print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo ""
-        
-        echo -n "$(get_string "SELECT_OPTION_1_4" "$interface_lang") "
-        safe_read -r search_choice
-        
+        ui_choice 1 "$(get_string INTERACTIVE_SEARCH "$lang")"
+        ui_choice 2 "$(get_string QUICK_KEYWORD_SEARCH "$lang")"
+        ui_choice 3 "$(get_string BROWSE_ALL_CATEGORIES "$lang")"
+        printf '\n'
+        ui_choice 4 "$(get_string BACK_TO_MAIN_MENU "$lang")"
+        ui_rule
+        if [[ -n $error ]]; then
+            print_color "$RED" "  $error"
+            error=''
+        fi
+        ui_prompt "$(get_string SELECT_OPTION "$lang")" '1-4'
+        safe_read -r search_choice || return 0
         case $search_choice in
-            1)
-                print_color "$BLUE" "$(get_string "LAUNCHING_INTERACTIVE_SEARCH" "$interface_lang")"
-                echo ""
-                interactive_search
-                ;;
+            1) interactive_search ;;
             2)
-                echo ""
-                echo -n "$(get_string "ENTER_KEYWORDS_TO_SEARCH" "$interface_lang") "
-                safe_read -r keywords
-                if [[ -n "$keywords" ]]; then
-                    echo ""
-                    print_color "$BLUE" "$(get_string "SEARCHING_FOR" "$interface_lang") $keywords"
-                    echo ""
-                    perform_search "$keywords"
+                ui_prompt "$(get_string ENTER_SEARCH_KEYWORDS "$lang")"
+                safe_read -r keywords || return 0
+                if [[ -n $keywords ]]; then
+                    read -r -a terms <<< "$keywords"
+                    perform_search '' "${terms[@]}" || continue
+                    if (( SEARCH_RESULTS_COUNT == 0 )); then
+                        ui_prompt "$(get_string PRESS_ENTER_CONTINUE "$lang")"
+                        safe_read -r || return 0
+                    fi
                 fi
                 ;;
-            3)
-                echo ""
-                print_color "$BLUE" "$(get_string "LAUNCHING_CATEGORY_BROWSER" "$interface_lang")"
-                show_category_browser
-                
-                # Check if user wants to return to search menu
-                if [[ $? -eq 1 ]]; then
-                    # User chose to go back to search menu, continue loop
-                    continue
-                fi
-                ;;
-            4|*)
-                print_color "$BLUE" "$(get_string "RETURNING_TO_MAIN_MENU" "$interface_lang")"
-                exit 0
-                ;;
+            3) show_category_browser ;;
+            4|q|'') return 0 ;;
+            *) error="$(get_string INVALID_CHOICE "$lang") 1-4." ;;
         esac
     done
 }
 
-# Function to perform search
-perform_search() {
-    local keywords="$1"
-    local search_terms=("$@")
-    
-    # Refresh prompts directory in case language changed
-    refresh_prompts_directory
-    
-    # Search in all prompts files in the current language directory
-    clear_search_results
-    for file in "$PROMPTS_DIR"/*.md; do
-        if [[ -f "$file" ]]; then
-            search_in_file "$file" "${search_terms[@]}"
-        fi
-    done
-    
-    local total_results=$SEARCH_RESULTS_COUNT
-    
-    if [[ $total_results -eq 0 ]]; then
-        print_color "$YELLOW" "No results found for '$keywords'"
-        print_color "$CYAN" "Try different keywords or be more specific"
-        echo ""
-        print_color "$BLUE" "Press Enter to return to search menu..."
-        safe_read -r input
-        return
-    fi
-    
-    display_search_summary "$total_results"
-    
-    safe_read -r selection
-    
-    if [[ -z "$selection" ]]; then
-        print_color "$YELLOW" "Skipping prompt details."
-    elif [[ "$selection" == "m" ]] || [[ "$selection" == "M" ]]; then
-        print_color "$BLUE" "Returning to search options menu..."
-        return
-    elif [[ "$selection" =~ ^[0-9]+$ ]] && [[ $selection -ge 1 ]] && [[ $selection -le $total_results ]]; then
-        show_prompt_details "$selection"
-        # If user chose to go back to search results, redisplay them
-        if [[ $? -eq 0 ]]; then
-            echo ""
-            display_search_summary "$total_results"
-            safe_read -r selection2
-            
-            if [[ -z "$selection2" ]]; then
-                print_color "$YELLOW" "Skipping prompt details."
-            elif [[ "$selection2" == "m" ]] || [[ "$selection2" == "M" ]]; then
-                print_color "$BLUE" "Returning to search options menu..."
-                return
-            elif [[ "$selection2" =~ ^[0-9]+$ ]] && [[ $selection2 -ge 1 ]] && [[ $selection2 -le $total_results ]]; then
-                show_prompt_details "$selection2"
-            else
-                print_color "$RED" "Invalid selection. Skipping prompt details."
-            fi
-        fi
-    else
-        print_color "$RED" "Invalid selection. Skipping prompt details."
-    fi
-}
-
-# Function to print header
 print_header() {
-    clear
-    print_color "$BOLD$BLUE" "╔══════════════════════════════════════════════════════════════╗"
-    print_color "$BOLD$BLUE" "║                                                              ║"
-    print_color "$BOLD$BLUE" "║           🎓 AWESOME ACADEMIC PROMPTS TOOLKIT 🎓                 ║"
-    print_color "$BOLD$BLUE" "║                                                              ║"
-    print_color "$BOLD$BLUE" "║        Your Complete Academic AI Prompt Management           ║"
-    print_color "$BOLD$BLUE" "║                     Command Center                           ║"
-    print_color "$BOLD$BLUE" "║                                                              ║"
-    print_color "$BOLD$BLUE" "╚══════════════════════════════════════════════════════════════╝"
-    echo ""
+    local lang
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    ui_header "$(get_string SEARCH_PROMPTS "$lang")" "$lang"
 }
 
 # Main function
 main() {
+    ui_init
     # Refresh prompts directory to use correct language
     refresh_prompts_directory
     
@@ -965,8 +844,16 @@ main() {
                 shift
                 ;;
             -c|--category)
-                CATEGORY="$2"
+                if [[ -z ${2:-} || $2 == -* || $2 == */* ]]; then
+                    printf '%s\n' 'Expected a category name after -c. Use -l to list categories.' >&2
+                    return 1
+                fi
+                CATEGORY=$2
                 shift 2
+                ;;
+            --)
+                shift
+                break
                 ;;
             -*)
                 print_color "$RED" "Unknown option: $1"
@@ -1002,61 +889,21 @@ main() {
         exit 0
     fi
     
-    # Handle category-specific search
-    if [[ -n "$CATEGORY" ]]; then
-        local category_file="$PROMPTS_DIR/$CATEGORY.md"
-        if [[ ! -f "$category_file" ]]; then
-            print_color "$RED" "Error: Category file not found: $category_file"
-            print_color "$YELLOW" "Use -l to list available categories"
-            exit 1
+    if [[ -n $CATEGORY ]]; then
+        if [[ ! -f "$PROMPTS_DIR/$CATEGORY.md" ]]; then
+            printf 'Unknown category "%s". Use -l to list categories.\n' "$CATEGORY" >&2
+            return 1
         fi
-        
-        if [[ $# -eq 0 ]]; then
-            print_color "$YELLOW" "No search terms provided for category search"
-            print_color "$CYAN" "Usage: $0 -c $CATEGORY <keywords>"
-            exit 1
+        if (( $# == 0 )); then
+            printf 'Usage: %s -c %s <keywords>\n' "$0" "$CATEGORY" >&2
+            return 1
         fi
-        
-        local search_terms=("$@")
-        print_color "$BLUE" "🔍 Searching in category '$CATEGORY' for: $(IFS=' '; echo "${search_terms[*]}")"
-        echo ""
-        
-        clear_search_results
-        search_in_file "$category_file" "${search_terms[@]}"
-        local total_results=$SEARCH_RESULTS_COUNT
-        
-        if [[ $total_results -eq 0 ]]; then
-            print_color "$YELLOW" "No results found in category '$CATEGORY'"
-        exit 0
     fi
-    
-        display_search_summary "$total_results"
-        
-        safe_read -r selection
-        
-        if [[ -z "$selection" ]]; then
-            print_color "$YELLOW" "Skipping prompt details."
-        elif [[ "$selection" == "m" ]] || [[ "$selection" == "M" ]]; then
-            print_color "$BLUE" "Returning to search options menu..."
-            show_search_options_menu
-        elif [[ "$selection" =~ ^[0-9]+$ ]] && [[ $selection -ge 1 ]] && [[ $selection -le $total_results ]]; then
-            show_prompt_details "$selection"
-        else
-            print_color "$RED" "Invalid selection. Skipping prompt details."
-        fi
-        return 0
-    fi
-    
-    # Regular keyword search
-    if [[ $# -eq 0 ]]; then
-        # Show search options menu when no arguments provided
+    if (( $# == 0 )); then
         show_search_options_menu
-        exit 0
+    else
+        perform_search "$CATEGORY" "$@" || show_search_options_menu
     fi
-    
-    local search_terms=("$@")
-    perform_search "${search_terms[@]}"
 }
 
-# Run main function
 main "$@"

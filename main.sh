@@ -816,65 +816,7 @@ main() {
                 run_tool "scripts/add_prompt.sh" "Add Prompt Tool"
                 ;;
             2)
-                # Search options menu
-                while true; do
-                    print_header
-                    local interface_lang
-                    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-                    
-                    print_color "$BOLD$CYAN" "$(get_string "SEARCH_MENU_TITLE" "$interface_lang")"
-                    echo ""
-                    print_color "$GREEN" "🔍 Simple Search Options:"
-                    echo ""
-                    print_color "$YELLOW" "  1. Interactive Search (recommended)"
-                    print_color "$YELLOW" "  2. Quick Keyword Search"
-                    print_color "$YELLOW" "  3. Browse All Categories"
-                    print_color "$YELLOW" "  4. Back to Main Menu"
-                    echo ""
-                    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-                    echo ""
-                    
-                    echo -n "Select option (1-4): "
-                    safe_read -r search_choice
-                    
-                    case $search_choice in
-                        1)
-                            print_color "$BLUE" "🚀 Launching Interactive Search..."
-                            echo ""
-                            "$SCRIPT_DIR/scripts/search_prompts.sh" -i
-                            echo ""
-                            print_color "$GREEN" "✅ Interactive Search completed."
-                            print_color "$BLUE" "Press Enter to return to search menu..."
-                            safe_read -r input
-                            ;;
-                        2)
-                            echo ""
-                            echo -n "Enter keywords to search: "
-                            safe_read -r keywords
-                            if [[ -n "$keywords" ]]; then
-                                echo ""
-                                print_color "$BLUE" "🔍 Searching for: $keywords"
-                                echo ""
-                                "$SCRIPT_DIR/scripts/search_prompts.sh" $keywords
-                                echo ""
-                                print_color "$BLUE" "Press Enter to return to search menu..."
-                                safe_read -r input
-                            fi
-                            ;;
-                        3)
-                            echo ""
-                            print_color "$BLUE" "📂 Launching Category Browser..."
-                            "$SCRIPT_DIR/scripts/search_prompts.sh" -b
-                            echo ""
-                            print_color "$BLUE" "Press Enter to return to search menu..."
-                            safe_read -r input
-                            ;;
-                        4|*)
-                            # Return to main menu
-                            break
-                            ;;
-                    esac
-                done
+                bash "$SCRIPT_DIR/scripts/search_prompts.sh"
                 ;;
             3)
                 run_tool "scripts/manage_categories.sh" "Category Management Tool"

@@ -34,9 +34,15 @@ get_string() {
                 "INTERFACE_LANGUAGE") echo "Interface Language" ;;
                 "INTERFACE_LANGUAGE_DESC") echo "Change interface display language" ;;
                 # Search Menu
+                "SEARCH_KEYS") echo "q  Quit    help  Search tips" ;;
+                "RESULT_KEYS") echo "Enter  Done    m  Menu" ;;
+                "NO_RESULTS") echo "No results for" ;;
+                "ENTER_SEARCH_KEYWORDS") echo "Keywords" ;;
+                "BACK_TO_MAIN_MENU") echo "Main menu" ;;
+                "BROWSE_ALL_CATEGORIES") echo "Browse categories" ;;
+                "QUICK_KEYWORD_SEARCH") echo "Quick search" ;;
+                "INTERACTIVE_SEARCH") echo "Interactive search" ;;
                 "SEARCH_MENU_TITLE") echo "🔍 Search Prompts" ;;
-                "INTERACTIVE_SEARCH") echo "🔍 Interactive Search" ;;
-                "QUICK_KEYWORD_SEARCH") echo "📝 Quick Keyword Search" ;;
                 "BROWSE_BY_CATEGORY") echo "📂 Browse by Category" ;;
                 "SEARCH_BY_TAG") echo "🏷️ Search by Tag" ;;
                 "LIST_ALL_CATEGORIES") echo "📋 List All Categories" ;;
@@ -136,9 +142,6 @@ get_string() {
                 "INVALID_CHOICE_SELECT_1_3") echo "Invalid choice. Please select 1-3." ;;
                 "SIMPLE_SEARCH_OPTIONS") echo "🔍 Simple Search Options:" ;;
                 "INTERACTIVE_SEARCH_RECOMMENDED") echo "Interactive Search (recommended)" ;;
-                "QUICK_KEYWORD_SEARCH") echo "Quick Keyword Search" ;;
-                "BROWSE_ALL_CATEGORIES") echo "Browse All Categories" ;;
-                "BACK_TO_MAIN_MENU") echo "Back to Main Menu" ;;
                 "SELECT_OPTION_1_4") echo "Select option (1-4):" ;;
                 "LAUNCHING_INTERACTIVE_SEARCH") echo "🚀 Launching Interactive Search..." ;;
                 "ENTER_KEYWORDS_TO_SEARCH") echo "Enter keywords to search:" ;;
@@ -208,7 +211,6 @@ get_string() {
                 "IMPLEMENTED") echo "✅ IMPLEMENTED" ;;
                 "TODO_NOT_IMPLEMENTED") echo "⚠️ TODO: Not implemented in main scripts" ;;
                 # Add missing strings found in sub-scripts
-                "ENTER_SEARCH_KEYWORDS") echo "Enter search keywords:" ;;
                 "ENTER_PROMPT_TITLE") echo "📝 Enter prompt title:" ;;
                 "ENTER_DESCRIPTION") echo "📖 Enter description (1-2 sentences):" ;;
                 "ENTER_DESCRIPTION_SHORT") echo "📖 Enter description:" ;;
@@ -316,9 +318,15 @@ get_string() {
                 "INTERFACE_LANGUAGE") echo "界面语言" ;;
                 "INTERFACE_LANGUAGE_DESC") echo "更改界面显示语言" ;;
                 # Search Menu
+                "SEARCH_KEYS") echo "q  退出    help  搜索帮助" ;;
+                "RESULT_KEYS") echo "回车  结束    m  返回菜单" ;;
+                "NO_RESULTS") echo "未找到结果" ;;
+                "ENTER_SEARCH_KEYWORDS") echo "关键词" ;;
+                "BACK_TO_MAIN_MENU") echo "返回主菜单" ;;
+                "BROWSE_ALL_CATEGORIES") echo "按分类浏览" ;;
+                "QUICK_KEYWORD_SEARCH") echo "快速搜索" ;;
+                "INTERACTIVE_SEARCH") echo "连续搜索" ;;
                 "SEARCH_MENU_TITLE") echo "🔍 搜索提示" ;;
-                "INTERACTIVE_SEARCH") echo "🔍 交互式搜索" ;;
-                "QUICK_KEYWORD_SEARCH") echo "📝 快速关键词搜索" ;;
                 "BROWSE_BY_CATEGORY") echo "📂 按类别浏览" ;;
                 "SEARCH_BY_TAG") echo "🏷️ 按标签搜索" ;;
                 "LIST_ALL_CATEGORIES") echo "📋 列出所有类别" ;;
@@ -418,9 +426,6 @@ get_string() {
                 "INVALID_CHOICE_SELECT_1_3") echo "无效选择。请选择 1-3。" ;;
                 "SIMPLE_SEARCH_OPTIONS") echo "🔍 简单搜索选项：" ;;
                 "INTERACTIVE_SEARCH_RECOMMENDED") echo "交互式搜索（推荐）" ;;
-                "QUICK_KEYWORD_SEARCH") echo "快速关键词搜索" ;;
-                "BROWSE_ALL_CATEGORIES") echo "浏览所有类别" ;;
-                "BACK_TO_MAIN_MENU") echo "返回主菜单" ;;
                 "SELECT_OPTION_1_4") echo "选择选项 (1-4)：" ;;
                 "LAUNCHING_INTERACTIVE_SEARCH") echo "🚀 启动交互式搜索..." ;;
                 "ENTER_KEYWORDS_TO_SEARCH") echo "输入要搜索的关键词：" ;;
@@ -493,7 +498,6 @@ get_string() {
                 "IMPLEMENTED") echo "✅ 已实现" ;;
                 "TODO_NOT_IMPLEMENTED") echo "⚠️ 待办：未在主脚本中实现" ;;
                 # Add missing strings found in sub-scripts
-                "ENTER_SEARCH_KEYWORDS") echo "输入搜索关键词：" ;;
                 "ENTER_PROMPT_TITLE") echo "📝 输入提示标题：" ;;
                 "ENTER_DESCRIPTION") echo "📖 输入描述（1-2句话）：" ;;
                 "ENTER_DESCRIPTION_SHORT") echo "📖 输入描述：" ;;

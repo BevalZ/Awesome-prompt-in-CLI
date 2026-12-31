@@ -114,3 +114,29 @@ EOF
     [ "$(cat "$CLIPBOARD_FILE")" = sentinel ]
     [[ "$output" == *'Clipboard unchanged'* ]]
 }
+
+@test "search results can be revisited more than twice before returning" {
+    run bash "$search" -c general Examples <<< $'1\n3\n2\n3\n1\n3\n\n'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'First body'*onlySecond*'First body'* ]]
+}
+
+@test "interactive search retries after a miss without consuming the next query" {
+    run bash "$search" -i <<< $'absent\nAlpha\n\nq'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'No results'*'First entry.'* ]]
+}
+
+@test "invalid choices stay in the search menu and EOF returns" {
+    run bash "$search" <<< $'n\n2\nAlpha\n\n4'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Invalid choice'*'First entry.'* ]]
+    run bash "$search" -i </dev/null
+    [ "$status" -eq 0 ]
+}
+
+@test "a missing category argument produces a usage error" {
+    run bash "$search" -c
+    [ "$status" -ne 0 ]
+    [[ "$output" == *'category'* ]]
+}
