@@ -85,7 +85,6 @@ create_user_profile() {
     if [[ ! -f "$PROFILE_FILE" ]]; then
         mkdir -p "$(dirname "$PROFILE_FILE")"
         cp "$DEFAULT_PROFILE" "$PROFILE_FILE"
-        print_color "$GREEN" "✅ Created new user profile from defaults"
     fi
 }
 
@@ -581,25 +580,24 @@ reset_to_defaults() {
 
 # Function to show main profile menu
 show_profile_menu() {
+    local interface_lang choice error=''
     while true; do
-        print_header
-        local interface_lang
-        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-        
-        print_color "$BOLD$CYAN" "$(get_string "PROFILE_MENU_TITLE" "$interface_lang")"
-        echo ""
-        print_color "$GREEN" "  1. $(get_string "VIEW_CURRENT_PROFILE" "$interface_lang")"
-        print_color "$GREEN" "  2. $(get_string "EDIT_SETTINGS" "$interface_lang")"
-        print_color "$GREEN" "  3. $(get_string "RESET_TO_DEFAULTS" "$interface_lang")"
-        print_color "$GREEN" "  4. $(get_string "OPEN_PROFILE_FILE" "$interface_lang")"
-        print_color "$GREEN" "  5. $(get_string "BACK_TO_MENU" "$interface_lang")"
-        echo ""
-        print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo ""
-        
-        echo -n "$(get_string "SELECT_OPTION" "$interface_lang") (1-5): "
-        safe_read -r choice
-        
+        interface_lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+        ui_header "$(get_string SETTINGS "$interface_lang")" "$interface_lang"
+        ui_choice 1 "$(get_string VIEW_CURRENT_PROFILE "$interface_lang")"
+        ui_choice 2 "$(get_string EDIT_SETTINGS "$interface_lang")"
+        printf '\n'
+        ui_choice 3 "$(get_string RESET_TO_DEFAULTS "$interface_lang")"
+        ui_choice 4 "$(get_string OPEN_PROFILE_FILE "$interface_lang")"
+        printf '\n'
+        ui_choice 5 "$(get_string BACK_TO_MAIN_MENU "$interface_lang")"
+        ui_rule
+        if [[ -n $error ]]; then
+            print_color "$RED" "  $error"
+            error=''
+        fi
+        ui_prompt "$(get_string SELECT_OPTION "$interface_lang")" '1-5'
+        safe_read -r choice || return 0
         case $choice in
             1)
                 show_current_profile
@@ -626,13 +624,8 @@ show_profile_menu() {
                     sleep 1
                 fi
                 ;;
-            5)
-                break
-                ;;
-            *)
-                print_color "$RED" "Invalid choice. Please select 1-5."
-                sleep 1
-                ;;
+            5|q|Q) return 0 ;;
+            *) error="$(get_string INVALID_CHOICE "$interface_lang") 1-5." ;;
         esac
     done
 }

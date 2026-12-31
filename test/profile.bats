@@ -1,0 +1,34 @@
+#!/usr/bin/env bats
+
+setup() {
+    local root
+    root="$(cd "$(dirname "$BATS_TEST_FILENAME")/.." && pwd)"
+    app="$BATS_TEST_TMPDIR/app"
+    mkdir -p "$app/Profiles"
+    cp "$root/main.sh" "$app/"
+    cp -R "$root/scripts" "$app/"
+    cp "$root/Profiles/"{default_profile.conf,language_strings.sh} "$app/Profiles/"
+    profile="$app/Profiles/user_profile.conf"
+    settings="$app/scripts/manage_profile.sh"
+    cp "$app/Profiles/default_profile.conf" "$profile"
+    export TERM=dumb COLUMNS=40
+}
+
+@test "settings return directly to home in a plain terminal" {
+    run bash "$app/main.sh" --no-welcome <<< $'7\n5\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'1  Current settings'*'5  Main menu'*'Academic prompts'* ]]
+    [[ "$output" != *'Press Enter'* && "$output" != *$'\033'* ]]
+    cmp "$app/Profiles/default_profile.conf" "$profile"
+}
+
+@test "settings accept corrections and EOF with localized prompts" {
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$profile"
+    export TERM=xterm-256color
+    run bash "$settings" <<< $'x\n5'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'设置  ZH'*'查看当前设置'*'无效选择'*'请选择'* ]]
+    [[ "$output" != *$'\033'* ]]
+    run bash "$settings" </dev/null
+    [ "$status" -eq 0 ]
+}

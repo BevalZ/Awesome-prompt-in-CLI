@@ -716,7 +716,7 @@ run_tool() {
     fi
     
     # A canceled tool returns to the home screen, even under errexit.
-    if bash "$SCRIPT_DIR/$tool"; then
+    if bash "$SCRIPT_DIR/$tool" && [[ ${2:-} != --no-pause ]]; then
         ui_prompt "$(get_string PRESS_ENTER_CONTINUE "$lang")"
         safe_read -r || return 0
     fi
@@ -759,7 +759,7 @@ main() {
                 show_documentation_menu
                 ;;
             7)
-                run_tool "scripts/manage_profile.sh"
+                run_tool "scripts/manage_profile.sh" --no-pause
                 ;;
             8)
                 printf '\n'

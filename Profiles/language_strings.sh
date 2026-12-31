@@ -78,11 +78,10 @@ get_string() {
                 "STATS_AREAS") echo "Research areas" ;;
                 "STATS_TYPES") echo "Prompt categories" ;;
                 # Profile Menu
-                "PROFILE_MENU_TITLE") echo "⚙️ User Profile Management" ;;
-                "VIEW_CURRENT_PROFILE") echo "📋 View Current Profile" ;;
-                "EDIT_SETTINGS") echo "✏️ Edit Settings" ;;
-                "RESET_TO_DEFAULTS") echo "🔄 Reset to Defaults" ;;
-                "OPEN_PROFILE_FILE") echo "📁 Open Profile File" ;;
+                "RESET_TO_DEFAULTS") echo "Reset to defaults" ;;
+                "VIEW_CURRENT_PROFILE") echo "Current settings" ;;
+                "EDIT_SETTINGS") echo "Edit settings" ;;
+                "OPEN_PROFILE_FILE") echo "Open profile file" ;;
                 # Documentation sub-functions
                 "QUICK_START_TITLE") echo "📋 Quick Start & Common Tasks" ;;
                 "TOOLS_OVERVIEW_TITLE") echo "🛠️ Tools Overview & Features" ;;
@@ -204,7 +203,6 @@ get_string() {
                 "INTERFACE_SETTINGS") echo "🎨 Interface Settings" ;;
                 "SEARCH_SETTINGS") echo "🔍 Search Settings" ;;
                 "TOOL_SETTINGS") echo "🛠️ Tool Settings" ;;
-                "RESET_TO_DEFAULTS") echo "🔄 Reset to Defaults" ;;
                 "SHOW_WELCOME") echo "Show Welcome" ;;
                 "SHOW_COLORS") echo "Show Colors" ;;
                 "AUTO_SAVE") echo "Auto Save" ;;
@@ -382,11 +380,10 @@ get_string() {
                 "STATS_AREAS") echo "研究领域" ;;
                 "STATS_TYPES") echo "提示词类型" ;;
                 # Profile Menu
-                "PROFILE_MENU_TITLE") echo "⚙️ 用户配置文件管理" ;;
-                "VIEW_CURRENT_PROFILE") echo "📋 查看当前配置文件" ;;
-                "EDIT_SETTINGS") echo "✏️ 编辑设置" ;;
-                "RESET_TO_DEFAULTS") echo "🔄 重置为默认" ;;
-                "OPEN_PROFILE_FILE") echo "📁 打开配置文件" ;;
+                "RESET_TO_DEFAULTS") echo "恢复默认设置" ;;
+                "VIEW_CURRENT_PROFILE") echo "查看当前设置" ;;
+                "EDIT_SETTINGS") echo "编辑设置" ;;
+                "OPEN_PROFILE_FILE") echo "打开配置文件" ;;
                 # Documentation sub-functions
                 "QUICK_START_TITLE") echo "📋 快速开始与常用任务" ;;
                 "TOOLS_OVERVIEW_TITLE") echo "🛠️ 工具概览与功能" ;;
@@ -511,7 +508,6 @@ get_string() {
                 "INTERFACE_SETTINGS") echo "🎨 界面设置" ;;
                 "SEARCH_SETTINGS") echo "🔍 搜索设置" ;;
                 "TOOL_SETTINGS") echo "🛠️ 工具设置" ;;
-                "RESET_TO_DEFAULTS") echo "🔄 重置为默认" ;;
                 "SHOW_WELCOME") echo "显示欢迎信息" ;;
                 "SHOW_COLORS") echo "显示颜色" ;;
                 "AUTO_SAVE") echo "自动保存" ;;
