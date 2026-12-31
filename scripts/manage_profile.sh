@@ -263,59 +263,28 @@ edit_interface_settings() {
     done
 }
 
-# Function to show interface language selection menu
 show_interface_language_menu() {
-    while true; do
-        print_header
-        local interface_lang
-        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-        
-        print_color "$BOLD$CYAN" "$(get_string "INTERFACE_LANG_SELECTION" "$interface_lang")"
-        echo ""
-        print_color "$GREEN" "$(get_string "SELECT_LANGUAGE" "$interface_lang")"
-        echo ""
-        
-        local current_lang
-        current_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-        # shellcheck disable=SC2207  # intentional word-splitting to build array
-        local supported_langs=($(get_supported_languages))
-        local i=1
-        
-        for lang in "${supported_langs[@]}"; do
-            local lang_name
-            lang_name="$(get_language_name "$lang")"
-            if [[ "$lang" == "$current_lang" ]]; then
-                print_color "$GREEN" "  $i. $lang_name ✅ (Current)"
-            else
-                print_color "$CYAN" "  $i. $lang_name"
-            fi
-            ((i++))
-        done
-        
-        print_color "$GREEN" "  $i. $(get_string "BACK_TO_EDIT_MENU" "$interface_lang")"
-        echo ""
-        print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo ""
-        
-        echo -n "$(get_string "SELECT_OPTION" "$interface_lang") (1-$i): "
-        safe_read -r choice
-        
-        if [[ "$choice" =~ ^[0-9]+$ ]] && [[ $choice -ge 1 ]] && [[ $choice -le ${#supported_langs[@]} ]]; then
-            local selected_lang="${supported_langs[$((choice-1))]}"
-            write_profile_value "INTERFACE_LANGUAGE" "$selected_lang"
-            local lang_name
-            lang_name="$(get_language_name "$selected_lang")"
-            print_color "$GREEN" "✅ Interface language changed to $lang_name"
-            print_color "$BLUE" "$(get_string "CHANGES_TAKE_EFFECT" "$interface_lang")"
-            sleep 2
-            break
-        elif [[ $choice -eq $i ]]; then
-            break
-        else
-            print_color "$RED" "$(get_string "INVALID_CHOICE" "$interface_lang") 1-$i."
-            sleep 1
+    local current lang name selected i=1 REPLY
+    local -a languages
+    current=$(read_profile_value INTERFACE_LANGUAGE EN)
+    read -r -a languages <<< "$(get_supported_languages)"
+    ui_header "$(get_string INTERFACE_LANGUAGE_SETTING "$current")" "$current"
+    for lang in "${languages[@]}"; do
+        name=$(get_language_name "$lang")
+        if [[ $lang == "$current" ]]; then
+            name="$name  ·  $(get_string CURRENT_LANGUAGE "$current")"
         fi
+        ui_choice "$i" "$lang  $name"
+        ((i++))
     done
+    printf '\n'
+    ui_choice "$i" "$(get_string BACK_TO_INTERFACE "$current")"
+    read_profile_choice "$current" "$i" || return 0
+    (( REPLY < i )) || return 0
+    selected=${languages[REPLY-1]}
+    if [[ $selected != "$current" ]]; then
+        write_profile_value INTERFACE_LANGUAGE "$selected"
+    fi
 }
 
 # Function to edit search settings

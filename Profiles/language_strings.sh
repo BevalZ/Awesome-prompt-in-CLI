@@ -78,6 +78,8 @@ get_string() {
                 "STATS_AREAS") echo "Research areas" ;;
                 "STATS_TYPES") echo "Prompt categories" ;;
                 # Profile Menu
+                "CURRENT_LANGUAGE") echo "Current" ;;
+                "BACK_TO_INTERFACE") echo "Back to interface" ;;
                 "ANSWER_Y_N") echo "Type y or n. Press Enter to cancel." ;;
                 "RESET_TO_DEFAULTS") echo "Reset to defaults" ;;
                 "VIEW_CURRENT_PROFILE") echo "Current settings" ;;
@@ -94,7 +96,6 @@ get_string() {
                 "SEARCH_SETTINGS_TITLE") echo "🔍 Search Settings" ;;
                 "TOOL_SETTINGS_TITLE") echo "🛠️ Tool Settings" ;;
                 "RESET_DEFAULTS_TITLE") echo "🔄 Reset to Default Settings" ;;
-                "INTERFACE_LANG_SELECTION") echo "🌐 Interface Language Selection" ;;
                 # Common UI elements
                 "CURRENT_SETTINGS") echo "Current Settings:" ;;
                 "PRESS_ENTER_CONTINUE") echo "Press Enter to continue..." ;;
@@ -103,8 +104,6 @@ get_string() {
                 "BACK_TO_EDIT_MENU") echo "Back to edit menu" ;;
                 "BACK_TO_PROFILE_MENU") echo "Back to settings" ;;
                 "YES_NO_PROMPT") echo "(y/n)" ;;
-                "SELECT_LANGUAGE") echo "Select your preferred interface language:" ;;
-                "CHANGES_TAKE_EFFECT") echo "Changes will take effect after restarting the application." ;;
                 # Search Tool Strings
                 "SEARCH_TOOL_TITLE") echo "🔍 Simple Prompt Search Tool" ;;
                 "USAGE") echo "Usage:" ;;
@@ -379,6 +378,8 @@ get_string() {
                 "STATS_AREAS") echo "研究领域" ;;
                 "STATS_TYPES") echo "提示词类型" ;;
                 # Profile Menu
+                "CURRENT_LANGUAGE") echo "当前" ;;
+                "BACK_TO_INTERFACE") echo "返回界面设置" ;;
                 "ANSWER_Y_N") echo "请输入 y 或 n，直接回车取消。" ;;
                 "RESET_TO_DEFAULTS") echo "恢复默认设置" ;;
                 "VIEW_CURRENT_PROFILE") echo "查看当前设置" ;;
@@ -395,7 +396,6 @@ get_string() {
                 "SEARCH_SETTINGS_TITLE") echo "🔍 搜索设置" ;;
                 "TOOL_SETTINGS_TITLE") echo "🛠️ 工具设置" ;;
                 "RESET_DEFAULTS_TITLE") echo "🔄 重置为默认设置" ;;
-                "INTERFACE_LANG_SELECTION") echo "🌐 界面语言选择" ;;
                 # Common UI elements
                 "CURRENT_SETTINGS") echo "当前设置:" ;;
                 "PRESS_ENTER_CONTINUE") echo "按回车键继续..." ;;
@@ -404,8 +404,6 @@ get_string() {
                 "BACK_TO_EDIT_MENU") echo "返回编辑菜单" ;;
                 "BACK_TO_PROFILE_MENU") echo "返回设置" ;;
                 "YES_NO_PROMPT") echo "(y/n)" ;;
-                "SELECT_LANGUAGE") echo "选择您的首选界面语言:" ;;
-                "CHANGES_TAKE_EFFECT") echo "更改将在重新启动应用程序后生效。" ;;
                 # Search Tool Strings
                 "SEARCH_TOOL_TITLE") echo "🔍 简单提示搜索工具" ;;
                 "USAGE") echo "用法:" ;;
@@ -840,16 +838,16 @@ get_string() {
 get_language_name() {
     local lang="$1"
     case "$lang" in
-        "EN") echo "🇺🇸 English" ;;
-        "ZH") echo "🇨🇳 中文" ;;
-        "ES") echo "🇪🇸 Español" ;;
-        "HI") echo "🇮🇳 हिन्दी" ;;
-        "AR") echo "🇸🇦 العربية" ;;
-        "PT") echo "🇵🇹 Português" ;;
-        "RU") echo "🇷🇺 Русский" ;;
-        "JP") echo "🇯🇵 日本語" ;;
-        "DE") echo "🇩🇪 Deutsch" ;;
-        "FR") echo "🇫🇷 Français" ;;
+        "EN") echo "English" ;;
+        "ZH") echo "中文" ;;
+        "ES") echo "Español" ;;
+        "HI") echo "हिन्दी" ;;
+        "AR") echo "العربية" ;;
+        "PT") echo "Português" ;;
+        "RU") echo "Русский" ;;
+        "JP") echo "日本語" ;;
+        "DE") echo "Deutsch" ;;
+        "FR") echo "Français" ;;
         *) echo "$lang" ;;
     esac
 }

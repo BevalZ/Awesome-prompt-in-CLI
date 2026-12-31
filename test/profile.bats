@@ -105,3 +105,19 @@ setup() {
     [[ "$output" == *'界面语言'*'仅保存'*'样式无效'* ]]
     cmp "$app/before" "$profile"
 }
+
+@test "language picker handles letters and applies a new language through home" {
+    run bash "$app/main.sh" --no-welcome <<< $'7\n2\n2\n1\nx\n08\n2\n5\n6\n5\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'EN  English'*'Current'*'10  FR  Français'*'11  Back to interface'* ]]
+    [[ "$output" == *'Invalid choice'*'界面  ZH'*'编辑设置  ZH'*'设置  ZH'*'学术提示词  ZH'* ]]
+    [[ "$output" != *'restarting'* && "$output" != *'unbound variable'* ]]
+    grep -qx 'INTERFACE_LANGUAGE=ZH' "$profile"
+}
+
+@test "language picker keeps the profile intact on reselect, back or EOF" {
+    run bash "$settings" <<< $'2\n2\n1\n1\n1\n11\n1'
+    [ "$status" -eq 0 ]
+    [ "$(grep -c '11  Back to interface' <<< "$output")" -eq 3 ]
+    cmp "$app/Profiles/default_profile.conf" "$profile"
+}
