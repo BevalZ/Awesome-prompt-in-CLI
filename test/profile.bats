@@ -50,3 +50,20 @@ setup() {
     [[ "$output" == *'欢迎页'*'关'*'仅保存'*'搜索历史'*'18'*'自动翻译'* ]]
     [[ "$output" != *'Press Enter'* ]]
 }
+
+@test "edit menu preserves six choices and recovers from invalid input" {
+    run bash "$settings" <<< $'2\n9\n6\n5'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'1  Display'*'2  Interface'*'3  Search'*'4  Tools'*'5  Reset to defaults'*'6  Back to settings'* ]]
+    [[ "$output" == *'Invalid choice'*'Select option'*'Current settings'* ]]
+    cmp "$app/Profiles/default_profile.conf" "$profile"
+}
+
+@test "edit menu supports Chinese, q and EOF" {
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$profile"
+    run bash "$settings" <<< $'2\nq\n5'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'编辑设置  ZH'*'返回设置'*'查看当前设置'* ]]
+    run bash "$settings" <<< '2'
+    [ "$status" -eq 0 ]
+}

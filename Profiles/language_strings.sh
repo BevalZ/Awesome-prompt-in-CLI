@@ -90,7 +90,6 @@ get_string() {
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 Languages & Categories Guide" ;;
                 "SMART_NAV_TITLE") echo "🎭 Smart Navigation Guide" ;;
                 # Profile Management sub-functions
-                "EDIT_SETTINGS_TITLE") echo "✏️ Edit Profile Settings" ;;
                 "DISPLAY_SETTINGS_TITLE") echo "🔧 Display Settings" ;;
                 "INTERFACE_SETTINGS_TITLE") echo "🎨 Interface Settings" ;;
                 "SEARCH_SETTINGS_TITLE") echo "🔍 Search Settings" ;;
@@ -103,7 +102,7 @@ get_string() {
                 "PRESS_ENTER_RETURN") echo "Press Enter or type 'q' to return to" ;;
                 "INVALID_CHOICE") echo "Invalid choice. Please select" ;;
                 "BACK_TO_EDIT_MENU") echo "🔙 Back to Edit Menu" ;;
-                "BACK_TO_PROFILE_MENU") echo "🔙 Back to Profile Menu" ;;
+                "BACK_TO_PROFILE_MENU") echo "Back to settings" ;;
                 "YES_NO_PROMPT") echo "(y/n)" ;;
                 "SELECT_LANGUAGE") echo "Select your preferred interface language:" ;;
                 "CHANGES_TAKE_EFFECT") echo "Changes will take effect after restarting the application." ;;
@@ -207,10 +206,10 @@ get_string() {
                 "PROMPT_VALIDATION_STRICT") echo "Strict validation" ;;
                 "AUTO_TRANSLATE") echo "Auto-translate" ;;
                 "BACKUP_BEFORE_EDIT") echo "Back up before edit" ;;
-                "DISPLAY_SETTINGS") echo "🔧 Display Settings" ;;
-                "INTERFACE_SETTINGS") echo "🎨 Interface Settings" ;;
-                "SEARCH_SETTINGS") echo "🔍 Search Settings" ;;
-                "TOOL_SETTINGS") echo "🛠️ Tool Settings" ;;
+                "DISPLAY_SETTINGS") echo "Display" ;;
+                "INTERFACE_SETTINGS") echo "Interface" ;;
+                "SEARCH_SETTINGS") echo "Search" ;;
+                "TOOL_SETTINGS") echo "Tools" ;;
                 "SHOW_WELCOME") echo "Welcome screen" ;;
                 "SHOW_COLORS") echo "Colors" ;;
                 "AUTO_SAVE") echo "Auto-save" ;;
@@ -400,7 +399,6 @@ get_string() {
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 语言与类别指南" ;;
                 "SMART_NAV_TITLE") echo "🎭 智能导航指南" ;;
                 # Profile Management sub-functions
-                "EDIT_SETTINGS_TITLE") echo "✏️ 编辑配置文件设置" ;;
                 "DISPLAY_SETTINGS_TITLE") echo "🔧 显示设置" ;;
                 "INTERFACE_SETTINGS_TITLE") echo "🎨 界面设置" ;;
                 "SEARCH_SETTINGS_TITLE") echo "🔍 搜索设置" ;;
@@ -413,7 +411,7 @@ get_string() {
                 "PRESS_ENTER_RETURN") echo "按回车键或输入 'q' 返回到" ;;
                 "INVALID_CHOICE") echo "无效选择。请选择" ;;
                 "BACK_TO_EDIT_MENU") echo "🔙 返回编辑菜单" ;;
-                "BACK_TO_PROFILE_MENU") echo "🔙 返回配置文件菜单" ;;
+                "BACK_TO_PROFILE_MENU") echo "返回设置" ;;
                 "YES_NO_PROMPT") echo "(y/n)" ;;
                 "SELECT_LANGUAGE") echo "选择您的首选界面语言:" ;;
                 "CHANGES_TAKE_EFFECT") echo "更改将在重新启动应用程序后生效。" ;;
@@ -520,10 +518,10 @@ get_string() {
                 "PROMPT_VALIDATION_STRICT") echo "严格校验" ;;
                 "AUTO_TRANSLATE") echo "自动翻译" ;;
                 "BACKUP_BEFORE_EDIT") echo "编辑前备份" ;;
-                "DISPLAY_SETTINGS") echo "🔧 显示设置" ;;
-                "INTERFACE_SETTINGS") echo "🎨 界面设置" ;;
-                "SEARCH_SETTINGS") echo "🔍 搜索设置" ;;
-                "TOOL_SETTINGS") echo "🛠️ 工具设置" ;;
+                "DISPLAY_SETTINGS") echo "显示" ;;
+                "INTERFACE_SETTINGS") echo "界面" ;;
+                "SEARCH_SETTINGS") echo "搜索" ;;
+                "TOOL_SETTINGS") echo "工具" ;;
                 "SHOW_WELCOME") echo "欢迎页" ;;
                 "SHOW_COLORS") echo "彩色输出" ;;
                 "AUTO_SAVE") echo "自动保存" ;;

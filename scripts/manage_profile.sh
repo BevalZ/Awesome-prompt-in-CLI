@@ -136,51 +136,41 @@ show_current_profile() {
     safe_read -r || return 0
 }
 
-# Function to edit profile settings
-edit_profile_settings() {
+# Return the chosen menu number in the caller's local REPLY.
+read_profile_choice() {
+    local lang=$1 last=$2
+    ui_rule
     while true; do
-        print_header
-        local interface_lang
-        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-        
-        print_color "$BOLD$CYAN" "$(get_string "EDIT_SETTINGS_TITLE" "$interface_lang")"
-        echo ""
-        print_color "$GREEN" "  1. $(get_string "DISPLAY_SETTINGS" "$interface_lang")"
-        print_color "$GREEN" "  2. $(get_string "INTERFACE_SETTINGS" "$interface_lang")"
-        print_color "$GREEN" "  3. $(get_string "SEARCH_SETTINGS" "$interface_lang")"
-        print_color "$GREEN" "  4. $(get_string "TOOL_SETTINGS" "$interface_lang")"
-        print_color "$GREEN" "  5. $(get_string "RESET_TO_DEFAULTS" "$interface_lang")"
-        print_color "$GREEN" "  6. $(get_string "BACK_TO_PROFILE_MENU" "$interface_lang")"
-        echo ""
-        print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo ""
-        
-        echo -n "$(get_string "SELECT_OPTION" "$interface_lang") (1-6): "
-        safe_read -r choice
-        
-        case $choice in
-            1)
-                edit_display_settings
-                ;;
-            2)
-                edit_interface_settings
-                ;;
-            3)
-                edit_search_settings
-                ;;
-            4)
-                edit_tool_settings
-                ;;
-            5)
-                reset_to_defaults
-                ;;
-            6)
-                break
-                ;;
-            *)
-                print_color "$RED" "Invalid choice. Please select 1-6."
-                sleep 1
-                ;;
+        ui_prompt "$(get_string SELECT_OPTION "$lang")" "1-$last"
+        safe_read -r REPLY || return 1
+        case $REPLY in q|Q) return 1 ;; esac
+        if [[ $REPLY =~ ^[1-9][0-9]?$ ]] && (( REPLY <= last )); then
+            return 0
+        fi
+        print_color "$RED" "  $(get_string INVALID_CHOICE "$lang") 1-$last."
+    done
+}
+
+edit_profile_settings() {
+    local interface_lang REPLY
+    while true; do
+        interface_lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+        ui_header "$(get_string EDIT_SETTINGS "$interface_lang")" "$interface_lang"
+        ui_choice 1 "$(get_string DISPLAY_SETTINGS "$interface_lang")"
+        ui_choice 2 "$(get_string INTERFACE_SETTINGS "$interface_lang")"
+        ui_choice 3 "$(get_string SEARCH_SETTINGS "$interface_lang")"
+        ui_choice 4 "$(get_string TOOL_SETTINGS "$interface_lang")"
+        printf '\n'
+        ui_choice 5 "$(get_string RESET_TO_DEFAULTS "$interface_lang")"
+        ui_choice 6 "$(get_string BACK_TO_PROFILE_MENU "$interface_lang")"
+        read_profile_choice "$interface_lang" 6 || return 0
+        case $REPLY in
+            1) edit_display_settings ;;
+            2) edit_interface_settings ;;
+            3) edit_search_settings ;;
+            4) edit_tool_settings ;;
+            5) reset_to_defaults ;;
+            6) return 0 ;;
         esac
     done
 }
@@ -554,7 +544,7 @@ reset_to_defaults() {
 
 # Function to show main profile menu
 show_profile_menu() {
-    local interface_lang choice error=''
+    local interface_lang REPLY
     while true; do
         interface_lang=$(read_profile_value INTERFACE_LANGUAGE EN)
         ui_header "$(get_string SETTINGS "$interface_lang")" "$interface_lang"
@@ -565,14 +555,8 @@ show_profile_menu() {
         ui_choice 4 "$(get_string OPEN_PROFILE_FILE "$interface_lang")"
         printf '\n'
         ui_choice 5 "$(get_string BACK_TO_MAIN_MENU "$interface_lang")"
-        ui_rule
-        if [[ -n $error ]]; then
-            print_color "$RED" "  $error"
-            error=''
-        fi
-        ui_prompt "$(get_string SELECT_OPTION "$interface_lang")" '1-5'
-        safe_read -r choice || return 0
-        case $choice in
+        read_profile_choice "$interface_lang" 5 || return 0
+        case $REPLY in
             1)
                 show_current_profile
                 ;;
@@ -598,8 +582,7 @@ show_profile_menu() {
                     sleep 1
                 fi
                 ;;
-            5|q|Q) return 0 ;;
-            *) error="$(get_string INVALID_CHOICE "$interface_lang") 1-5." ;;
+            5) return 0 ;;
         esac
     done
 }
