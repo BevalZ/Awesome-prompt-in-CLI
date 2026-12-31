@@ -763,7 +763,8 @@ check_scripts() {
 # Function to run tool with error handling
 run_tool() {
     local tool="$1"
-    local tool_name="$2"
+    local lang
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
     
     if [[ ! -f "$SCRIPT_DIR/$tool" ]]; then
         print_color "$RED" "❌ Error: $tool not found!"
@@ -772,25 +773,10 @@ run_tool() {
         return
     fi
     
-    if [[ ! -x "$SCRIPT_DIR/$tool" ]]; then
-        print_color "$YELLOW" "Making $tool executable..."
-        chmod +x "$SCRIPT_DIR/$tool"
-    fi
-    
-    print_color "$BLUE" "🚀 Launching $tool_name..."
-    echo ""
-    
-    # Run the tool and capture exit status
-    "$SCRIPT_DIR/$tool"
-    local exit_status=$?
-    
-    # If exit status is 0 (normal completion), show completion message
-    # If exit status is non-zero (user cancelled/returned), just return to menu
-    if [[ $exit_status -eq 0 ]]; then
-        echo ""
-        print_color "$GREEN" "✅ $tool_name completed."
-        print_color "$BLUE" "Press Enter to return to main menu..."
-        safe_read -r
+    # A canceled tool returns to the home screen, even under errexit.
+    if bash "$SCRIPT_DIR/$tool"; then
+        ui_prompt "$(get_string PRESS_ENTER_CONTINUE "$lang")"
+        safe_read -r || return 0
     fi
 }
 
@@ -813,13 +799,13 @@ main() {
         
         case $choice in
             1)
-                run_tool "scripts/add_prompt.sh" "Add Prompt Tool"
+                run_tool "scripts/add_prompt.sh"
                 ;;
             2)
                 bash "$SCRIPT_DIR/scripts/search_prompts.sh"
                 ;;
             3)
-                run_tool "scripts/manage_categories.sh" "Category Management Tool"
+                run_tool "scripts/manage_categories.sh"
                 ;;
             4)
                 show_statistics
@@ -831,7 +817,7 @@ main() {
                 show_documentation_menu
                 ;;
             7)
-                run_tool "scripts/manage_profile.sh" "Profile Management Tool"
+                run_tool "scripts/manage_profile.sh"
                 ;;
             8)
                 printf '\n'

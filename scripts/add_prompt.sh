@@ -42,7 +42,6 @@ check_dependencies() {
     local missing_deps=()
     local warnings=()
     
-    print_color "$BLUE" "🔍 Checking system dependencies..."
     
     # Check bash version
     if [[ ${BASH_VERSION%%.*} -lt 4 ]]; then
@@ -50,7 +49,7 @@ check_dependencies() {
     fi
     
     # Check required commands
-    local required_commands=("find" "sed" "grep" "basename" "tr")
+    local required_commands=("awk" "sed" "grep" "basename" "tr")
     
     for cmd in "${required_commands[@]}"; do
         if ! command_exists "$cmd"; then
@@ -64,7 +63,7 @@ check_dependencies() {
             if ! command_exists "bash"; then
                 missing_deps+=("bash (Git Bash or WSL)")
             fi
-            if [[ "$TERM" == "dumb" ]] || [[ -z "${TERM:-}" ]]; then
+            if [[ "${TERM:-}" == "dumb" ]] || [[ -z "${TERM:-}" ]]; then
                 warnings+=("Terminal may not support colors properly")
             fi
             ;;
@@ -101,8 +100,6 @@ check_dependencies() {
         echo ""
     fi
     
-    print_color "$GREEN" "✅ All dependencies satisfied!"
-    echo ""
 }
 
 # Function to show installation help
@@ -184,14 +181,18 @@ check_english() {
     local english_count=0
     
     # Convert to lowercase and count words
-    for word in $text; do
-        word_lower=$(echo "$word" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z]//g')
+    local word word_lower eng_word
+    local -a words
+    read -r -a words <<< "${text//$'\n'/ }"
+    for word in "${words[@]}"; do
+        word_lower=${word,,}
+        word_lower=${word_lower//[^a-z]/}
         if [[ -n "$word_lower" ]]; then
-            ((word_count++))
+            ((word_count+=1))
             
             for eng_word in "${english_words[@]}"; do
                 if [[ "$word_lower" == "$eng_word" ]]; then
-                    ((english_count++))
+                    ((english_count+=1))
                     break
                 fi
             done
@@ -206,35 +207,13 @@ check_english() {
     fi
 }
 
-# Function to get available categories
-get_categories() {
-    if [[ ! -d "$PROMPTS_DIR" ]]; then
-        print_color "$RED" "Error: Prompts/EN directory not found at: $PROMPTS_DIR"
-        exit 1
-    fi
-    
-    find "$PROMPTS_DIR" -name "*.md" -type f | sort
-}
-
-# Function to parse research areas from a category file
-# Function to parse research areas from a category file
-get_research_areas() {
-    local file="$1"
-    sed -n '/## Research Areas/,/^## /p' "$file" | grep '^- ' | sed 's/^- //'
-}
-
-# Function to parse prompt categories from a category file
-get_prompt_categories() {
-    local file="$1"
-    sed -n '/## Prompt Categories/,/^## /p' "$file" | grep '^- ' | sed 's/^- //'
-}
-
-# Function to get next prompt number (deprecated - no longer numbering prompts)
-# Keeping function for backward compatibility but not using numbering
-get_next_number() {
-    local file="$1"
-    # No longer numbering prompts, return empty
-    echo ""
+# Only read list items in the requested section, before any prompt bodies.
+section_items() {
+    awk -v heading="$2" '
+        { sub(/\r$/, "") }
+        /^##+ / { active = ($0 == heading); next }
+        active && /^- / { print substr($0, 3) }
+    ' "$1"
 }
 
 # Function to validate input
@@ -248,221 +227,115 @@ validate_input() {
     return 0
 }
 
-# Function to select from list
 select_from_list() {
-    local title="$1"
+    local title=$1 choice i
     shift
     local options=("$@")
-    
-    # Display menu to stderr to avoid capturing it
-    echo "" >&2
-    print_color "$BLUE" "$title" >&2
-    for i in "${!options[@]}"; do
-        echo "$((i+1)). ${options[$i]}" >&2
-    done
-    echo "" >&2
-    
+    if (( ${#options[@]} == 0 )); then
+        printf '%s\n' "$title: $(get_string NO_OPTIONS "$interface_lang")" >&2
+        return 1
+    fi
+    {
+        printf '\n  %s%s%s\n' "$UI_STRONG" "$title" "$UI_RESET"
+        for i in "${!options[@]}"; do
+            ui_choice "$((i+1))" "${options[i]}"
+        done
+    } >&2
     while true; do
-        printf "Select (1-${#options[@]}): " >&2
-        safe_read -r choice
-        if [[ "$choice" =~ ^[0-9]+$ ]] && [[ $choice -ge 1 ]] && [[ $choice -le ${#options[@]} ]]; then
-            echo "${options[$((choice-1))]}"
+        ui_prompt "$(get_string SELECT_OPTION "$interface_lang")" "1-${#options[@]} · q" >&2
+        safe_read -r choice || return 1
+        case $choice in q|Q) return 1 ;; esac
+        if [[ $choice =~ ^[1-9][0-9]{0,8}$ ]] && (( choice <= ${#options[@]} )); then
+            printf '%s\n' "${options[choice - 1]}"
             return 0
-        else
-            print_color "$RED" "Invalid choice. Please select 1-${#options[@]}" >&2
         fi
+        print_color "$RED" "$(get_string INVALID_CHOICE "$interface_lang") 1-${#options[@]}." >&2
     done
 }
 
-# Function to get multiline input
+# Keep the instructions out of the saved text and require the closing marker.
 get_multiline_input() {
-    local prompt="$1"
-    local end_marker="${2:-END}"
-    
-    print_color "$BLUE" "$prompt"
-    print_color "$YELLOW" "(Type '$end_marker' on a new line when finished)"
-    
-    local input=""
-    local line=""
-    
+    local line
+    printf '\n  %s\n' "$(get_string BODY_INSTRUCTIONS "$interface_lang")" >&2
     while IFS= safe_read -r line; do
-        if [[ "$line" == "$end_marker" ]]; then
-            break
-        fi
-        if [[ -n "$input" ]]; then
-            input="$input"$'\n'"$line"
-        else
-            input="$line"
-        fi
+        if [[ $line == END ]]; then return 0; fi
+        printf '%s\n' "$line"
     done
-    
-    echo "$input"
+    return 1
 }
 
-# Main function
+confirm_english() {
+    local answer
+    if check_english "$1"; then return 0; fi
+    print_color "$YELLOW" "$(get_string ENGLISH_WARNING "$interface_lang")"
+    ui_prompt "$(get_string CONTINUE_ANYWAY "$interface_lang")"
+    safe_read -r answer || return 1
+    [[ $answer == [Yy] ]]
+}
+
 main() {
-    print_color "$GREEN" "🚀 Academic Prompt Addition Tool"
-    print_color "$BLUE" "See the prompt format in README.md"
-    echo
-    
-    # Check dependencies first
+    local interface_lang selected_category selected_file title research_area prompt_category
+    local description prompt_text confirm file
+    local -a category_names=() research_areas prompt_categories
+    interface_lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    ui_header "$(get_string ADD_PROMPT "$interface_lang")" EN
     check_dependencies
     check_directory_structure
-    
-    # Get available category files
-    mapfile -t category_files < <(get_categories)
-    
-    if [[ ${#category_files[@]} -eq 0 ]]; then
-        print_color "$RED" "No category files found in $PROMPTS_DIR"
-        exit 1
-    fi
-    
-    # Extract category names for display
-    category_names=()
-    for file in "${category_files[@]}"; do
-        basename="$(basename "$file" .md)"
-        category_names+=("$basename")
+
+    for file in "$PROMPTS_DIR"/*.md; do
+        [[ -f $file ]] || continue
+        file=${file##*/}
+        category_names+=("${file%.md}")
     done
-    
-    # Select category
-    selected_category=$(select_from_list "📂 Select Category:" "${category_names[@]}")
-    selected_file=""
-    
-    # Find the corresponding file
-    for file in "${category_files[@]}"; do
-        if [[ "$(basename "$file" .md)" == "$selected_category" ]]; then
-            selected_file="$file"
-            break
-        fi
-    done
-    
-    if [[ -z "$selected_file" ]]; then
-        print_color "$RED" "Error: Could not find file for category '$selected_category'"
-        exit 1
-    fi
-    
-    print_color "$GREEN" "Selected: $selected_category"
-    
-    # Get research areas and prompt categories
-    mapfile -t research_areas < <(get_research_areas "$selected_file")
-    mapfile -t prompt_categories < <(get_prompt_categories "$selected_file")
-    
-    # Get prompt details
-    echo ""
-    echo -n "$(get_string "ENTER_PROMPT_TITLE" "$interface_lang"): "
-    safe_read -r title
-    
-    while ! validate_input "$title" 5; do
-        print_color "$RED" "Title must be at least 5 characters long"
-        echo -n "$(get_string "ENTER_PROMPT_TITLE" "$interface_lang"): "
+    selected_category=$(select_from_list "$(get_string CATEGORY "$interface_lang")" "${category_names[@]}")
+    selected_file="$PROMPTS_DIR/$selected_category.md"
+    mapfile -t research_areas < <(section_items "$selected_file" '## Research Areas')
+    mapfile -t prompt_categories < <(section_items "$selected_file" '## Prompt Categories')
+
+    while true; do
+        ui_prompt "$(get_string ENTER_PROMPT_TITLE "$interface_lang")"
         safe_read -r title
+        if validate_input "$title" 5; then break; fi
+        print_color "$RED" "$(get_string MIN_LENGTH "$interface_lang") 5"
     done
-    
-    # Select research area
-    research_area=$(select_from_list "🔬 Select Research Area:" "${research_areas[@]}")
-    
-    # Select prompt category
-    prompt_category=$(select_from_list "📋 Select Prompt Category:" "${prompt_categories[@]}")
-    
-    # Get description
-    echo ""
-    echo -n "$(get_string "ENTER_DESCRIPTION" "$interface_lang"): "
-    safe_read -r description
-    
-    while ! validate_input "$description" 10; do
-        print_color "$RED" "Description must be at least 10 characters long"
-        echo -n "$(get_string "ENTER_DESCRIPTION_SHORT" "$interface_lang"): "
+    research_area=$(select_from_list "$(get_string RESEARCH_AREA_LABEL "$interface_lang")" "${research_areas[@]}")
+    prompt_category=$(select_from_list "$(get_string PROMPT_CATEGORY_LABEL "$interface_lang")" "${prompt_categories[@]}")
+    while true; do
+        ui_prompt "$(get_string ENTER_DESCRIPTION "$interface_lang")"
         safe_read -r description
+        if validate_input "$description" 10; then break; fi
+        print_color "$RED" "$(get_string MIN_LENGTH "$interface_lang") 10"
     done
-    
-    # Check if description is in English
-    if ! check_english "$description"; then
-        print_color "$YELLOW" "⚠️  WARNING: Description doesn't appear to be in English."
-        echo -n "$(get_string "CONTINUE_ANYWAY" "$interface_lang"): "
-        safe_read -r confirm
-        if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
-            print_color "$RED" "Aborted."
-            exit 1
-        fi
-    fi
-    
-    # Get prompt text
-    echo ""
-    prompt_text=$(get_multiline_input "✍️  Enter the prompt text:" "END")
-    
-    while ! validate_input "$prompt_text" 20; do
-        print_color "$RED" "Prompt text must be at least 20 characters long"
-        
-        # Retry multiline input
-        echo ""
-        prompt_text=$(get_multiline_input "✍️  Enter the prompt text:" "END")
+    confirm_english "$description" || return 1
+    while true; do
+        prompt_text=$(get_multiline_input)
+        if validate_input "$prompt_text" 20; then break; fi
+        print_color "$RED" "$(get_string MIN_LENGTH "$interface_lang") 20"
     done
-    
-    # Check if prompt is in English
-    if ! check_english "$prompt_text"; then
-        print_color "$YELLOW" "⚠️  WARNING: Prompt text doesn't appear to be in English."
-        echo -n "$(get_string "CONTINUE_ANYWAY" "$interface_lang"): "
+    confirm_english "$prompt_text" || return 1
+
+    ui_rule
+    printf '  %s%s%s\n  %s · %s\n\n%s\n\n%s\n' "$UI_STRONG" "$title" "$UI_RESET" "$research_area" "$prompt_category" "$description" "$prompt_text"
+    ui_rule
+    while true; do
+        ui_prompt "$(get_string ADD_PROMPT_CONFIRM "$interface_lang") $selected_category$(get_string ADD_PROMPT_CONFIRM_SUFFIX "$interface_lang")"
         safe_read -r confirm
-        if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
-            print_color "$RED" "Aborted."
-            exit 1
-        fi
-    fi
-    
-    # Preview
-    echo ""
-    print_color "$BLUE" "📋 Preview:"
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo "### $title"
-    echo ""
-    echo "**Tags:** \`$research_area\` | \`$prompt_category\`"
-    echo ""
-    echo "**Description:** $description"
-    echo ""
-    echo "**Prompt:**"
-    echo '```'
-    echo "$prompt_text"
-    echo '```'
-    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    
-    # Confirm
-    echo ""
-    echo -n "$(get_string "ADD_PROMPT_CONFIRM" "$interface_lang"): $selected_category$(get_string "ADD_PROMPT_CONFIRM_SUFFIX" "$interface_lang"): "
-    safe_read -r confirm
-    
-    if [[ "$confirm" =~ ^[Nn]$ ]]; then
-        print_color "$RED" "Aborted."
-        exit 1
-    fi
-    
-    # Add to file
+        case $confirm in
+            y|Y|'') break ;;
+            n|N|q|Q) return 1 ;;
+            *) print_color "$RED" "$(get_string INVALID_CHOICE "$interface_lang") y/n." ;;
+        esac
+    done
     {
-        echo ""
-        echo "### $title"
-        echo ""
-        echo "**Tags:** \`$research_area\` | \`$prompt_category\`"
-        echo ""
-        echo "**Description:** $description"
-        echo ""
-        echo "**Prompt:**"
-        echo '```'
-        echo "$prompt_text"
-        echo '```'
+        printf '\n### %s\n\n' "$title"
+        printf '**Tags:** `%s` | `%s`\n\n' "$research_area" "$prompt_category"
+        printf '**Description:** %s\n\n' "$description"
+        printf '**Prompt:**\n```\n%s\n```\n' "$prompt_text"
     } >> "$selected_file"
-
-    print_color "$GREEN" "✅ Prompt successfully added to $selected_category.md!"
-    print_color "$BLUE" "📍 Location: $selected_file"
-
-    # Auto-rebuild index
-    echo ""
-    print_color "$BLUE" "🔄 Regenerating prompt index..."
-
-    if bash "$SCRIPT_DIR/scripts/build_index.sh"; then
-        print_color "$GREEN" "✅ Index regenerated automatically."
-    else
-        print_color "$YELLOW" "⚠️  Warning: Index regeneration failed. Run manually: bash scripts/build_index.sh"
+    print_color "$GREEN" "$(get_string SAVED_PROMPT "$interface_lang")  Prompts/EN/$selected_category.md"
+    if ! bash "$SCRIPT_DIR/scripts/build_index.sh" > /dev/null; then
+        print_color "$YELLOW" "$(get_string REBUILD_INDEX "$interface_lang")  bash scripts/build_index.sh"
     fi
 }
 
-# Run main function
 main "$@"
