@@ -179,9 +179,8 @@ browse_category_prompts() {
                 prompt_title="$(echo "$prompt_line" | cut -d: -f2-)"
                 
                 # Extract prompt section
-                local next_prompt_line=$((line_num + 100))
                 local prompt_section
-                prompt_section="$(sed -n "${line_num},${next_prompt_line}p" "$category_file")"
+                prompt_section="$(prompt_section_at "$category_file" "$line_num")"
                 
                 # Display prompt information
                 printf "%2d. %s\n" "$prompt_count" "$prompt_title"
@@ -247,9 +246,8 @@ browse_category_prompts() {
                         echo ""
                         
                         # Extract and display full prompt
-                        local next_prompt_line=$((line_num + 100))
                         local full_prompt
-                        full_prompt="$(sed -n "${line_num},${next_prompt_line}p" "$category_file")"
+                        full_prompt="$(prompt_section_at "$category_file" "$line_num")"
                         
                         # Display the prompt
                         print_color "$CYAN" "$(echo \"$selected_line\" | cut -d: -f2-)"
@@ -273,7 +271,7 @@ browse_category_prompts() {
                         
                         # Show prompt content
                         local prompt_content
-                        prompt_content="$(echo "$full_prompt" | sed -n '/```/,/```/p' | sed '1d' | sed '$d')"
+                        prompt_content="$(prompt_body <<< "$full_prompt")"
                         if [[ -n "$prompt_content" ]]; then
                             print_color "$MAGENTA" "**Prompt:**"
                             echo ""
@@ -384,53 +382,48 @@ show_category_browser() {
     done
 }
 
-# Function to search in a file
+# The index uses level-three headings as prompt boundaries.
+prompt_section_at() {
+    awk -v start="$2" '
+        NR < start { next }
+        NR > start && /^### / { exit }
+        { sub(/\r$/, ""); print }
+    ' "$1"
+}
+
+prompt_body() {
+    awk '
+        /^```/ { if (body) exit; body = 1; next }
+        body { print }
+    '
+}
+
 search_in_file() {
-    local file="$1"
-    local search_terms=("${@:2}")
-    local found_results=0
-    
-    # Check if file exists and is readable
-    if [[ ! -f "$file" ]] || [[ ! -r "$file" ]]; then
-        return 0
-    fi
-    
-    # Search for prompts (lines starting with ###)
-    local prompt_lines_raw
-    prompt_lines_raw="$(grep -n "^### " "$file" 2>/dev/null || true)"
-    
-    if [[ -z "$prompt_lines_raw" ]]; then
-        return 0
-    fi
-    
-    # Check each prompt
-    while IFS= read -r prompt_line; do
-        local line_num
-        line_num="$(echo "$prompt_line" | cut -d: -f1)"
-        local prompt_title
-        prompt_title="$(echo "$prompt_line" | cut -d: -f2-)"
-        
-        # Look ahead 100 lines for content (prompts can be longer and in code blocks)
-        local next_prompt_line=$((line_num + 100))
-        local prompt_section
-        prompt_section="$(sed -n "${line_num},${next_prompt_line}p" "$file")"
-        
-        # Check if any search term matches in this section
-        local matches=false
-        for term in "${search_terms[@]}"; do
-            if echo "$prompt_section" | grep -qi "$term"; then
-                matches=true
-                break
-                fi
-            done
-        
-        if [[ "$matches" == "true" ]]; then
-            ((found_results++))
-            
-            # Add this result to global arrays
-            add_search_results "$prompt_title" "$file" "$line_num"
+    local file=$1 line title='' term lower
+    local line_num=0 start=0 matched=false
+    shift
+    [[ -f $file && -r $file ]] || return 0
+
+    while IFS= read -r line || [[ -n $line ]]; do
+        ((line_num += 1))
+        line=${line%$'\r'}
+        if [[ $line == '### '* ]]; then
+            start=$line_num
+            title=$line
+            matched=false
         fi
-    done <<< "$prompt_lines_raw"
+        if (( start == 0 )) || [[ $matched == true ]]; then
+            continue
+        fi
+        lower=${line,,}
+        for term in "$@"; do
+            if [[ $lower == *"${term,,}"* ]]; then
+                add_search_results "$title" "$file" "$start"
+                matched=true
+                break
+            fi
+        done
+    done < "$file"
 }
 
 # Function to display search results summary
@@ -454,9 +447,8 @@ display_search_summary() {
         local line_num="${SEARCH_RESULTS_LINES[$i]}"
         
         # Get additional details for this prompt
-        local next_prompt_line=$((line_num + 100))
         local prompt_section
-        prompt_section="$(sed -n "${line_num},${next_prompt_line}p" "$file")"
+        prompt_section="$(prompt_section_at "$file" "$line_num")"
         
         # Display result number and title
         printf "%2d. %s\n" "$((i + 1))" "$title"
@@ -512,10 +504,8 @@ show_prompt_details() {
     print_color "$CYAN" "$title"
     echo ""
     
-    # Look ahead 100 lines for content
-    local next_prompt_line=$((line_num + 100))
     local prompt_section
-    prompt_section="$(sed -n "${line_num},${next_prompt_line}p" "$file")"
+    prompt_section="$(prompt_section_at "$file" "$line_num")"
     
     # Show tags if available
     local tags_line
@@ -535,7 +525,7 @@ show_prompt_details() {
     
     # Show the full prompt content
     local prompt_content
-    prompt_content="$(echo "$prompt_section" | sed -n '/```/,/```/p' | sed '1d' | sed '$d')"
+    prompt_content="$(prompt_body <<< "$prompt_section")"
     if [[ -n "$prompt_content" ]]; then
         print_color "$MAGENTA" "**Prompt:**"
         echo ""
@@ -791,7 +781,7 @@ get_prompt_by_position() {
         
         # Extract the prompt content (between ``` blocks)
         local prompt_text
-        prompt_text="$(echo "$prompt_section" | sed -n '/```/,/```/p' | sed '1d' | sed '$d')"
+        prompt_text="$(prompt_body <<< "$prompt_section")"
         echo "$prompt_text"
     fi
 }

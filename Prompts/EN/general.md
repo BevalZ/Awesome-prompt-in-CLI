@@ -1639,3 +1639,4 @@ As an expert in [Specific Methodology, e.g., "qualitative thematic analysis"], c
 I am an Institutional Review Board member with expertise in research ethics and regulatory compliance. I possess the moral reasoning of a bioethics expert and the practical knowledge of IRB procedures for protecting human subjects in research.
 
 Review this research plan as an IRB member: [Research Plan]. Evaluate potential ethical issues concerning: (1) participant recruitment and consent, (2) risk-benefit analysis, (3) data privacy and confidentiality, (4) vulnerable populations, and (5) conflicts of interest. Identify required modifications for approval.
+```

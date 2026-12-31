@@ -174,7 +174,7 @@ Interactive tool for adding new academic prompts with proper formatting and vali
 ./scripts/search_prompts.sh -c computer-science F1
 ./scripts/search_prompts.sh "Data Analysis"
 ```
-Quote a phrase to search for it as a unit. Separate arguments match any of the terms.
+Search matches literal text and ignores case. Quote a phrase to search for it as a unit. Separate arguments match any of the terms.
 
 #### 3. Manage Categories
 ```bash
