@@ -69,3 +69,48 @@ EOF
     [[ "$output" == *Gamma*'Line 110'*'Last line'* ]]
     [[ "$output" != *$'\r'* ]]
 }
+
+stub_clipboard() {
+    export CLIPBOARD_FILE="$app/copied"
+    mkdir -p "$app/bin"
+    printf '#!/usr/bin/env bash\ncat > "$CLIPBOARD_FILE"\n' > "$app/bin/pbcopy"
+    chmod +x "$app/bin/pbcopy"
+    export PATH="$app/bin:$PATH"
+    mkdir -p "$app/Prompts/ZH"
+    cat > "$app/Prompts/ZH/general.md" <<'EOF'
+### 同名标题
+**Prompt:**
+```
+第一条
+```
+### 同名标题
+**Prompt:**
+```
+第二条
+```
+EOF
+}
+
+@test "copy uses the selected result and target position despite duplicate titles" {
+    stub_clipboard
+    run bash "$search" -c general Examples <<< $'2\n2\n3\n3\n'
+    [ "$status" -eq 0 ]
+    [ "$(cat "$CLIPBOARD_FILE")" = 第二条 ]
+}
+
+@test "copy works when the source language is not English" {
+    stub_clipboard
+    echo 'INTERFACE_LANGUAGE=ZH' > "$app/Profiles/user_profile.conf"
+    run bash "$search" -c general 第二条 <<< $'1\n2\n1\n3\n'
+    [ "$status" -eq 0 ]
+    [ "$(cat "$CLIPBOARD_FILE")" = 'onlySecond [a+b]' ]
+}
+
+@test "a missing translation leaves the clipboard untouched" {
+    stub_clipboard
+    printf 'sentinel' > "$CLIPBOARD_FILE"
+    run bash "$search" -c general Beta <<< $'1\n2\n2\n3\n'
+    [ "$status" -eq 0 ]
+    [ "$(cat "$CLIPBOARD_FILE")" = sentinel ]
+    [[ "$output" == *'Clipboard unchanged'* ]]
+}

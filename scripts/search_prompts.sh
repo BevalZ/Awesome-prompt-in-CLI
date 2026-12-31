@@ -282,7 +282,7 @@ browse_category_prompts() {
                         print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
                         
                         # Show category-specific prompt action menu
-                        show_category_prompt_action_menu "$prompt_content" "$category_name"
+                        show_category_prompt_action_menu "$prompt_content" "$category_name" "$category_file" "$line_num"
                         return
                     else
                         print_color "$RED" "$(get_string "INVALID_PROMPT_NUMBER" "$interface_lang")"
@@ -536,7 +536,7 @@ show_prompt_details() {
     print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     
     # Show action menu
-    show_prompt_action_menu "$prompt_content"
+    show_prompt_action_menu "$prompt_content" "$file" "$line_num"
     return 0 # Indicate success
 }
 
@@ -558,14 +558,14 @@ show_prompt_action_menu() {
         echo ""
         
         echo -n "$(get_string "SELECT_OPTION_1_3_PROMPT" "$interface_lang") "
-        safe_read -r action_choice
+        safe_read -r action_choice || return 0
         
         case $action_choice in
             1)
                 copy_prompt_to_clipboard "$prompt_content"
                 ;;
             2)
-                copy_language_version "$prompt_content"
+                copy_language_version "$2" "$3"
                 ;;
             3)
                 print_color "$BLUE" "$(get_string "RETURNING_TO_SEARCH_RESULTS" "$interface_lang")"
@@ -583,21 +583,23 @@ copy_prompt_to_clipboard() {
     local prompt_content="$1"
     
     # Check for clipboard command
-    local clipboard_cmd=""
+    local clipboard_cmd=()
     if command -v pbcopy >/dev/null 2>&1; then
-        clipboard_cmd="pbcopy"  # macOS
+        clipboard_cmd=(pbcopy)
+    elif [[ -n ${WAYLAND_DISPLAY:-} ]] && command -v wl-copy >/dev/null 2>&1; then
+        clipboard_cmd=(wl-copy)
     elif command -v xclip >/dev/null 2>&1; then
-        clipboard_cmd="xclip -selection clipboard"  # Linux with xclip
+        clipboard_cmd=(xclip -selection clipboard)  # Linux with xclip
     elif command -v xsel >/dev/null 2>&1; then
-        clipboard_cmd="xsel --clipboard --input"  # Linux with xsel
+        clipboard_cmd=(xsel --clipboard --input)  # Linux with xsel
     elif command -v clip.exe >/dev/null 2>&1; then
-        clipboard_cmd="clip.exe"  # Windows with clip.exe
+        clipboard_cmd=(clip.exe)  # Windows with clip.exe
     fi
     
     local interface_lang
     interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
     
-    if [[ -z "$clipboard_cmd" ]]; then
+    if (( ${#clipboard_cmd[@]} == 0 )); then
         print_color "$RED" "$(get_string "CLIPBOARD_NOT_FOUND" "$interface_lang")"
         echo "  - $(get_string "MACOS_PBCOPY" "$interface_lang")"
         echo "  - $(get_string "LINUX_XCLIP" "$interface_lang")"
@@ -611,8 +613,7 @@ copy_prompt_to_clipboard() {
     fi
     
     # Copy to clipboard
-    echo "$prompt_content" | eval "$clipboard_cmd"
-    if [[ $? -eq 0 ]]; then
+    if printf '%s' "$prompt_content" | "${clipboard_cmd[@]}"; then
         print_color "$GREEN" "$(get_string "PROMPT_COPIED_SUCCESS" "$interface_lang")"
     else
         print_color "$RED" "$(get_string "FAILED_COPY_CLIPBOARD" "$interface_lang")"
@@ -643,14 +644,14 @@ show_category_prompt_action_menu() {
         echo ""
         
         echo -n "$(get_string "SELECT_OPTION_1_3_PROMPT" "$interface_lang") "
-        safe_read -r action_choice
+        safe_read -r action_choice || return 0
         
         case $action_choice in
             1)
                 copy_prompt_to_clipboard "$prompt_content"
                 ;;
             2)
-                copy_language_version "$prompt_content"
+                copy_language_version "$3" "$4"
                 ;;
             3)
                 print_color "$BLUE" "$(get_string "RETURNING_TO_CATEGORY_VIEW" "$interface_lang")"
@@ -667,204 +668,49 @@ show_category_prompt_action_menu() {
 
 # Function to copy specific language version
 copy_language_version() {
-    local prompt_content="$1"
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
-    echo ""
-    print_color "$BOLD$CYAN" "$(get_string "SELECT_LANGUAGE_VERSION" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "  1. $(get_string "ENGLISH_EN" "$interface_lang")"
-    print_color "$GREEN" "  2. $(get_string "JAPANESE_JP" "$interface_lang")"
-    print_color "$GREEN" "  3. $(get_string "CHINESE_ZH" "$interface_lang")"
-    print_color "$GREEN" "  4. $(get_string "GERMAN_DE" "$interface_lang")"
-    print_color "$GREEN" "  5. $(get_string "FRENCH_FR" "$interface_lang")"
-    print_color "$GREEN" "  6. $(get_string "SPANISH_ES" "$interface_lang")"
-    print_color "$GREEN" "  7. $(get_string "ITALIAN_IT" "$interface_lang")"
-    print_color "$GREEN" "  8. $(get_string "PORTUGUESE_PT" "$interface_lang")"
-    print_color "$GREEN" "  9. $(get_string "RUSSIAN_RU" "$interface_lang")"
-    print_color "$GREEN" "  10. $(get_string "ARABIC_AR" "$interface_lang")"
-    print_color "$GREEN" "  11. $(get_string "KOREAN_KO" "$interface_lang")"
-    print_color "$GREEN" "  12. $(get_string "HINDI_HI" "$interface_lang")"
-    print_color "$GREEN" "  13. $(get_string "BACK_TO_PROMPT_ACTIONS" "$interface_lang")"
-    echo ""
-    
-    echo -n "$(get_string "SELECT_LANGUAGE_1_13" "$interface_lang") "
-    safe_read -r lang_choice
-    
-    case $lang_choice in
-        1) copy_language_prompt "$prompt_content" "EN" ;;
-        2) copy_language_prompt "$prompt_content" "JP" ;;
-        3) copy_language_prompt "$prompt_content" "ZH" ;;
-        4) copy_language_prompt "$prompt_content" "DE" ;;
-        5) copy_language_prompt "$prompt_content" "FR" ;;
-        6) copy_language_prompt "$prompt_content" "ES" ;;
-        7) copy_language_prompt "$prompt_content" "IT" ;;
-        8) copy_language_prompt "$prompt_content" "PT" ;;
-        9) copy_language_prompt "$prompt_content" "RU" ;;
-        10) copy_language_prompt "$prompt_content" "AR" ;;
-        11) copy_language_prompt "$prompt_content" "KO" ;;
-        12) copy_language_prompt "$prompt_content" "HI" ;;
-        13|*) 
-            print_color "$BLUE" "$(get_string "RETURNING_TO_PROMPT_ACTIONS" "$interface_lang")"
-            show_prompt_action_menu "$prompt_content"
-            return
-            ;;
-    esac
-}
+    local file=$1 line_num=$2 interface_lang lang_choice i
+    local languages=(EN JP ZH DE FR ES IT PT RU AR KO HI)
+    local keys=(ENGLISH_EN JAPANESE_JP CHINESE_ZH GERMAN_DE FRENCH_FR SPANISH_ES ITALIAN_IT PORTUGUESE_PT RUSSIAN_RU ARABIC_AR KOREAN_KO HINDI_HI)
+    interface_lang=$(read_profile_value INTERFACE_LANGUAGE EN)
 
-# Function to find prompt position by title in a category file
-find_prompt_position() {
-    local category_file="$1"
-    local target_title="$2"
-    
-    local position=1
-    while IFS= read -r line; do
-        if [[ "$line" =~ ^###[[:space:]] ]]; then
-            # Extract title, handling both numbered and non-numbered formats
-            local line_title=""
-            if [[ "$line" =~ ^###[[:space:]]+([0-9]+)\.[[:space:]]*(.+)$ ]]; then
-                line_title="${BASH_REMATCH[2]}"
-            elif [[ "$line" =~ ^###[[:space:]]+(.+)$ ]]; then
-                line_title="${BASH_REMATCH[1]}"
-            fi
-            
-            # Trim whitespace
-            line_title=$(echo "$line_title" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-            target_title=$(echo "$target_title" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-            
-            if [[ "$line_title" == "$target_title" ]]; then
-                echo "$position"
+    ui_init
+    printf '\n  %s\n\n' "$(get_string SELECT_LANGUAGE_VERSION "$interface_lang")"
+    for i in "${!languages[@]}"; do
+        ui_choice "$((i + 1))" "$(get_string "${keys[i]}" "$interface_lang")"
+    done
+    ui_choice 13 "$(get_string BACK_TO_PROMPT_ACTIONS "$interface_lang")"
+    ui_rule
+    while true; do
+        ui_prompt "$(get_string SELECT_OPTION "$interface_lang")" '1-13'
+        safe_read -r lang_choice || return 0
+        case $lang_choice in
+            13|'') return 0 ;;
+            [1-9]|1[0-2])
+                copy_language_prompt "$file" "$line_num" "${languages[lang_choice - 1]}"
                 return 0
-            fi
-            ((position++))
-        fi
-    done < "$category_file"
-    
-    echo "0"  # Not found
+                ;;
+            *) print_color "$RED" "$(get_string INVALID_CHOICE "$interface_lang") 1-13." ;;
+        esac
+    done
 }
 
-# Function to get prompt by position in a category file
-get_prompt_by_position() {
-    local category_file="$1"
-    local target_position="$2"
-    
-    local position=1
-    local target_line_num=""
-    
-    # Find the line number of the target position
-    while IFS= read -r line; do
-        if [[ "$line" =~ ^###[[:space:]] ]]; then
-            if [[ $position -eq $target_position ]]; then
-                target_line_num=$(grep -n "^$(echo "$line" | sed 's/[[\.*^$()+?{|]/\\&/g')$" "$category_file" | head -1 | cut -d: -f1)
-                break
-            fi
-            ((position++))
-        fi
-    done < "$category_file"
-    
-    if [[ -n "$target_line_num" ]]; then
-        # Find the next prompt or end of file to determine the section boundary
-        local next_prompt_line
-        next_prompt_line="$(sed -n "$((target_line_num + 1)),\$p" "$category_file" | grep -n "^###" | head -1 | cut -d: -f1)"
-        
-        if [[ -n "$next_prompt_line" ]]; then
-            # There's another prompt after this one
-            local end_line=$((target_line_num + next_prompt_line - 1))
-            local prompt_section
-            prompt_section="$(sed -n "${target_line_num},${end_line}p" "$category_file")"
-        else
-            # This is the last prompt in the file
-            local prompt_section
-            prompt_section="$(sed -n "${target_line_num},\$p" "$category_file")"
-        fi
-        
-        # Extract the prompt content (between ``` blocks)
-        local prompt_text
-        prompt_text="$(prompt_body <<< "$prompt_section")"
-        echo "$prompt_text"
-    fi
-}
-
-# Function to copy prompt in specific language
+# Positions belong to the selected source file, even for translated or repeated titles.
 copy_language_prompt() {
-    local prompt_content="$1"
-    local language="$2"
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
-    print_color "$BLUE" "$(get_string "LOOKING_FOR_LANGUAGE_VERSION" "$interface_lang") $language $(get_string "VERSION" "$interface_lang")"
-    
-    # Get the current prompt title and category from the search results
-    local current_prompt_title=""
-    local current_category=""
-    
-    # Extract prompt title from the current search result
-    if [[ -n "${SEARCH_RESULTS_TITLES[0]}" ]]; then
-        local title="${SEARCH_RESULTS_TITLES[0]}"
-        # Extract title (remove ### and any numbering)
-        if [[ "$title" =~ ^###\ ([0-9]+)\.\ (.+) ]]; then
-            current_prompt_title="${BASH_REMATCH[2]}"
-        elif [[ "$title" =~ ^###\ (.+) ]]; then
-            current_prompt_title="${BASH_REMATCH[1]}"
+    local source_file=$1 source_line=$2 language=$3
+    local target_file="$SCRIPT_DIR/Prompts/$language/${source_file##*/}"
+    local position target_line translated_prompt='' lang
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    position=$(awk -v line="$source_line" '/^### / { ++n; if (NR == line) { print n; exit } }' "$source_file")
+    if [[ -n $position && -r $target_file ]]; then
+        target_line=$(awk -v pos="$position" '/^### / && ++n == pos { print NR; exit }' "$target_file")
+        if [[ -n $target_line ]]; then
+            translated_prompt=$(prompt_section_at "$target_file" "$target_line" | prompt_body)
         fi
-        
-        # Get category from the file path
-        local file="${SEARCH_RESULTS_FILES[0]}"
-        current_category=$(basename "$file" .md)
     fi
-    
-    if [[ -z "$current_prompt_title" ]] || [[ -z "$current_category" ]]; then
-        print_color "$RED" "$(get_string "COULD_NOT_DETERMINE" "$interface_lang")"
-        copy_prompt_to_clipboard "$prompt_content"
-        return
+    if [[ -z $translated_prompt ]]; then
+        print_color "$YELLOW" "$language  $(get_string TRANSLATION_UNAVAILABLE "$lang")"
+        return 0
     fi
-    
-    # Check if the language folder exists
-    local language_dir="$SCRIPT_DIR/Prompts/$language"
-    if [[ ! -d "$language_dir" ]]; then
-        print_color "$YELLOW" "$(get_string "LANGUAGE_FOLDER_NOT_FOUND" "$interface_lang") $language_dir"
-        print_color "$CYAN" "$(get_string "COPYING_ENGLISH_INSTEAD" "$interface_lang")"
-        copy_prompt_to_clipboard "$prompt_content"
-        return
-    fi
-    
-    # Check if the category file exists in the language folder
-    local language_category_file="$language_dir/$current_category.md"
-    if [[ ! -f "$language_category_file" ]]; then
-        print_color "$YELLOW" "$(get_string "CATEGORY_FILE_NOT_FOUND" "$interface_lang") $language_category_file"
-        print_color "$CYAN" "$(get_string "COPYING_ENGLISH_INSTEAD" "$interface_lang")"
-        copy_prompt_to_clipboard "$prompt_content"
-        return
-    fi
-    
-    # Find the position of the current prompt in the English file
-    local english_category_file="$SCRIPT_DIR/Prompts/EN/$current_category.md"
-    local prompt_position
-    prompt_position="$(find_prompt_position "$english_category_file" "$current_prompt_title")"
-    
-    if [[ $prompt_position -eq 0 ]]; then
-        print_color "$YELLOW" "$(get_string "COULD_NOT_FIND_PROMPT_POSITION" "$interface_lang") '$current_prompt_title'"
-        print_color "$CYAN" "$(get_string "COPYING_ENGLISH_INSTEAD" "$interface_lang")"
-        copy_prompt_to_clipboard "$prompt_content"
-        return
-    fi
-    
-    print_color "$CYAN" "$(get_string "FOUND_PROMPT_AT_POSITION" "$interface_lang") $prompt_position $(get_string "FOUND_PROMPT_AT_POSITION_SUFFIX" "$interface_lang") $current_category"
-    
-    # Get the prompt at the same position in the target language
-    local translated_prompt
-    translated_prompt="$(get_prompt_by_position "$language_category_file" "$prompt_position")"
-    
-    if [[ -z "$translated_prompt" ]]; then
-        print_color "$YELLOW" "$(get_string "COULD_NOT_FIND_AT_POSITION" "$interface_lang") $prompt_position $(get_string "NOT_FOUND_IN_LANGUAGE" "$interface_lang") $language"
-        print_color "$CYAN" "$(get_string "COPYING_ENGLISH_INSTEAD" "$interface_lang")"
-        copy_prompt_to_clipboard "$prompt_content"
-        return
-    fi
-    
-    # Copy the translated prompt to clipboard
-    print_color "$GREEN" "$(get_string "FOUND_LANGUAGE_VERSION" "$interface_lang") $language $(get_string "LANGUAGE_VERSION_OF_PROMPT" "$interface_lang") '$current_prompt_title' $(get_string "POSITION" "$interface_lang") $prompt_position) $(get_string "IN" "$interface_lang") $current_category"
     copy_prompt_to_clipboard "$translated_prompt"
 }
 

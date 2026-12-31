@@ -147,6 +147,7 @@ get_string() {
                 "RETURNING_TO_MAIN_MENU") echo "Returning to main menu..." ;;
                 "WHAT_TO_DO_WITH_PROMPT") echo "📋 What would you like to do with this prompt?" ;;
                 "COPY_PROMPT_TO_CLIPBOARD") echo "📋 Copy prompt to clipboard" ;;
+                "TRANSLATION_UNAVAILABLE") echo "Translation unavailable. Clipboard unchanged." ;;
                 "COPY_SPECIFIC_LANGUAGE") echo "🌍 Copy specific language version" ;;
                 "BACK_TO_SEARCH_RESULTS") echo "↩️  Back to search results" ;;
                 "BACK_TO_CATEGORY") echo "↩️  Back to category" ;;
@@ -155,7 +156,7 @@ get_string() {
                 "RETURNING_TO_CATEGORY_VIEW") echo "Returning to category view..." ;;
                 "CLIPBOARD_NOT_FOUND") echo "❌ Clipboard command not found. Please install one of:" ;;
                 "MACOS_PBCOPY") echo "- macOS: pbcopy (built-in)" ;;
-                "LINUX_XCLIP") echo "- Linux: xclip or xsel" ;;
+                "LINUX_XCLIP") echo "- Linux: wl-copy, xclip or xsel" ;;
                 "WINDOWS_CLIP") echo "- Windows: clip.exe (built-in)" ;;
                 "PROMPT_CONTENT_COPY_MANUALLY") echo "Prompt content (copy manually):" ;;
                 "PROMPT_COPIED_SUCCESS") echo "✅ Prompt copied to clipboard successfully!" ;;
@@ -428,6 +429,7 @@ get_string() {
                 "RETURNING_TO_MAIN_MENU") echo "返回主菜单..." ;;
                 "WHAT_TO_DO_WITH_PROMPT") echo "📋 您想对此提示做什么？" ;;
                 "COPY_PROMPT_TO_CLIPBOARD") echo "📋 复制提示到剪贴板" ;;
+                "TRANSLATION_UNAVAILABLE") echo "暂无此译文，剪贴板内容未变。" ;;
                 "COPY_SPECIFIC_LANGUAGE") echo "🌍 复制特定语言版本" ;;
                 "BACK_TO_SEARCH_RESULTS") echo "↩️  返回搜索结果" ;;
                 "BACK_TO_CATEGORY") echo "↩️  返回类别" ;;
@@ -436,7 +438,7 @@ get_string() {
                 "RETURNING_TO_CATEGORY_VIEW") echo "返回类别视图..." ;;
                 "CLIPBOARD_NOT_FOUND") echo "❌ 未找到剪贴板命令。请安装以下之一：" ;;
                 "MACOS_PBCOPY") echo "macOS: pbcopy（内置）" ;;
-                "LINUX_XCLIP") echo "Linux: xclip 或 xsel" ;;
+                "LINUX_XCLIP") echo "Linux: wl-copy、xclip 或 xsel" ;;
                 "WINDOWS_CLIP") echo "Windows: clip.exe（内置）" ;;
                 "PROMPT_CONTENT_COPY_MANUALLY") echo "提示内容（手动复制）：" ;;
                 "PROMPT_COPIED_SUCCESS") echo "✅ 提示已成功复制到剪贴板！" ;;
