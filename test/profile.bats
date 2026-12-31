@@ -67,3 +67,22 @@ setup() {
     run bash "$settings" <<< '2'
     [ "$status" -eq 0 ]
 }
+
+@test "display edits take explicit answers and preserve other keys" {
+    run bash "$settings" <<< $'2\n1\n1\nn\n2\nN\n3\ny\n4\n6\n5'
+    [ "$status" -eq 0 ]
+    grep -qx 'SHOW_WELCOME=false' "$profile"
+    grep -qx 'SHOW_COLORS=false' "$profile"
+    grep -qx 'AUTO_SAVE=true' "$profile"
+    [[ "$output" == *'Welcome screen'*'Off'*'Colors'*'Off'*'Saved only'* ]]
+    [[ "$output" != *'TODO'* && "$output" != *'IMPLEMENTED'* ]]
+}
+
+@test "invalid, cancelled and interrupted display answers leave settings intact" {
+    printf 'INTERFACE_LANGUAGE=ZH\nSHOW_COLORS=true\n' > "$profile"
+    cp "$profile" "$app/before"
+    run bash "$settings" <<< $'2\n1\n2\nx\n\n1\nq\n3'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'彩色输出'*'请输入 y 或 n'*'仅保存'* ]]
+    cmp "$app/before" "$profile"
+}

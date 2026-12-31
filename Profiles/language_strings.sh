@@ -78,6 +78,7 @@ get_string() {
                 "STATS_AREAS") echo "Research areas" ;;
                 "STATS_TYPES") echo "Prompt categories" ;;
                 # Profile Menu
+                "ANSWER_Y_N") echo "Type y or n. Press Enter to cancel." ;;
                 "RESET_TO_DEFAULTS") echo "Reset to defaults" ;;
                 "VIEW_CURRENT_PROFILE") echo "Current settings" ;;
                 "EDIT_SETTINGS") echo "Edit settings" ;;
@@ -90,7 +91,6 @@ get_string() {
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 Languages & Categories Guide" ;;
                 "SMART_NAV_TITLE") echo "🎭 Smart Navigation Guide" ;;
                 # Profile Management sub-functions
-                "DISPLAY_SETTINGS_TITLE") echo "🔧 Display Settings" ;;
                 "INTERFACE_SETTINGS_TITLE") echo "🎨 Interface Settings" ;;
                 "SEARCH_SETTINGS_TITLE") echo "🔍 Search Settings" ;;
                 "TOOL_SETTINGS_TITLE") echo "🛠️ Tool Settings" ;;
@@ -101,7 +101,7 @@ get_string() {
                 "PRESS_ENTER_CONTINUE") echo "Press Enter to continue..." ;;
                 "PRESS_ENTER_RETURN") echo "Press Enter or type 'q' to return to" ;;
                 "INVALID_CHOICE") echo "Invalid choice. Please select" ;;
-                "BACK_TO_EDIT_MENU") echo "🔙 Back to Edit Menu" ;;
+                "BACK_TO_EDIT_MENU") echo "Back to edit menu" ;;
                 "BACK_TO_PROFILE_MENU") echo "Back to settings" ;;
                 "YES_NO_PROMPT") echo "(y/n)" ;;
                 "SELECT_LANGUAGE") echo "Select your preferred interface language:" ;;
@@ -256,9 +256,6 @@ get_string() {
                 "ENTER_CATEGORY_NUMBER_OR_NAME") echo "Enter category number or name:" ;;
                 "NONE") echo "(none)" ;;
                 "BULLET_POINT") echo "•" ;;
-                "SHOW_WELCOME_MESSAGE") echo "Show welcome message on startup? (y/n):" ;;
-                "ENABLE_COLORED_OUTPUT") echo "Enable colored output? (y/n):" ;;
-                "AUTO_SAVE_SETTINGS") echo "Auto-save settings? (y/n):" ;;
                 "ENTER_DEFAULT_LANGUAGE") echo "Enter default language (EN, ZH, JP, DE, FR, ES, IT, PT, RU, AR, KO, HI):" ;;
                 "ENTER_DEFAULT_CATEGORY") echo "Enter default category:" ;;
                 "SELECT_INTERFACE_STYLE") echo "Select interface style (modern/classic/minimal):" ;;
@@ -387,6 +384,7 @@ get_string() {
                 "STATS_AREAS") echo "研究领域" ;;
                 "STATS_TYPES") echo "提示词类型" ;;
                 # Profile Menu
+                "ANSWER_Y_N") echo "请输入 y 或 n，直接回车取消。" ;;
                 "RESET_TO_DEFAULTS") echo "恢复默认设置" ;;
                 "VIEW_CURRENT_PROFILE") echo "查看当前设置" ;;
                 "EDIT_SETTINGS") echo "编辑设置" ;;
@@ -399,7 +397,6 @@ get_string() {
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 语言与类别指南" ;;
                 "SMART_NAV_TITLE") echo "🎭 智能导航指南" ;;
                 # Profile Management sub-functions
-                "DISPLAY_SETTINGS_TITLE") echo "🔧 显示设置" ;;
                 "INTERFACE_SETTINGS_TITLE") echo "🎨 界面设置" ;;
                 "SEARCH_SETTINGS_TITLE") echo "🔍 搜索设置" ;;
                 "TOOL_SETTINGS_TITLE") echo "🛠️ 工具设置" ;;
@@ -410,7 +407,7 @@ get_string() {
                 "PRESS_ENTER_CONTINUE") echo "按回车键继续..." ;;
                 "PRESS_ENTER_RETURN") echo "按回车键或输入 'q' 返回到" ;;
                 "INVALID_CHOICE") echo "无效选择。请选择" ;;
-                "BACK_TO_EDIT_MENU") echo "🔙 返回编辑菜单" ;;
+                "BACK_TO_EDIT_MENU") echo "返回编辑菜单" ;;
                 "BACK_TO_PROFILE_MENU") echo "返回设置" ;;
                 "YES_NO_PROMPT") echo "(y/n)" ;;
                 "SELECT_LANGUAGE") echo "选择您的首选界面语言:" ;;
@@ -568,9 +565,6 @@ get_string() {
                 "ENTER_CATEGORY_NUMBER_OR_NAME") echo "输入类别编号或名称：" ;;
                 "NONE") echo "（无）" ;;
                 "BULLET_POINT") echo "•" ;;
-                "SHOW_WELCOME_MESSAGE") echo "启动时显示欢迎信息？(y/n)：" ;;
-                "ENABLE_COLORED_OUTPUT") echo "启用彩色输出？(y/n)：" ;;
-                "AUTO_SAVE_SETTINGS") echo "自动保存设置？(y/n)：" ;;
                 "ENTER_DEFAULT_LANGUAGE") echo "输入默认语言 (EN, ZH, JP, DE, FR, ES, IT, PT, RU, AR, KO, HI)：" ;;
                 "ENTER_DEFAULT_CATEGORY") echo "输入默认类别：" ;;
                 "SELECT_INTERFACE_STYLE") echo "选择界面样式 (modern/classic/minimal)：" ;;

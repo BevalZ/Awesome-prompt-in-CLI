@@ -175,79 +175,47 @@ edit_profile_settings() {
     done
 }
 
-# Function to edit display settings
-edit_display_settings() {
+profile_choice() {
+    local lang=$1 number=$2 key=$3 label value
+    label=$(get_string "${5:-$key}" "$lang")
+    value=$(setting_value "$lang" "$key" "$4")
+    measure_label "$label"
+    printf -v label '%s%*s' "$label" "$((21 - LABEL_WIDTH))" ''
+    measure_label "$value" "$((UI_WIDTH - 28))"
+    ui_choice "$number" "$label$LABEL_TEXT"
+}
+
+edit_switch() {
+    local lang=$1 key=$2 answer
     while true; do
-        print_header
-        local interface_lang
-        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-        
-        print_color "$BOLD$CYAN" "$(get_string "DISPLAY_SETTINGS_TITLE" "$interface_lang")"
-        echo ""
-        
-        local show_welcome
-        show_welcome="$(read_profile_value "SHOW_WELCOME" "true")"
-        local show_colors
-        show_colors="$(read_profile_value "SHOW_COLORS" "true")"
-        local auto_save
-        auto_save="$(read_profile_value "AUTO_SAVE" "true")"
-        
-        print_color "$GREEN" "$(get_string "CURRENT_SETTINGS" "$interface_lang")"
-        print_color "$CYAN" "  1. $(get_string "SHOW_WELCOME" "$interface_lang"): $show_welcome $(get_string "IMPLEMENTED" "$interface_lang")"
-        print_color "$CYAN" "  2. $(get_string "SHOW_COLORS" "$interface_lang"): $show_colors $(get_string "IMPLEMENTED" "$interface_lang")"
-        print_color "$CYAN" "  3. $(get_string "AUTO_SAVE" "$interface_lang"): $auto_save $(get_string "TODO_NOT_IMPLEMENTED" "$interface_lang")"
-        print_color "$GREEN" "  4. $(get_string "BACK_TO_EDIT_MENU" "$interface_lang")"
-        echo ""
-        
-        echo -n "$(get_string "SELECT_OPTION" "$interface_lang") (1-4): "
-        safe_read -r setting_choice
-        
-        case $setting_choice in
-            1)
-                echo -n "$(get_string "SHOW_WELCOME_MESSAGE" "$interface_lang"): "
-                safe_read -r value
-                if [[ "$value" =~ ^[Yy]$ ]]; then
-                    write_profile_value "SHOW_WELCOME" "true"
-                    print_color "$GREEN" "✅ Welcome message enabled"
-                else
-                    write_profile_value "SHOW_WELCOME" "false"
-                    print_color "$GREEN" "✅ Welcome message disabled"
-                fi
-                sleep 1
-                ;;
-            2)
-                echo -n "$(get_string "ENABLE_COLORED_OUTPUT" "$interface_lang"): "
-                safe_read -r value
-                if [[ "$value" =~ ^[Yy]$ ]]; then
-                    write_profile_value "SHOW_COLORS" "true"
-                    print_color "$GREEN" "✅ Colored output enabled"
-                else
-                    write_profile_value "SHOW_COLORS" "false"
-                    print_color "$GREEN" "✅ Colored output disabled"
-                fi
-                sleep 1
-                ;;
-            3)
-                echo -n "$(get_string "AUTO_SAVE_SETTINGS" "$interface_lang"): "
-                safe_read -r value
-                if [[ "$value" =~ ^[Yy]$ ]]; then
-                    write_profile_value "AUTO_SAVE" "true"
-                    print_color "$GREEN" "✅ Auto-save enabled"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in the main scripts"
-                else
-                    write_profile_value "AUTO_SAVE" "false"
-                    print_color "$GREEN" "✅ Auto-save disabled"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in the main scripts"
-                fi
-                sleep 1
-                ;;
-            4)
-                break
-                ;;
-            *)
-                print_color "$RED" "Invalid choice. Please select 1-4."
-                sleep 1
-                ;;
+        ui_prompt "$(get_string "$key" "$lang")" 'y/n'
+        safe_read -r answer || return 0
+        case $answer in
+            y|Y) write_profile_value "$key" true; return ;;
+            n|N) write_profile_value "$key" false; return ;;
+            ''|q|Q) return 0 ;;
+            *) print_color "$RED" "  $(get_string ANSWER_Y_N "$lang")" ;;
+        esac
+    done
+}
+
+edit_display_settings() {
+    local lang REPLY
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    while true; do
+        ui_header "$(get_string DISPLAY_SETTINGS "$lang")" "$lang"
+        profile_choice "$lang" 1 SHOW_WELCOME true
+        profile_choice "$lang" 2 SHOW_COLORS true
+        printf '\n  %s%s%s\n' "$UI_STRONG" "$(get_string SAVED_ONLY "$lang")" "$UI_RESET"
+        profile_choice "$lang" 3 AUTO_SAVE true
+        printf '\n'
+        ui_choice 4 "$(get_string BACK_TO_EDIT_MENU "$lang")"
+        read_profile_choice "$lang" 4 || return 0
+        case $REPLY in
+            1) edit_switch "$lang" SHOW_WELCOME ;;
+            2) edit_switch "$lang" SHOW_COLORS ;;
+            3) edit_switch "$lang" AUTO_SAVE ;;
+            4) return 0 ;;
         esac
     done
 }
