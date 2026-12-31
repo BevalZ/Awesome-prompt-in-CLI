@@ -2,136 +2,31 @@
 
 [![CI](https://github.com/BevalZ/Awesome-prompt-in-CLI/actions/workflows/quality.yml/badge.svg)](https://github.com/BevalZ/Awesome-prompt-in-CLI/actions)
 
-A comprehensive collection of AI prompts specifically designed for academic research, writing, and analysis across multiple disciplines. This repository provides structured, high-quality prompts to enhance productivity in academic workflows.
+Search academic prompts in your terminal, preview the full text, and copy a prompt into your research workflow. You can also [browse the collection on GitHub](Prompts).
 
-## 🎭 Choose Your Path
+[Search](#2-search-existing-prompts) · [Categories](#-categories-overview) · [Languages](#-comprehensive-multilingual-support) · [Add a prompt](#-contributing) · [Tools](#-tools-reference) · [Help](#-support)
 
-<table>
-<tr>
-<td width="25%">
+## Quick start
 
-### 🆕 **New User**
-**Just getting started?**
+Use Git and Bash 4 or later. On Windows, run these commands in Git Bash or WSL.
 
-➤ [Overview](#-overview)  
-➤ [Getting Started](#-getting-started)  
-➤ [Try a Search](#2-search-existing-prompts)  
-➤ [Add First Prompt](#1-add-new-prompts)
+```bash
+git clone https://github.com/BevalZ/Awesome-prompt-in-CLI.git
+cd Awesome-prompt-in-CLI
+bash scripts/search_prompts.sh -c computer-science F1
+```
 
-</td>
-<td width="25%">
+Select `1` to read [Check how a paper and its code compute F1](Prompts/EN/computer-science.md#check-how-a-paper-and-its-code-compute-f1). Copy the text and replace the two bracketed fields with your paper excerpt and evaluation code. For example, if the paper reports macro F1 and the code uses a weighted average, the comparison should flag that difference.
 
-### 🔍 **Prompt Hunter**
-**Looking for existing prompts?**
+Run `bash main.sh` to open the menu. Choose `2` to search or `7` to change your settings. See [common tasks](#common-tasks) for direct commands.
 
-➤ [Search Tool](#2-search-existing-prompts)  
-➤ [Browse Categories](#-categories-overview)  
-➤ [Quick Search](#most-common-tasks-click-to-expand)  
-➤ [Other Languages](#-comprehensive-multilingual-support)
+## Overview
 
-</td>
-<td width="25%">
-
-### ✍️ **Content Creator**
-**Want to add prompts?**
-
-➤ [Add Tool](#1-add-new-prompts)  
-➤ [Prompt Format](#-prompt-format)  
-➤ [Formatting Guide](#-prompt-formatting-guidelines)  
-➤ [Contributing](#-contributing)
-
-</td>
-<td width="25%">
-
-### 🛠️ **Power User**  
-**Need advanced features?**
-
-➤ [All Tools](#-tools-reference)  
-➤ [CLI Reference](#-tools-reference)  
-➤ [Translation Tools](#4-translation-tools)  
-➤ [Category Management](#3-manage-categories)
-
-</td>
-</tr>
-</table>
-
-## 📋 Table of Contents
-
-### 🚀 Quick Start
-- [Overview](#-overview) 
-- [Quick Start](#-quick-start)
-- [Getting Started](#-getting-started)
-
-### 🛠️ Tools & Usage
-- [CLI Tools](#using-the-cli-tools)
-  - [Add Prompts](#1-add-new-prompts) | [Search](#2-search-existing-prompts) | [Manage Categories](#3-manage-categories) | [Translations](#4-translation-tools)
-- [Tools Reference](#-tools-reference)
-- [Usage Examples](#usage-examples)
-
-### 📚 Documentation & Help
-- [📋 Most Common Tasks](#most-common-tasks-click-to-expand) - Quick command reference
-- [🛠️ Features Overview](#-features) - Tool capabilities summary
-- [📁 Repository Structure](#-repository-structure) - Project organization
-- [📝 Prompt Format](#-prompt-format) - Basic format guide
-- [📖 Detailed Tool Docs](#-detailed-tool-documentation) - Complete tool reference
-- [📋 Formatting Guidelines](#-prompt-formatting-guidelines) - Comprehensive style guide
-- [❓ Support & Help](#-support) - Get assistance
-
-### 🌍 Languages & Categories
-- [Multilingual Support](#-comprehensive-multilingual-support)
-- [Categories Overview](#-categories-overview)
-
-### 🤝 Project Info
-- [Contributing](#-contributing)
-- [License](#-license)
-- [Support](#-support)
-
----
-
-## ⚡ Quick Navigation
-
-**New User?** → [Overview](#-overview) → [Getting Started](#-getting-started) → [Add Your First Prompt](#1-add-new-prompts)
-
-**Need Help?** → [Tools Reference](#-tools-reference) → [Usage Examples](#usage-examples) → [Support](#-support)
-
-**Looking for Prompts?** → [Search Tool](#2-search-existing-prompts) → [Categories](#-categories-overview) → [Browse by Language](#-comprehensive-multilingual-support)
-
-**Want to Contribute?** → [Prompt Format](#-prompt-format) → [Adding Prompts](#1-add-new-prompts) → [Contributing Guide](#-contributing)
-
----
-
-## 🎯 Overview
-
-This collection includes prompts for academic research across 12 major academic languages:
-- **🇺🇸 English (EN)** - Complete collection
-- **🇯🇵 Japanese (JP)** - Complete collection  
-- **🇨🇳 Chinese (ZH)** - Complete collection
-- **🇩🇪 German (DE)** - Complete collection
-- **🇫🇷 French (FR)** - Complete collection
-- **🇪🇸 Spanish (ES)** - Complete collection
-- **🇮🇹 Italian (IT)** - Complete collection
-- **🇵🇹 Portuguese (PT)** - Complete collection
-- **🇷🇺 Russian (RU)** - Complete collection
-- **🇸🇦 Arabic (AR)** - Complete collection
-- **🇰🇷 Korean (KO)** - Complete collection
-- **🇮🇳 Hindi (HI)** - Complete collection
-
-### Academic Disciplines:
-- **Computer Science**: Machine Learning, AI, Software Engineering, Data Science
-- **Natural Sciences**: Physics, Chemistry, Biology, Environmental Science
-- **Engineering**: Mechanical, Electrical, Civil, Biomedical Engineering
-- **Medical Sciences**: Clinical Research, Public Health, Biomedical Research
-- **Social Sciences**: Psychology, Sociology, Political Science, Economics
-- **Humanities**: Literature, Philosophy, History, Cultural Studies
-- **Mathematics & Statistics**: Pure Math, Applied Math, Statistical Analysis
-- **Business & Management**: Strategy, Marketing, Finance, Operations
-- **General Academic**: Interdisciplinary, Academic Writing, Research Methods
-
-## 🚀 Quick Start
+The [English index](Prompts/prompt_index.json) includes general academic work, mathematics and statistics, medical sciences, and computer science. The other category files list research areas and tags for future contributions. [Translation coverage](#-comprehensive-multilingual-support) varies by category.
 
 ## 🌐 Cross-Platform Support
 
-This toolkit is designed to work seamlessly across all major operating systems:
+The Windows launchers use an installed Bash environment.
 
 ### ✅ Supported Platforms
 
@@ -145,13 +40,7 @@ This toolkit is designed to work seamlessly across all major operating systems:
 | **Linux** | bash/zsh/sh | `bash main.sh` |
 | **macOS** | bash/zsh | `bash main.sh` |
 
-### 🔧 Features
-
-- **Automatic OS Detection**: Scripts detect your operating system automatically
-- **Path Conversion**: Windows paths are automatically converted when needed
-- **Native Launchers**: Use `main.bat` (CMD) or `main.ps1` (PowerShell) on Windows
-- **No Dependencies**: Pure Bash implementation, no external tools required
-- **Colored Output**: Terminal colors work across all platforms
+Use `SHOW_COLORS=false bash main.sh` for plain output. Install jq to build or check the prompt index.
 
 ### 🚀 Quick Start by Platform
 
@@ -229,29 +118,22 @@ This runs 10 automated tests covering:
 
 ### 🔍 Quality Checks
 
-This project includes automated quality checks via GitHub Actions CI:
+[Quality Checks](https://github.com/BevalZ/Awesome-prompt-in-CLI/actions) runs ShellCheck, Bats, prompt validation, and a version check. To run the local checks, install jq and ShellCheck, then fetch the Bats submodule.
 
-- **Lint**: Shellcheck analysis on all scripts
-- **Test**: Bats unit tests (18 tests covering critical paths)
-- **Validate**: Prompt consistency verification across 12 languages
-
-[![CI](https://github.com/BevalZ/Awesome-prompt-in-CLI/actions/workflows/quality.yml/badge.svg)](https://github.com/BevalZ/Awesome-prompt-in-CLI/actions)
-
-**Note**: A red badge indicates issues found during quality checks (linting warnings, test failures, or sync issues). This is a normal quality signal — check the [Actions page](https://github.com/BevalZ/Awesome-prompt-in-CLI/actions) for details.
-
-**Run checks locally**:
 ```bash
-bash scripts/lint.sh    # Run shellcheck
-bash scripts/test.sh    # Run tests
-bash scripts/utils/validate_prompts_sync.sh  # Check prompt sync
+git submodule update --init --recursive
+bash scripts/lint.sh
+bash scripts/test.sh
+bash scripts/check_index_fresh.sh
+bash scripts/utils/validate_prompts_sync.sh
 ```
 
-See [docs/TESTING.md](docs/TESTING.md) for detailed testing documentation.
+See the [testing guide](docs/TESTING.md) for setup and troubleshooting.
 
-
+## Common tasks
 
 <details>
-<summary><strong>📋 Most Common Tasks (Click to expand)</strong></summary>
+<summary>Search, add, and browse prompts</summary>
 
 ### 🔍 Find a Prompt
 ```bash
@@ -259,7 +141,7 @@ See [docs/TESTING.md](docs/TESTING.md) for detailed testing documentation.
 ./scripts/search_prompts.sh -i  # interactive mode
 ```
 
-### ➕ Add a New Prompt  
+### ➕ Add a New Prompt
 ```bash
 ./scripts/add_prompt.sh
 # Follow the interactive prompts
@@ -278,7 +160,7 @@ Navigate to: `Prompts/[LANGUAGE]/` (e.g., `Prompts/ZH/`, `Prompts/JP/`)
 
 ### Using the CLI Tools
 
-We provide four powerful command-line tools to manage and use the prompt collection across all 12 supported languages:
+Run these commands in the repository root.
 
 #### 1. Add New Prompts
 ```bash
@@ -289,10 +171,10 @@ Interactive tool for adding new academic prompts with proper formatting and vali
 #### 2. Search Existing Prompts
 ```bash
 ./scripts/search_prompts.sh machine learning
-./scripts/search_prompts.sh -c computer-science neural
-./scripts/search_prompts.sh -t "Data Analysis"
+./scripts/search_prompts.sh -c computer-science F1
+./scripts/search_prompts.sh "Data Analysis"
 ```
-Powerful search tool to find prompts by keywords, categories, or tags.
+Quote a phrase to search for it as a unit. Separate arguments match any of the terms.
 
 #### 3. Manage Categories
 ```bash
@@ -311,7 +193,7 @@ Tool for managing multilingual translations and verifying consistency across all
 
 ## 📚 Documentation
 
-All documentation is included in this README file for easy access and maintenance.
+See the [documentation index](docs/README.md) for contributor and developer guides.
 
 <details>
 <summary><strong>📖 Detailed Documentation Sections</strong></summary>
@@ -328,7 +210,7 @@ All documentation is included in this README file for easy access and maintenanc
 - **🎯 Interactive Interface**: Step-by-step guidance through prompt creation
 - **🌍 Cross-Platform**: Works on Linux, macOS, and Windows (Git Bash/WSL)
 - **🔍 English Detection**: Warns if content doesn't appear to be in English
-- **📊 Auto-Numbering**: Automatically assigns sequential numbers to prompts
+- **Index**: Rebuilds the English index after you save a prompt
 - **📋 Category Selection**: Choose from available research areas and prompt categories
 - **👀 Preview**: Review your prompt before adding it to the file
 - **✅ Validation**: Ensures required fields meet minimum length requirements
@@ -336,9 +218,9 @@ All documentation is included in this README file for easy access and maintenanc
 ### Search Tool (`search_prompts.sh`)
 - **🔍 Keyword Search**: Search across all prompts by keywords
 - **📂 Category Filtering**: Search within specific academic categories
-- **🏷️ Tag-Based Search**: Find prompts by research area or prompt category
+- **Tags**: Search for a tag as a quoted phrase
 - **💬 Interactive Mode**: User-friendly search interface
-- **📊 Detailed Results**: Verbose mode shows full prompt details
+- **Preview**: Select a result number to read the prompt
 - **⚡ Fast Performance**: Optimized search algorithms
 
 ### Category Management (`manage_categories.sh`)
@@ -351,7 +233,7 @@ All documentation is included in this README file for easy access and maintenanc
 ## 📁 Repository Structure
 
 ```
-awesome-prompt-for-academic/
+Awesome-prompt-in-CLI/
 ├── Prompts/
 │   ├── EN/                          # English prompts
 │   ├── JP/                          # Japanese prompts (日本語)
@@ -380,7 +262,7 @@ awesome-prompt-for-academic/
 │   ├── search_prompts.sh           # Tool for searching prompts
 │   └── manage_categories.sh        # Tool for managing categories
 ├── main.sh                         # Main menu entry point
-├── AI-Rules.md                     # AI assistant guidelines
+├── docs/development/AI-Rules.md    # AI assistant guidelines
 └── README.md                       # This file
 ```
 
@@ -388,8 +270,8 @@ awesome-prompt-for-academic/
 
 All prompts follow a standardized format for consistency:
 
-```markdown
-### [Number]. [Descriptive Title]
+````markdown
+### [Descriptive title]
 
 **Tags:** `Research Area` | `Prompt Category`
 
@@ -399,28 +281,13 @@ All prompts follow a standardized format for consistency:
 ```
 [The actual prompt text goes here]
 ```
-```
+````
 
-## 🚀 Getting Started
+## Getting started
 
-### Prerequisites
-- Bash 4.0+ (built-in on most systems)
-- Write access to the repository (for adding prompts)
-- Git (for contributing)
+Follow the [quick start](#quick-start) to clone the repository. You need write access to your local copy to add prompts.
 
-### Installation
-1. Clone the repository:
-```bash
-git clone https://github.com/yourusername/awesome-prompt-for-academic.git
-cd awesome-prompt-for-academic
-```
-
-2. Make scripts executable:
-```bash
-chmod +x scripts/add_prompt.sh scripts/search_prompts.sh scripts/manage_categories.sh
-```
-
-### Usage Examples
+### Usage examples
 
 #### Adding a New Prompt
 ```bash
@@ -430,17 +297,17 @@ chmod +x scripts/add_prompt.sh scripts/search_prompts.sh scripts/manage_categori
 
 #### Searching for Prompts
 ```bash
-# Search for machine learning prompts
+# Search for either word
 ./scripts/search_prompts.sh machine learning
 
 # Search in computer science category
-./scripts/search_prompts.sh -c computer-science neural network
+./scripts/search_prompts.sh -c computer-science F1
 
 # Interactive search mode
 ./scripts/search_prompts.sh -i
 
-# Search by tag
-./scripts/search_prompts.sh -t "Literature Review"
+# Search for a phrase in the title, tags, description, or body
+./scripts/search_prompts.sh "Literature Review"
 ```
 
 #### Managing Categories
@@ -461,7 +328,7 @@ We welcome contributions! Here's how to contribute:
 
 1. **Fork the repository**
 2. **Add your prompts** using the CLI tool: `./scripts/add_prompt.sh`
-3. **Follow the format** specified in [PROMPT_FORMAT.md](PROMPT_FORMAT.md)
+3. **Follow the format** specified in [prompt formatting guidelines](#-prompt-formatting-guidelines)
 4. **Test your prompts** to ensure they work effectively
 5. **Submit a pull request** with a clear description
 
@@ -496,7 +363,7 @@ We welcome contributions! Here's how to contribute:
 # Search for prompts
 ./scripts/search_prompts.sh [keywords]
 ./scripts/search_prompts.sh -c [category] [keywords]
-./scripts/search_prompts.sh -t "[tag]"
+./scripts/search_prompts.sh "Machine Learning"
 ./scripts/search_prompts.sh -i  # interactive mode
 
 # Manage categories
@@ -510,7 +377,6 @@ We welcome contributions! Here's how to contribute:
 ./scripts/translate_prompts.sh -c  # count prompts
 
 # Get help
-./scripts/add_prompt.sh --help
 ./scripts/search_prompts.sh --help
 ./scripts/manage_categories.sh --help
 ./scripts/translate_prompts.sh --help
@@ -529,8 +395,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 📞 Support
 
 - **Issues**: Report bugs or request features via GitHub Issues
-- **Discussions**: Join conversations in GitHub Discussions
-- **Documentation**: Check the documentation files for detailed guides
+- See the [contributor guide](docs/CONTRIBUTING.md) for the review process.
 
 ---
 
@@ -543,16 +408,16 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 Interactive command-line tool for adding academic prompts following standardized formatting guidelines.
 
-#### Usage
+#### Add a prompt
 ```bash
 ./scripts/add_prompt.sh
 ```
 
-#### Features
+#### Input checks and preview
 - **🎯 Interactive Interface**: Step-by-step guidance through prompt creation
 - **🌍 Cross-Platform**: Works on Linux, macOS, and Windows (Git Bash/WSL)
 - **🔍 English Detection**: Warns if content doesn't appear to be in English
-- **📊 Auto-Numbering**: Automatically assigns sequential numbers to prompts
+- **Index**: Rebuilds the English index after you save a prompt
 - **📋 Category Selection**: Choose from available research areas and prompt categories
 - **👀 Preview**: Review your prompt before adding it to the file
 - **✅ Validation**: Ensures required fields meet minimum length requirements
@@ -575,14 +440,13 @@ Interactive command-line tool for adding academic prompts following standardized
 #### Example Session
 ```
 🚀 Academic Prompt Addition Tool
-Following PROMPT_FORMAT.md guidelines
 
 📂 Select Category:
 1. business-management
 2. computer-science
 3. engineering
 ...
-Select (1-8): 2
+Select (1-9): 2
 
 📝 Enter prompt title: Research Paper Structure Generator
 🔬 Select Research Area: Machine Learning
@@ -603,14 +467,14 @@ Select (1-8): 2
 
 Tool for managing Research Areas and Prompt Categories in existing prompt markdown files.
 
-#### Features
+#### Category actions
 - **View existing items**: See all current Research Areas and Prompt Categories
 - **Add new items**: Easily add new Research Areas or Prompt Categories
 - **Interactive mode**: User-friendly interface for managing categories
 - **Batch listing**: View all categories and their items at once
 - **Validation**: Prevents duplicate entries
 
-#### Usage
+#### Manage a category
 
 **Interactive Mode (Default)**
 ```bash
@@ -681,41 +545,38 @@ The tool works with markdown files in the `Prompts/EN/` directory that have this
 <details>
 <summary><strong>🔍 Search Tool (search_prompts.sh)</strong></summary>
 
-### Search Tool (`search_prompts.sh`)
+### Search options
 
-A CLI tool for searching academic prompts across markdown files with advanced filtering capabilities.
+Search the files for your current interface language.
 
-#### Usage
+#### Search commands
 ```bash
 # Basic search
 ./scripts/search_prompts.sh machine learning
 
 # Search with options
-./scripts/search_prompts.sh -c computer-science neural network
-./scripts/search_prompts.sh -t "Data Analysis"
+./scripts/search_prompts.sh -c computer-science F1
+./scripts/search_prompts.sh "Data Analysis"
 ./scripts/search_prompts.sh -i  # interactive mode
 
 # List categories
 ./scripts/search_prompts.sh -l
 ```
 
-#### Features
+#### Search results
 - **🔍 Keyword Search**: Search across all prompts by keywords
 - **📂 Category Filtering**: Search within specific academic categories
-- **🏷️ Tag-Based Search**: Find prompts by research area or prompt category
+- **Tags**: Search for a tag as a quoted phrase
 - **💬 Interactive Mode**: User-friendly search interface
-- **📊 Detailed Results**: Verbose mode shows full prompt details
+- **Preview**: Select a result number to read the prompt
 - **⚡ Fast Performance**: Optimized search algorithms
 
 #### Options
 - `-c, --category CATEGORY`: Search in specific category file
-- `-t, --tag TAG`: Search by specific tag
-- `-a, --area AREA`: Search by research area
-- `-i, --interactive`: Interactive search mode
-- `-l, --list-categories`: List all available categories
-- `-v, --verbose`: Show detailed results
-- `--case-sensitive`: Case-sensitive search
-- `--exact-match`: Exact phrase matching
+- `-i, --interactive` starts a search session.
+- `-l, --list-categories` lists category names.
+- `-b, --browse-categories` opens the category browser.
+- `-h, --help` prints usage and examples.
 
 </details>
 
@@ -732,8 +593,8 @@ When contributing a new prompt to any category markdown file, follow this standa
 
 #### Format Structure
 
-```markdown
-### [Number]. [Descriptive Title]
+````markdown
+### [Descriptive title]
 
 **Tags:** `Research Area` | `Prompt Category`
 
@@ -743,11 +604,11 @@ When contributing a new prompt to any category markdown file, follow this standa
 ```
 [The actual prompt text goes here]
 ```
-```
+````
 
 ### Rules
 
-1. **Number**: Sequential numbering within each category file (1, 2, 3, etc.)
+1. Append the new entry at the end of the file. Its position determines its index ID.
 2. **Title**: Clear, descriptive title that summarizes the prompt's purpose
 3. **Tags**: 
    - First tag: One of the Research Areas from the category's markdown file
@@ -759,8 +620,8 @@ When contributing a new prompt to any category markdown file, follow this standa
 
 #### Computer Science Example
 
-```markdown
-### 1. Machine Learning Literature Review Assistant
+````markdown
+### Machine Learning Literature Review Assistant
 
 **Tags:** `Machine Learning` | `Literature Review`
 
@@ -777,12 +638,12 @@ You are an expert machine learning researcher conducting a literature review. Pl
 
 Papers: [LIST_OF_PAPERS]
 ```
-```
+````
 
 #### Natural Sciences Example
 
-```markdown
-### 1. Experimental Design Optimizer
+````markdown
+### Experimental Design Optimizer
 
 **Tags:** `Biology` | `Experimental Design`
 
@@ -801,7 +662,7 @@ As an experienced research biologist, help me design an experiment to investigat
 Research context: [CONTEXT]
 Available resources: [RESOURCES]
 ```
-```
+````
 
 ### Best Practices
 
@@ -814,37 +675,22 @@ Available resources: [RESOURCES]
 ### File Organization
 
 - Each category has its own markdown file in `/Prompts/EN/`
-- Prompts are numbered sequentially within each file
+- Keep translations in the same order as the English prompts
 - Use the Research Areas and Prompt Categories defined in each file for consistent tagging
 
 </details>
 
 ## 🌍 Comprehensive Multilingual Support
 
-The repository now supports **12 major academic languages** with complete translations:
+Each language has a directory with nine category files. Some files contain only a list of topics and tags. The F1 example is available in every directory.
 
-### Language Coverage:
-- **🇺🇸 English (EN)**: 9 category files
-- **🇯🇵 Japanese (JP)**: 9 category files  
-- **🇨🇳 Chinese (ZH)**: 9 category files
-- **🇩🇪 German (DE)**: 9 category files
-- **🇫🇷 French (FR)**: 9 category files
-- **🇪🇸 Spanish (ES)**: 9 category files
-- **🇮🇹 Italian (IT)**: 9 category files
-- **🇵🇹 Portuguese (PT)**: 9 category files
-- **🇷🇺 Russian (RU)**: 9 category files
-- **🇸🇦 Arabic (AR)**: 9 category files
-- **🇰🇷 Korean (KO)**: 9 category files
-- **🇮🇳 Hindi (HI)**: 9 category files
+| Language | Directory | Language | Directory |
+| --- | --- | --- | --- |
+| English | [EN](Prompts/EN) | Japanese | [JP](Prompts/JP) |
+| Chinese | [ZH](Prompts/ZH) | German | [DE](Prompts/DE) |
+| French | [FR](Prompts/FR) | Spanish | [ES](Prompts/ES) |
+| Italian | [IT](Prompts/IT) | Portuguese | [PT](Prompts/PT) |
+| Russian | [RU](Prompts/RU) | Arabic | [AR](Prompts/AR) |
+| Korean | [KO](Prompts/KO) | Hindi | [HI](Prompts/HI) |
 
-**Total: 108 category files across 12 languages**
-
-### Benefits:
-- **Global Accessibility**: Researchers worldwide can access prompts in their native language
-- **Cultural Adaptation**: Academic terminology properly translated for each language
-- **Consistent Quality**: Same high standards maintained across all translations
-- **Easy Navigation**: Identical structure across all language folders
-
----
-
-**Happy researching in your preferred language! 🎓🌍✨**
+Run `bash scripts/utils/validate_prompts_sync.sh` to compare entry counts against English. Check the order manually before you copy a translation by position.
