@@ -114,3 +114,11 @@ teardown() {
     run print_color '\033[1m' 'C:\new\test\c'
     [ "$output" = 'C:\new\test\c' ]
 }
+
+@test "narrow result summaries keep wide characters intact" {
+    export LC_ALL=C.UTF-8
+    measure_label '检索提示词' 5
+    [ "$LABEL_TEXT" = '检索…' ]
+    measure_label '检索' 4
+    [ "$LABEL_TEXT" = '检索' ]
+}

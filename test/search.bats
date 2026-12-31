@@ -199,3 +199,11 @@ EOF
     [[ "$output" == *'Invalid'*'Alpha'*'Invalid'* ]]
     [[ "$output" != *'value too great'* ]]
 }
+
+@test "redirected search returns every result without clipping or pagination" {
+    export COLUMNS=32 LINES=8 TERM=xterm
+    run bash "$search" -c general Examples </dev/null
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Research · Examples'*'First entry.'*'Review · Examples'*'Second entry.'* ]]
+    [[ "$output" != *'Next'* && "$output" != *'…'* ]]
+}

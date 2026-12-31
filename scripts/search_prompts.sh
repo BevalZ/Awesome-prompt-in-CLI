@@ -68,6 +68,7 @@ SEARCH_RESULTS_DESCRIPTIONS=()
 
 # Function to clear search results
 clear_search_results() {
+    RESULT_START=0
     SEARCH_RESULTS_COUNT=0
     SEARCH_RESULTS_TITLES=()
     SEARCH_RESULTS_FILES=()
@@ -147,7 +148,6 @@ browse_category_prompts() {
     clear_search_results
     search_in_file "$PROMPTS_DIR/$category.md" ''
     while true; do
-        ui_clear
         if (( SEARCH_RESULTS_COUNT )); then
             display_search_summary "$category"
         else
@@ -162,6 +162,7 @@ browse_category_prompts() {
         while true; do
             ui_prompt "$(get_string SELECT_OPTION "$lang")"
             safe_read -r choice || return 1
+            if (( SEARCH_RESULTS_COUNT )) && change_page "$choice"; then break; fi
             case $choice in
                 1)
                     if (( SEARCH_RESULTS_COUNT )); then
@@ -266,22 +267,70 @@ search_in_file() {
     fi
 }
 
+# Clip only the interactive summary. Full previews, copies and pipes keep all text.
+result_text() {
+    if [[ -t 0 && -t 1 ]] && (( UI_WIDTH > 9 )); then
+        measure_label "$1" "$((UI_WIDTH - 8))"
+    else
+        LABEL_TEXT=$1
+    fi
+}
+
+change_page() {
+    case $1 in
+        n|N)
+            (( RESULT_START + RESULT_LIMIT < SEARCH_RESULTS_COUNT )) || return 1
+            RESULT_START=$((RESULT_START + RESULT_LIMIT))
+            ;;
+        p|P)
+            (( RESULT_START > 0 )) || return 1
+            RESULT_START=$((RESULT_START - RESULT_LIMIT))
+            if (( RESULT_START < 0 )); then RESULT_START=0; fi
+            ;;
+        *) return 1 ;;
+    esac
+}
+
 display_search_summary() {
-    local lang i category tags description heading=${1:-}
+    local lang i category tags description heading=${1:-} reserved=9
+    local end=$SEARCH_RESULTS_COUNT count=$SEARCH_RESULTS_COUNT
     lang=$(read_profile_value INTERFACE_LANGUAGE EN)
-    if [[ -z $heading ]]; then heading=$(get_string RESULTS "$lang"); fi
-    printf '\n  %s%s%s  %s%s%s\n\n' "$UI_STRONG" "$heading" "$UI_RESET" "$UI_ACCENT" "$SEARCH_RESULTS_COUNT" "$UI_RESET"
-    for i in "${!SEARCH_RESULTS_TITLES[@]}"; do
+    if [[ -z $heading ]]; then
+        heading=$(get_string RESULTS "$lang")
+        reserved=7
+    fi
+    RESULT_LIMIT=$SEARCH_RESULTS_COUNT
+    if [[ -t 0 && -t 1 ]]; then
+        ui_init
+        RESULT_LIMIT=$(((UI_HEIGHT - reserved) / 4))
+        if (( RESULT_LIMIT < 1 )); then RESULT_LIMIT=1; fi
+        if (( RESULT_START + RESULT_LIMIT < end )); then end=$((RESULT_START + RESULT_LIMIT)); fi
+        if (( RESULT_START > 0 || end < SEARCH_RESULTS_COUNT )); then
+            count="$((RESULT_START+1))-$end / $SEARCH_RESULTS_COUNT"
+        fi
+        ui_clear
+    fi
+    printf '\n  %s%s%s  %s%s%s\n\n' "$UI_STRONG" "$heading" "$UI_RESET" "$UI_ACCENT" "$count" "$UI_RESET"
+    for ((i=RESULT_START; i<end; i++)); do
         category=${SEARCH_RESULTS_FILES[i]##*/}
         tags=${SEARCH_RESULTS_TAGS[i]}
         description=${SEARCH_RESULTS_DESCRIPTIONS[i]}
-        ui_choice "$((i+1))" "${SEARCH_RESULTS_TITLES[i]}"
-        printf '      %s%s%s%s\n' "$UI_FAINT" "${category%.md}" "${tags:+  ·  $tags}" "$UI_RESET"
+        result_text "${SEARCH_RESULTS_TITLES[i]}"
+        ui_choice "$((i+1))" "$LABEL_TEXT"
+        result_text "${category%.md}${tags:+  ·  $tags}"
+        printf '      %s%s%s\n' "$UI_FAINT" "$LABEL_TEXT" "$UI_RESET"
         if [[ -n $description ]]; then
-            printf '      %s\n' "$description"
+            result_text "$description"
+            printf '      %s\n' "$LABEL_TEXT"
         fi
         printf '\n'
     done
+    if (( RESULT_START > 0 || end < SEARCH_RESULTS_COUNT )); then
+        printf '  '
+        if (( RESULT_START > 0 )); then printf 'p  %s    ' "$(get_string PREVIOUS_PAGE "$lang")"; fi
+        if (( end < SEARCH_RESULTS_COUNT )); then printf 'n  %s' "$(get_string NEXT_PAGE "$lang")"; fi
+        printf '\n'
+    fi
 }
 
 show_prompt_details() {
@@ -436,6 +485,7 @@ perform_search() {
         while true; do
             ui_prompt "$(get_string SELECT_OPTION "$lang")" "$choices"
             safe_read -r selection || return 0
+            if change_page "$selection"; then break; fi
             case $selection in
                 '') return 0 ;;
                 m|M) return 1 ;;

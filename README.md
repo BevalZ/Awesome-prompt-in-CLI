@@ -176,6 +176,8 @@ Interactive tool for adding new academic prompts with proper formatting and vali
 ```
 Search matches literal text and ignores case. Quote a phrase to search for it as a unit. Separate arguments match any of the terms.
 
+In a terminal, press `n` or `p` and Enter to change pages. Enter a result number to read the full prompt. Choose `3` to return to the same page. Redirected output includes all results.
+
 #### 3. Manage Categories
 ```bash
 ./scripts/manage_categories.sh

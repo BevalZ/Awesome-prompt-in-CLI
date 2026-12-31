@@ -41,6 +41,8 @@ get_string() {
                 "BACK_TO_SEARCH_RESULTS") echo "Back to results" ;;
                 "COPY_SPECIFIC_LANGUAGE") echo "Copy in another language" ;;
                 "COPY_PROMPT_TO_CLIPBOARD") echo "Copy prompt" ;;
+                "PREVIOUS_PAGE") echo "Previous" ;;
+                "NEXT_PAGE") echo "Next" ;;
                 "RESULTS") echo "Results" ;;
                 "SEARCH_KEYS") echo "q  Quit    help  Search tips" ;;
                 "RESULT_KEYS") echo "Enter  Done    m  Menu" ;;
@@ -326,6 +328,8 @@ get_string() {
                 "BACK_TO_SEARCH_RESULTS") echo "返回搜索结果" ;;
                 "COPY_SPECIFIC_LANGUAGE") echo "复制其他语言版本" ;;
                 "COPY_PROMPT_TO_CLIPBOARD") echo "复制提示词" ;;
+                "PREVIOUS_PAGE") echo "上一页" ;;
+                "NEXT_PAGE") echo "下一页" ;;
                 "RESULTS") echo "搜索结果" ;;
                 "SEARCH_KEYS") echo "q  退出    help  搜索帮助" ;;
                 "RESULT_KEYS") echo "回车  结束    m  返回菜单" ;;

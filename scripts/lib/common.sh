@@ -185,6 +185,11 @@ ui_init() {
         UI_WIDTH=$(tput cols 2>/dev/null || true)
     fi
     [[ $UI_WIDTH =~ ^[1-9][0-9]{0,3}$ ]] || UI_WIDTH=80
+    UI_HEIGHT=${LINES:-}
+    if [[ -z $UI_HEIGHT && -t 1 ]]; then
+        UI_HEIGHT=$(tput lines 2>/dev/null || true)
+    fi
+    [[ $UI_HEIGHT =~ ^[1-9][0-9]{0,3}$ ]] || UI_HEIGHT=24
     UI_ACCENT='' UI_STRONG='' UI_FAINT='' UI_RESET=''
     if terminal_colors; then
         UI_ACCENT=$'\033[1;34m'
@@ -224,20 +229,30 @@ ui_prompt() {
 }
 
 # Cell widths for the scripts and symbols used in menu labels.
-get_display_width() {
-    local text=$1 width=0 i code
+measure_label() {
+    local text=$1 limit=${2:-0} i code cells
+    LABEL_WIDTH=0
+    LABEL_TEXT=$text
     for ((i = 0; i < ${#text}; i++)); do
         printf -v code '%d' "'${text:i:1}"
+        cells=1
         if (( (code >= 0x300 && code <= 0x36f) || code == 0xfe0f || code == 0x200d )); then
-            continue
+            cells=0
         elif (( (code >= 0x2e80 && code <= 0xa4cf) || (code >= 0xac00 && code <= 0xd7a3) ||
                 (code >= 0xff01 && code <= 0xff60) || (code >= 0x1f300 && code <= 0x1faff) )); then
-            width=$((width + 2))
-        else
-            width=$((width + 1))
+            cells=2
         fi
+        if (( limit > 0 && LABEL_WIDTH + cells > limit )); then
+            LABEL_TEXT="${text:0:i}…"
+            break
+        fi
+        LABEL_WIDTH=$((LABEL_WIDTH + cells))
     done
-    printf '%s\n' "$width"
+}
+
+get_display_width() {
+    measure_label "$1"
+    printf '%s\n' "$LABEL_WIDTH"
 }
 
 # Export functions for use in other scripts
@@ -249,6 +264,7 @@ export -f read_profile_value
 export -f write_profile_value
 export -f terminal_colors
 export -f print_color
+export -f measure_label
 export -f get_display_width
 
 
