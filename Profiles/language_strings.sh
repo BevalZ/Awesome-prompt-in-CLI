@@ -73,9 +73,10 @@ get_string() {
                 "LANGUAGES_CATEGORIES") echo "🌍 Languages & Categories Guide" ;;
                 "SMART_NAVIGATION") echo "🎭 Smart Navigation Guide" ;;
                 # Statistics Menu
-                "STATS_MENU_TITLE") echo "📊 Repository Statistics" ;;
-                "RETURN_TO_MAIN") echo "🔙 Return to Main Menu" ;;
-                "VIEW_STATS_AGAIN") echo "📊 View Statistics Again" ;;
+                "STATS_PROMPTS") echo "Prompts" ;;
+                "STATS_CATEGORIES") echo "Categories" ;;
+                "STATS_AREAS") echo "Research areas" ;;
+                "STATS_TYPES") echo "Prompt categories" ;;
                 # Profile Menu
                 "PROFILE_MENU_TITLE") echo "⚙️ User Profile Management" ;;
                 "VIEW_CURRENT_PROFILE") echo "📋 View Current Profile" ;;
@@ -376,9 +377,10 @@ get_string() {
                 "LANGUAGES_CATEGORIES") echo "🌍 语言与类别指南" ;;
                 "SMART_NAVIGATION") echo "🎭 智能导航指南" ;;
                 # Statistics Menu
-                "STATS_MENU_TITLE") echo "📊 仓库统计" ;;
-                "RETURN_TO_MAIN") echo "🔙 返回主菜单" ;;
-                "VIEW_STATS_AGAIN") echo "📊 再次查看统计" ;;
+                "STATS_PROMPTS") echo "提示词总数" ;;
+                "STATS_CATEGORIES") echo "分类数" ;;
+                "STATS_AREAS") echo "研究领域" ;;
+                "STATS_TYPES") echo "提示词类型" ;;
                 # Profile Menu
                 "PROFILE_MENU_TITLE") echo "⚙️ 用户配置文件管理" ;;
                 "VIEW_CURRENT_PROFILE") echo "📋 查看当前配置文件" ;;

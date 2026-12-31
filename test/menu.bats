@@ -48,3 +48,52 @@ setup() {
     [[ "$output" == *'Interactive search'*'Browse categories'*'Academic prompts'* ]]
     [[ "$output" != *'Press Enter'* ]]
 }
+
+@test "statistics count only tag lists and include empty categories" {
+    mkdir -p "$app/Prompts/EN"
+    printf '# Empty\n' > "$app/Prompts/EN/empty.md"
+    cat > "$app/Prompts/EN/sample.md" <<'EOF'
+# Sample
+## Research Areas
+- Research
+## Prompt Categories
+- Review
+- Analysis
+### Example
+```
+- Body item
+## Research Areas
+- Another body item
+```
+EOF
+    run bash "$app/main.sh" --no-welcome <<< $'4\n1\n8'
+    [ "$status" -eq 0 ]
+    grep -Eq '^ +Empty +0$' <<< "$output"
+    grep -Eq '^ +Sample +1$' <<< "$output"
+    grep -Eq '^ +Categories +2$' <<< "$output"
+    grep -Eq '^ +Prompts +1$' <<< "$output"
+    grep -Eq '^ +Research areas +1$' <<< "$output"
+    grep -Eq '^ +Prompt categories +2$' <<< "$output"
+}
+
+@test "statistics show the English source in Chinese and refresh before returning" {
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$app/Profiles/user_profile.conf"
+    mkdir -p "$app/Prompts/EN"
+    printf '# Example\r\n## Prompt Categories\r\n- Review\r\n### Example\r\n' > "$app/Prompts/EN/example.md"
+    run bash "$app/main.sh" --no-welcome <<< $'4\n2\nq\n8'
+    [ "$status" -eq 0 ]
+    [ "$(grep -cE '^ +统计 +EN$' <<< "$output")" -eq 2 ]
+    grep -Eq '^ +提示词类型 +1$' <<< "$output"
+    [[ "$output" == *'返回主菜单'*'刷新'*'学术提示词'* ]]
+    [[ "$output" != *$'\033'* && "$output" != *$'\r'* ]]
+}
+
+@test "statistics handle a missing or empty library and EOF" {
+    run bash "$app/main.sh" --no-welcome <<< $'4\n\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'No categories found.'*'Academic prompts'* ]]
+    mkdir -p "$app/Prompts/EN"
+    run bash "$app/main.sh" --no-welcome <<< '4'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'No categories found.'* ]]
+}

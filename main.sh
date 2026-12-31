@@ -64,126 +64,68 @@ show_main_menu() {
     ui_rule
 }
 
-# Function to show statistics
-show_statistics() {
-    # Save current shell options
-    local old_opts
-    old_opts="$(set +o)"
-    
-    # Disable strict error handling for this function
-    set +euo pipefail
-    
-    print_header
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    print_color "$BOLD$CYAN" "$(get_string "STATS_MENU_TITLE" "$interface_lang")"
-    echo ""
-    
-    local prompts_dir="$SCRIPT_DIR/Prompts/EN"
-    
-    if [[ ! -d "$prompts_dir" ]]; then
-        print_color "$RED" "❌ Prompts directory not found at: $prompts_dir"
-        print_color "$BLUE" "Press Enter or type 'q' to return to main menu..."
-        safe_read -r input
-        if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-            return
-        fi
-        return
+stat_row() {
+    local label=$1 count=$2 hint=${3:-} width=$((UI_WIDTH < 36 ? UI_WIDTH : 36))
+    # Reserve two spaces on each side of the label, an ellipsis and four digits.
+    measure_label "$label" "$((width - 9))"
+    if [[ $LABEL_TEXT != "$label" ]]; then LABEL_WIDTH=$((LABEL_WIDTH + 1)); fi
+    printf '  %s%*d' "$LABEL_TEXT" "$((width - 2 - LABEL_WIDTH))" "$count"
+    if [[ -n $hint && $hint != "$label" && $UI_WIDTH -ge 68 ]]; then
+        measure_label "$hint" "$((UI_WIDTH - width - 5))"
+        printf '    %s%s%s' "$UI_FAINT" "$LABEL_TEXT" "$UI_RESET"
     fi
-    
-    local total_files=0
-    local total_prompts=0
-    local total_research_areas=0
-    local total_prompt_categories=0
-    
-    print_color "$BLUE" "📂 Categories Overview:"
-    echo ""
-    
-    for file in "$prompts_dir"/*.md; do
-        [[ -f "$file" ]] || continue
-        
-        ((total_files++))
-        local category
-        category="$(basename "$file" .md)"
-        local title
-        title="$(head -n 1 "$file" | sed 's/^# //')"
-        
-        # Count prompts
-        local prompt_count=0
-        if grep -q "^### " "$file" 2>/dev/null; then
-            prompt_count=$(grep -c "^### " "$file" 2>/dev/null)
-        fi
-        
-        # Count research areas
-        local research_count=0
-        if sed -n '/## Research Areas/,/^## /p' "$file" | grep -q '^- ' 2>/dev/null; then
-            research_count=$(sed -n '/## Research Areas/,/^## /p' "$file" | grep -c '^- ' 2>/dev/null)
-        fi
-        
-        # Count prompt categories
-        local category_count=0
-        if sed -n '/## Prompt Categories/,/^## /p' "$file" | grep -q '^- ' 2>/dev/null; then
-            category_count=$(sed -n '/## Prompt Categories/,/^## /p' "$file" | grep -c '^- ' 2>/dev/null)
-        fi
-        
-        total_prompts=$((total_prompts + prompt_count))
-        total_research_areas=$((total_research_areas + research_count))
-        total_prompt_categories=$((total_prompt_categories + category_count))
-        
-        printf "  %-25s %s\n" "$category" "($prompt_count prompts)"
-        print_color "$YELLOW" "    └─ $title"
-        echo ""
+    printf '\n'
+}
+
+render_statistics() {
+    local lang=$1 file category title prompts areas types
+    local total_files=0 total_prompts=0 total_areas=0 total_types=0
+    ui_header "$(get_string REPO_STATS "$lang")" EN
+    printf '  %s%s%s\n' "$UI_STRONG" "$(get_string AVAILABLE_CATEGORIES "$lang")" "$UI_RESET"
+    for file in "$SCRIPT_DIR"/Prompts/EN/*.md; do
+        [[ -f $file ]] || continue
+        category=${file##*/}
+        category=${category%.md}
+        IFS= read -r title < "$file" || true
+        title=${title%$'\r'}
+        [[ $title == '# '* ]] || title=''
+        title=${title#\# }
+        prompts=$(awk '/^### / { ++n } END { print n+0 }' "$file")
+        areas=$(section_items "$file" '## Research Areas' | wc -l)
+        types=$(section_items "$file" '## Prompt Categories' | wc -l)
+        total_files=$((total_files + 1))
+        total_prompts=$((total_prompts + prompts))
+        total_areas=$((total_areas + areas))
+        total_types=$((total_types + types))
+        stat_row "${title:-$category}" "$prompts" "$category"
     done
-    
-    if [[ $total_files -eq 0 ]]; then
-        print_color "$YELLOW" "No category files found in $prompts_dir"
-        print_color "$BLUE" "Press Enter or type 'q' to return to main menu..."
-        safe_read -r input
-        if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-            return
-        fi
-        return
+    if (( total_files == 0 )); then
+        printf '  %s\n' "$(get_string NO_CATEGORIES_FOUND "$lang")"
+        return 0
     fi
-    
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
-    print_color "$BOLD$GREEN" "📈 Summary:"
-    echo ""
-    print_color "$CYAN" "  📁 Categories:        $total_files"
-    print_color "$CYAN" "  📝 Total Prompts:     $total_prompts"
-    print_color "$CYAN" "  🔬 Research Areas:    $total_research_areas"
-    print_color "$CYAN" "  📋 Prompt Categories: $total_prompt_categories"
-    echo ""
-    
-    # Restore original shell options
-    eval "$old_opts"
-    
-    # Add return to main menu option
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    print_color "$GREEN" "  1. $(get_string "RETURN_TO_MAIN" "$interface_lang")"
-    print_color "$GREEN" "  2. $(get_string "VIEW_STATS_AGAIN" "$interface_lang")"
-    echo ""
-    
+    ui_rule
+    stat_row "$(get_string STATS_PROMPTS "$lang")" "$total_prompts"
+    stat_row "$(get_string STATS_CATEGORIES "$lang")" "$total_files"
+    stat_row "$(get_string STATS_AREAS "$lang")" "$total_areas"
+    stat_row "$(get_string STATS_TYPES "$lang")" "$total_types"
+}
+
+show_statistics() {
+    local lang=$1 choice
     while true; do
-        echo -n "Select option (1-2) or type 'q' to return: "
-        safe_read -r stat_choice
-        
-        case $stat_choice in
-            1|q|Q|"")
-                break
-                ;;
-            2)
-                show_statistics
-                return
-                ;;
-            *)
-                print_color "$RED" "Invalid choice. Please select 1-2 or type 'q' to return."
-                sleep 1
-                ;;
-        esac
+        render_statistics "$lang"
+        ui_rule
+        ui_choice 1 "$(get_string BACK_TO_MAIN_MENU "$lang")"
+        ui_choice 2 "$(get_string REFRESH "$lang")"
+        while true; do
+            ui_prompt "$(get_string SELECT_OPTION "$lang")" '1-2 / q'
+            safe_read -r choice || return 0
+            case $choice in
+                1|q|Q|'') return 0 ;;
+                2) break ;;
+                *) print_color "$RED" "$(get_string INVALID_CHOICE "$lang") 1-2." ;;
+            esac
+        done
     done
 }
 
@@ -808,7 +750,7 @@ main() {
                 run_tool "scripts/manage_categories.sh"
                 ;;
             4)
-                show_statistics
+                show_statistics "$lang"
                 ;;
             5)
                 show_translation_menu
