@@ -121,3 +121,21 @@ setup() {
     [ "$(grep -c '11  Back to interface' <<< "$output")" -eq 3 ]
     cmp "$app/Profiles/default_profile.conf" "$profile"
 }
+
+@test "search preferences accept boundary sizes and a valid mode after retry" {
+    run bash "$settings" <<< $'2\n3\n1\n0\n1\n1\n51\n50\n2\nbad\nquick\n3\n6\n5'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Saved only'*'Search history'*'Invalid choice'*'Search history'*'1'*'50'*'quick'* ]]
+    grep -qx 'SEARCH_HISTORY_SIZE=50' "$profile"
+    grep -qx 'DEFAULT_SEARCH_MODE=quick' "$profile"
+}
+
+@test "search preferences handle malformed sizes, cancellation and EOF" {
+    printf 'INTERFACE_LANGUAGE=ZH\nSEARCH_HISTORY_SIZE=8\n' > "$profile"
+    cp "$profile" "$app/before"
+    run bash "$settings" <<< $'2\n3\n1\n08\n\n2\nq\n1'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'搜索历史条数'*'无效选择'*'搜索模式'* ]]
+    [[ "$output" != *'base'* && "$output" != *'TODO'* ]]
+    cmp "$app/before" "$profile"
+}

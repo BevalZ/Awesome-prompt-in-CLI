@@ -93,7 +93,6 @@ get_string() {
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 Languages & Categories Guide" ;;
                 "SMART_NAV_TITLE") echo "🎭 Smart Navigation Guide" ;;
                 # Profile Management sub-functions
-                "SEARCH_SETTINGS_TITLE") echo "🔍 Search Settings" ;;
                 "TOOL_SETTINGS_TITLE") echo "🛠️ Tool Settings" ;;
                 "RESET_DEFAULTS_TITLE") echo "🔄 Reset to Default Settings" ;;
                 # Common UI elements
@@ -253,9 +252,7 @@ get_string() {
                 "NONE") echo "(none)" ;;
                 "BULLET_POINT") echo "•" ;;
                 "SELECT_INTERFACE_STYLE") echo "Invalid style. Choose a listed value." ;;
-                "SELECT_SETTING_TO_EDIT") echo "Select setting to edit (1-3):" ;;
-                "ENTER_SEARCH_HISTORY_SIZE") echo "Enter search history size (1-50):" ;;
-                "SELECT_DEFAULT_SEARCH_MODE") echo "Select default search mode (interactive/quick/category):" ;;
+                "SELECT_DEFAULT_SEARCH_MODE") echo "Choose a listed search mode." ;;
                 "SELECT_TOOL_SETTING_TO_EDIT") echo "Select setting to edit (1-4):" ;;
                 "ENABLE_STRICT_PROMPT_VALIDATION") echo "Enable strict prompt validation? (y/n):" ;;
                 "ENABLE_AUTO_TRANSLATION") echo "Enable auto-translation? (y/n):" ;;
@@ -393,7 +390,6 @@ get_string() {
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 语言与类别指南" ;;
                 "SMART_NAV_TITLE") echo "🎭 智能导航指南" ;;
                 # Profile Management sub-functions
-                "SEARCH_SETTINGS_TITLE") echo "🔍 搜索设置" ;;
                 "TOOL_SETTINGS_TITLE") echo "🛠️ 工具设置" ;;
                 "RESET_DEFAULTS_TITLE") echo "🔄 重置为默认设置" ;;
                 # Common UI elements
@@ -556,9 +552,7 @@ get_string() {
                 "NONE") echo "（无）" ;;
                 "BULLET_POINT") echo "•" ;;
                 "SELECT_INTERFACE_STYLE") echo "样式无效，请选择列出的值。" ;;
-                "SELECT_SETTING_TO_EDIT") echo "选择要编辑的设置 (1-3)：" ;;
-                "ENTER_SEARCH_HISTORY_SIZE") echo "输入搜索历史大小 (1-50)：" ;;
-                "SELECT_DEFAULT_SEARCH_MODE") echo "选择默认搜索模式 (interactive/quick/category)：" ;;
+                "SELECT_DEFAULT_SEARCH_MODE") echo "请选择列出的搜索模式。" ;;
                 "SELECT_TOOL_SETTING_TO_EDIT") echo "选择要编辑的设置 (1-4)：" ;;
                 "ENABLE_STRICT_PROMPT_VALIDATION") echo "启用严格提示验证？(y/n)：" ;;
                 "ENABLE_AUTO_TRANSLATION") echo "启用自动翻译？(y/n)：" ;;

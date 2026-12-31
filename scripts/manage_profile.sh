@@ -287,59 +287,42 @@ show_interface_language_menu() {
     fi
 }
 
-# Function to edit search settings
 edit_search_settings() {
+    local lang REPLY value
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
     while true; do
-        print_header
-        print_color "$BOLD$CYAN" "🔍 Search Settings"
-        echo ""
-        
-        local search_history_size
-        search_history_size="$(read_profile_value "SEARCH_HISTORY_SIZE" "10")"
-        local default_search_mode
-        default_search_mode="$(read_profile_value "DEFAULT_SEARCH_MODE" "interactive")"
-        
-        print_color "$GREEN" "Current Settings:"
-        print_color "$CYAN" "  1. Search History Size: $search_history_size queries ⚠️  TODO: Not implemented in main scripts"
-        print_color "$CYAN" "  2. Default Search Mode: $default_search_mode ⚠️  TODO: Not implemented in main scripts"
-        print_color "$GREEN" "  3. 🔙 Back to Edit Menu"
-        echo ""
-        
-        echo -n "$(get_string "SELECT_SETTING_TO_EDIT" "$interface_lang"): "
-        safe_read -r setting_choice
-        
-        case $setting_choice in
+        ui_header "$(get_string SEARCH_SETTINGS "$lang")" "$lang"
+        printf '  %s%s%s\n' "$UI_STRONG" "$(get_string SAVED_ONLY "$lang")" "$UI_RESET"
+        profile_choice "$lang" 1 SEARCH_HISTORY_SIZE 10
+        profile_choice "$lang" 2 DEFAULT_SEARCH_MODE interactive
+        printf '\n'
+        ui_choice 3 "$(get_string BACK_TO_EDIT_MENU "$lang")"
+        read_profile_choice "$lang" 3 || return 0
+        case $REPLY in
             1)
-                echo -n "$(get_string "ENTER_SEARCH_HISTORY_SIZE" "$interface_lang"): "
-                safe_read -r value
-                if [[ "$value" =~ ^[0-9]+$ ]] && [[ $value -ge 1 ]] && [[ $value -le 50 ]]; then
-                    write_profile_value "SEARCH_HISTORY_SIZE" "$value"
-                    print_color "$GREEN" "✅ Search history size set to $value"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in the main scripts"
-                else
-                    print_color "$RED" "Invalid size. Please enter a number between 1 and 50."
-                fi
-                sleep 1
+                while true; do
+                    ui_prompt "$(get_string SEARCH_HISTORY_SIZE "$lang")" '1-50'
+                    safe_read -r value || return 0
+                    case $value in
+                        ''|q|Q) break ;;
+                        [1-9]|[1-4][0-9]|50) write_profile_value SEARCH_HISTORY_SIZE "$value"; break ;;
+                        *) print_color "$RED" "  $(get_string INVALID_CHOICE "$lang") 1-50." ;;
+                    esac
+                done
                 ;;
             2)
-                echo -n "$(get_string "SELECT_DEFAULT_SEARCH_MODE" "$interface_lang"): "
-                safe_read -r value
-                if [[ "$value" =~ ^(interactive|quick|category)$ ]]; then
-                    write_profile_value "DEFAULT_SEARCH_MODE" "$value"
-                    print_color "$GREEN" "✅ Default search mode set to $value"
-                    print_color "$YELLOW" "⚠️  Note: This setting is not yet implemented in the main scripts"
-                else
-                    print_color "$RED" "Invalid mode. Please choose: interactive, quick, or category"
-                fi
-                sleep 1
+                printf '  interactive / quick / category\n'
+                while true; do
+                    ui_prompt "$(get_string DEFAULT_SEARCH_MODE "$lang")"
+                    safe_read -r value || return 0
+                    case $value in
+                        ''|q|Q) break ;;
+                        interactive|quick|category) write_profile_value DEFAULT_SEARCH_MODE "$value"; break ;;
+                        *) print_color "$RED" "  $(get_string SELECT_DEFAULT_SEARCH_MODE "$lang")" ;;
+                    esac
+                done
                 ;;
-            3)
-                break
-                ;;
-            *)
-                print_color "$RED" "Invalid choice. Please select 1-3."
-                sleep 1
-                ;;
+            3) return 0 ;;
         esac
     done
 }
