@@ -153,3 +153,18 @@ EOF
     [[ "$output" == *'Command examples  EN'*'search_prompts.sh -b'*'manage_categories.sh -l'*'translate_prompts.sh -v'*'Documentation  EN'* ]]
     [[ "$output" != *'search_prompts.sh -t'* && "$output" != *'add_prompt.sh --help'* ]]
 }
+
+@test "tools guide describes the four scripts and omits unsupported operations" {
+    run bash "$app/main.sh" --no-welcome <<< $'6\n2\n\n8\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Tools  EN'*'scripts/add_prompt.sh'*'scripts/search_prompts.sh'*'scripts/manage_categories.sh'*'scripts/translate_prompts.sh'*'Documentation  EN'* ]]
+    [[ "$output" != *'Auto-numbering'* && "$output" != *'Batch operations'* ]]
+}
+
+@test "task guide shows the actual Chinese menu paths and accepts EOF" {
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$app/Profiles/user_profile.conf"
+    run bash "$app/main.sh" --no-welcome <<< $'6\n7'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'按任务导航  ZH'*'2  搜索提示词'*'2  快速搜索'*'6  使用指南'*'3  文件与格式'*'7  设置'*'2  编辑设置'*'2  界面'*'1  界面语言'* ]]
+    [[ "$output" != *'New User'* ]]
+}

@@ -158,12 +158,12 @@ show_documentation_menu() {
         read_submenu_choice "$lang" 8 || return 0
         case $REPLY in
             1) show_quick_start_guide "$lang" ;;
-            2) show_tools_overview ;;
+            2) show_tools_overview "$lang" ;;
             3) show_structure_and_format ;;
             4) show_readme "$lang" ;;
             5) show_command_help "$lang" ;;
             6) show_languages_categories_guide ;;
-            7) show_smart_navigation_guide ;;
+            7) show_smart_navigation_guide "$lang" ;;
             8) return 0 ;;
         esac
     done
@@ -212,41 +212,18 @@ show_quick_start_guide() {
     guide_footer "$lang"
 }
 
-# Function to show tools overview
 show_tools_overview() {
-    print_header
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
-    print_color "$BOLD$CYAN" "$(get_string "TOOLS_OVERVIEW_TITLE" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "📝 Add Prompt Tool (add_prompt.sh):"
-    print_color "$CYAN" "  • Interactive prompt creation with validation"
-    print_color "$CYAN" "  • Auto-numbering and category selection"
-    print_color "$CYAN" "  • English content detection and preview"
-    echo ""
-    print_color "$GREEN" "🔍 Search Tool (search_prompts.sh):"
-    print_color "$CYAN" "  • Keyword search across all prompts"
-    print_color "$CYAN" "  • Category filtering and tag-based search"
-    print_color "$CYAN" "  • Interactive mode and verbose output"
-    echo ""
-    print_color "$GREEN" "🏷️ Category Management (manage_categories.sh):"
-    print_color "$CYAN" "  • View and add Research Areas"
-    print_color "$CYAN" "  • Manage Prompt Categories"
-    print_color "$CYAN" "  • Batch operations and duplicate prevention"
-    echo ""
-    print_color "$GREEN" "🌍 Translation Tools (translate_prompts.sh):"
-    print_color "$CYAN" "  • Status checking across 12 languages"
-    print_color "$CYAN" "  • Consistency verification"
-    print_color "$CYAN" "  • Prompt counting and statistics"
-    echo ""
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
-    print_color "$BLUE" "$(get_string "PRESS_ENTER_RETURN" "$interface_lang") documentation menu..."
-    safe_read -r input
-    if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-        return
-    fi
+    local lang=$1
+    ui_header "$(get_string TOOLS_OVERVIEW "$lang")" "$lang"
+    guide_section "$(get_string ADD_PROMPT "$lang")" \
+        'scripts/add_prompt.sh' "$(get_string ADD_PROMPT_DESC "$lang")"
+    guide_section "$(get_string SEARCH_PROMPTS "$lang")" \
+        'scripts/search_prompts.sh' "$(get_string SEARCH_PROMPTS_DESC "$lang")"
+    guide_section "$(get_string MANAGE_CATEGORIES "$lang")" \
+        'scripts/manage_categories.sh' "$(get_string MANAGE_CATEGORIES_DESC "$lang")"
+    guide_section "$(get_string TRANSLATION_TOOLS "$lang")" \
+        'scripts/translate_prompts.sh' "$(get_string TRANSLATION_TOOLS_DESC "$lang")"
+    guide_footer "$lang"
 }
 
 # Function to show structure and format guide
@@ -343,47 +320,23 @@ show_languages_categories_guide() {
     fi
 }
 
-# Function to show smart navigation guide
 show_smart_navigation_guide() {
-    print_header
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
-    print_color "$BOLD$CYAN" "$(get_string "SMART_NAV_TITLE" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "Choose your path based on your role:"
-    echo ""
-    print_color "$YELLOW" "🆕 New User (Just getting started?):"
-    print_color "$CYAN" "  1. Read Overview section in README.md"
-    print_color "$CYAN" "  2. Try Quick Start & Common Tasks (option 1)"
-    print_color "$CYAN" "  3. Use Search Tool: ./scripts/search_prompts.sh -i"
-    print_color "$CYAN" "  4. Add your first prompt: ./scripts/add_prompt.sh"
-    echo ""
-    print_color "$YELLOW" "🔍 Prompt Hunter (Looking for existing prompts?):"
-    print_color "$CYAN" "  1. Use Search Tool (Main Menu → 2)"
-    print_color "$CYAN" "  2. Browse Categories: ./scripts/search_prompts.sh -l"
-    print_color "$CYAN" "  3. Check Languages & Categories Guide (option 6)"
-    print_color "$CYAN" "  4. Explore other languages in Prompts/ folders"
-    echo ""
-    print_color "$YELLOW" "✍️ Content Creator (Want to add prompts?):"
-    print_color "$CYAN" "  1. Use Add Prompt Tool (Main Menu → 1)"
-    print_color "$CYAN" "  2. Read Repository Structure & Format (option 3)"
-    print_color "$CYAN" "  3. Review Command Help & Examples (option 5)"
-    print_color "$CYAN" "  4. Check complete README.md for contribution guidelines"
-    echo ""
-    print_color "$YELLOW" "🛠️ Power User (Need advanced features?):"
-    print_color "$CYAN" "  1. All Tools Reference: Command Help & Examples (option 5)"
-    print_color "$CYAN" "  2. Translation Tools (Main Menu → 5)"
-    print_color "$CYAN" "  3. Category Management (Main Menu → 3)"
-    print_color "$CYAN" "  4. Complete Documentation: README.md (option 4)"
-    echo ""
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
-    print_color "$BLUE" "$(get_string "PRESS_ENTER_RETURN" "$interface_lang") documentation menu..."
-    safe_read -r input
-    if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-        return
-    fi
+    local lang=$1
+    ui_header "$(get_string SMART_NAVIGATION "$lang")" "$lang"
+    printf '  %s\n\n' "$(get_string START_AT_HOME "$lang")"
+    guide_section "$(get_string QUICK_START_COMMON_DESC "$lang")" \
+        "2  $(get_string SEARCH_PROMPTS "$lang")" \
+        "2  $(get_string QUICK_KEYWORD_SEARCH "$lang")  ·  F1"
+    guide_section "$(get_string REPO_STRUCTURE_DESC "$lang")" \
+        "6  $(get_string DOCUMENTATION "$lang")" \
+        "3  $(get_string REPO_STRUCTURE "$lang")"
+    guide_section "$(get_string LANGUAGES_CATEGORIES_DESC "$lang")" \
+        "2  $(get_string SEARCH_PROMPTS "$lang")" \
+        "3  $(get_string BROWSE_ALL_CATEGORIES "$lang")"
+    guide_section "$(get_string INTERFACE_LANGUAGE_DESC "$lang")" \
+        "7  $(get_string SETTINGS "$lang") → 2  $(get_string EDIT_SETTINGS "$lang")" \
+        "2  $(get_string INTERFACE_SETTINGS "$lang") → 1  $(get_string INTERFACE_LANGUAGE_SETTING "$lang")"
+    guide_footer "$lang"
 }
 
 # Function to show DeepLX translation menu

@@ -81,6 +81,7 @@ get_string() {
                 "LANGUAGES_CATEGORIES_DESC") echo "Browse the collection" ;;
                 "SMART_NAVIGATION") echo "Where to start" ;;
                 "SMART_NAVIGATION_DESC") echo "Choose a task" ;;
+                "START_AT_HOME") echo "Start each task at the main menu." ;;
                 # Statistics Menu
                 "STATS_PROMPTS") echo "Prompts" ;;
                 "STATS_CATEGORIES") echo "Categories" ;;
@@ -100,10 +101,8 @@ get_string() {
                 "OPEN_PROFILE_FILE") echo "Open profile file" ;;
                 "PROFILE_OPEN_FAILED") echo "Could not open the profile file." ;;
                 # Documentation sub-functions
-                "TOOLS_OVERVIEW_TITLE") echo "🛠️ Tools Overview & Features" ;;
                 "STRUCTURE_FORMAT_TITLE") echo "📁 Repository Structure & Format" ;;
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 Languages & Categories Guide" ;;
-                "SMART_NAV_TITLE") echo "🎭 Smart Navigation Guide" ;;
                 # Common UI elements
                 "CURRENT_SETTINGS") echo "Current Settings:" ;;
                 "PRESS_ENTER_CONTINUE") echo "Press Enter to continue..." ;;
@@ -381,7 +380,8 @@ get_string() {
                 "LANGUAGES_CATEGORIES") echo "语言与分类" ;;
                 "LANGUAGES_CATEGORIES_DESC") echo "查看收录范围" ;;
                 "SMART_NAVIGATION") echo "按任务导航" ;;
-                "SMART_NAVIGATION_DESC") echo "查找、添加或维护提示词" ;;
+                "SMART_NAVIGATION_DESC") echo "查看常用操作的菜单路径" ;;
+                "START_AT_HOME") echo "每项操作都从主菜单开始。" ;;
                 # Statistics Menu
                 "STATS_PROMPTS") echo "提示词总数" ;;
                 "STATS_CATEGORIES") echo "分类数" ;;
@@ -401,10 +401,8 @@ get_string() {
                 "OPEN_PROFILE_FILE") echo "打开配置文件" ;;
                 "PROFILE_OPEN_FAILED") echo "无法打开配置文件。" ;;
                 # Documentation sub-functions
-                "TOOLS_OVERVIEW_TITLE") echo "🛠️ 工具概览与功能" ;;
                 "STRUCTURE_FORMAT_TITLE") echo "📁 仓库结构与格式" ;;
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 语言与类别指南" ;;
-                "SMART_NAV_TITLE") echo "🎭 智能导航指南" ;;
                 # Common UI elements
                 "CURRENT_SETTINGS") echo "当前设置:" ;;
                 "PRESS_ENTER_CONTINUE") echo "按回车键继续..." ;;
