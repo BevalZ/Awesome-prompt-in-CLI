@@ -89,6 +89,7 @@ get_string() {
                 "VIEW_CURRENT_PROFILE") echo "Current settings" ;;
                 "EDIT_SETTINGS") echo "Edit settings" ;;
                 "OPEN_PROFILE_FILE") echo "Open profile file" ;;
+                "PROFILE_OPEN_FAILED") echo "Could not open the profile file." ;;
                 # Documentation sub-functions
                 "QUICK_START_TITLE") echo "📋 Quick Start & Common Tasks" ;;
                 "TOOLS_OVERVIEW_TITLE") echo "🛠️ Tools Overview & Features" ;;
@@ -382,6 +383,7 @@ get_string() {
                 "VIEW_CURRENT_PROFILE") echo "查看当前设置" ;;
                 "EDIT_SETTINGS") echo "编辑设置" ;;
                 "OPEN_PROFILE_FILE") echo "打开配置文件" ;;
+                "PROFILE_OPEN_FAILED") echo "无法打开配置文件。" ;;
                 # Documentation sub-functions
                 "QUICK_START_TITLE") echo "📋 快速开始与常用任务" ;;
                 "TOOLS_OVERVIEW_TITLE") echo "🛠️ 工具概览与功能" ;;

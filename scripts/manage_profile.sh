@@ -362,6 +362,18 @@ reset_to_defaults() {
     fi
 }
 
+open_profile_file() {
+    local editor
+    if [[ -f $PROFILE_FILE ]]; then
+        for editor in code nano vim less; do
+            command -v "$editor" >/dev/null 2>&1 || continue
+            "$editor" "$PROFILE_FILE" || PROFILE_NOTICE=PROFILE_OPEN_FAILED
+            return 0
+        done
+    fi
+    PROFILE_NOTICE=PROFILE_OPEN_FAILED
+}
+
 # Function to show main profile menu
 show_profile_menu() {
     local interface_lang REPLY
@@ -386,22 +398,7 @@ show_profile_menu() {
             3)
                 reset_to_defaults "$interface_lang"
                 ;;
-            4)
-                if [[ -f "$PROFILE_FILE" ]]; then
-                    if command -v code >/dev/null 2>&1; then
-                        code "$PROFILE_FILE"
-                    elif command -v nano >/dev/null 2>&1; then
-                        nano "$PROFILE_FILE"
-                    elif command -v vim >/dev/null 2>&1; then
-                        vim "$PROFILE_FILE"
-                    else
-                        less "$PROFILE_FILE"
-                    fi
-                else
-                    print_color "$RED" "Profile file not found!"
-                    sleep 1
-                fi
-                ;;
+            4) open_profile_file ;;
             5) return 0 ;;
         esac
     done

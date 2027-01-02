@@ -191,3 +191,30 @@ setup() {
     cmp "$app/before" "$profile"
     [ "$(find "$app/Profiles" -type f | wc -l)" -eq 3 ]
 }
+
+@test "opening the profile passes its path to the editor and refreshes settings" {
+    mkdir "$app/bin"
+    cat > "$app/bin/code" <<'EDITOR'
+#!/bin/sh
+printf 'INTERFACE_LANGUAGE=ZH\n' > "$1"
+EDITOR
+    chmod +x "$app/bin/code"
+    export PATH="$app/bin:$PATH"
+    run bash "$settings" <<< $'4\n5'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Open profile file'*'设置  ZH'*'打开配置文件'* ]]
+    grep -qx 'INTERFACE_LANGUAGE=ZH' "$profile"
+}
+
+@test "an editor failure reports the error once and leaves settings usable" {
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$profile"
+    mkdir "$app/bin"
+    printf '#!/bin/sh\nexit 1\n' > "$app/bin/code"
+    chmod +x "$app/bin/code"
+    export PATH="$app/bin:$PATH"
+    run bash "$settings" <<< $'4\n1\n\n5'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'无法打开配置文件'*'查看当前设置  ZH'*'返回主菜单'* ]]
+    [ "$(grep -c '无法打开配置文件' <<< "$output")" -eq 1 ]
+    [ "$(cat "$profile")" = 'INTERFACE_LANGUAGE=ZH' ]
+}
