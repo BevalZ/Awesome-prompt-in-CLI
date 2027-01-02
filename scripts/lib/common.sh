@@ -218,8 +218,27 @@ ui_rule() {
 ui_header() {
     ui_init
     ui_clear
+    ui_heading "$1" "$2"
+}
+
+ui_heading() {
     printf '\n  %s%s%s  %s%s%s\n' "$UI_STRONG" "$1" "$UI_RESET" "$UI_ACCENT" "$2" "$UI_RESET"
     ui_rule
+}
+
+ui_stat_row() {
+    local label=$1 count=$2 hint=${3:-} width=$((UI_WIDTH < 36 ? UI_WIDTH : 36))
+    local value_width
+    measure_label "$count"
+    value_width=$LABEL_WIDTH
+    measure_label "$label" "$((width - 5 - value_width))"
+    if [[ $LABEL_TEXT != "$label" ]]; then LABEL_WIDTH=$((LABEL_WIDTH + 1)); fi
+    printf '  %s%*s%s' "$LABEL_TEXT" "$((width - 2 - LABEL_WIDTH - value_width))" '' "$count"
+    if [[ -n $hint && $hint != "$label" && $UI_WIDTH -ge 68 ]]; then
+        measure_label "$hint" "$((UI_WIDTH - width - 5))"
+        printf '    %s%s%s' "$UI_FAINT" "$LABEL_TEXT" "$UI_RESET"
+    fi
+    printf '\n'
 }
 
 ui_choice() {

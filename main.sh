@@ -64,19 +64,6 @@ show_main_menu() {
     ui_rule
 }
 
-stat_row() {
-    local label=$1 count=$2 hint=${3:-} width=$((UI_WIDTH < 36 ? UI_WIDTH : 36))
-    # Reserve two spaces on each side of the label, an ellipsis and four digits.
-    measure_label "$label" "$((width - 9))"
-    if [[ $LABEL_TEXT != "$label" ]]; then LABEL_WIDTH=$((LABEL_WIDTH + 1)); fi
-    printf '  %s%*d' "$LABEL_TEXT" "$((width - 2 - LABEL_WIDTH))" "$count"
-    if [[ -n $hint && $hint != "$label" && $UI_WIDTH -ge 68 ]]; then
-        measure_label "$hint" "$((UI_WIDTH - width - 5))"
-        printf '    %s%s%s' "$UI_FAINT" "$LABEL_TEXT" "$UI_RESET"
-    fi
-    printf '\n'
-}
-
 render_statistics() {
     local lang=$1 file category title prompts areas types
     local total_files=0 total_prompts=0 total_areas=0 total_types=0
@@ -97,17 +84,17 @@ render_statistics() {
         total_prompts=$((total_prompts + prompts))
         total_areas=$((total_areas + areas))
         total_types=$((total_types + types))
-        stat_row "${title:-$category}" "$prompts" "$category"
+        ui_stat_row "${title:-$category}" "$prompts" "$category"
     done
     if (( total_files == 0 )); then
         printf '  %s\n' "$(get_string NO_CATEGORIES_FOUND "$lang")"
         return 0
     fi
     ui_rule
-    stat_row "$(get_string STATS_PROMPTS "$lang")" "$total_prompts"
-    stat_row "$(get_string STATS_CATEGORIES "$lang")" "$total_files"
-    stat_row "$(get_string STATS_AREAS "$lang")" "$total_areas"
-    stat_row "$(get_string STATS_TYPES "$lang")" "$total_types"
+    ui_stat_row "$(get_string STATS_PROMPTS "$lang")" "$total_prompts"
+    ui_stat_row "$(get_string STATS_CATEGORIES "$lang")" "$total_files"
+    ui_stat_row "$(get_string STATS_AREAS "$lang")" "$total_areas"
+    ui_stat_row "$(get_string STATS_TYPES "$lang")" "$total_types"
 }
 
 show_statistics() {
@@ -275,10 +262,10 @@ render_language_coverage() {
         guide_section "$(get_string PROMPT_LANGUAGES "$lang")" "$codes"
         printf '  %s%s%s\n' "$UI_STRONG" "$(get_string FILE_COVERAGE "$lang")" "$UI_RESET"
         while IFS= read -r name; do
-            stat_row "$name" "${counts[$name]}"
+            ui_stat_row "$name" "${counts[$name]}"
         done < <(printf '%s\n' "${!counts[@]}" | LC_ALL=C sort)
         ui_rule
-        stat_row "$(get_string TOTAL_FILES "$lang")" "$total"
+        ui_stat_row "$(get_string TOTAL_FILES "$lang")" "$total"
     else
         printf '  %s\n' "$(get_string NO_CATEGORIES_FOUND "$lang")"
     fi

@@ -35,7 +35,6 @@ source "$SCRIPT_DIR/Profiles/language_strings.sh" 2>/dev/null || true
 
 # Supported languages and their DeepLX codes
 LANGUAGES=("EN" "JP" "ZH" "DE" "FR" "ES" "IT" "PT" "RU" "AR" "KO" "HI")
-LANGUAGE_NAMES=("English" "Japanese" "Chinese" "German" "French" "Spanish" "Italian" "Portuguese" "Russian" "Arabic" "Korean" "Hindi")
 
 # DeepLX language codes mapping
 declare -A DEEPLX_LANG_MAP=(
@@ -332,24 +331,28 @@ show_usage() {
     echo ""
 }
 
-show_status() {
-    print_color "$BLUE" "$(get_string "TRANSLATION_STATUS_TITLE" "EN")"
-    echo ""
-    
-    for i in "${!LANGUAGES[@]}"; do
-        local lang="${LANGUAGES[$i]}"
-        local lang_name="${LANGUAGE_NAMES[$i]}"
-        local lang_dir="$PROMPTS_DIR/$lang"
-        
-        if [[ -d "$lang_dir" ]]; then
-            local file_count
-            file_count="$(find "$lang_dir" -name "*.md" -type f | wc -l)"
-            printf "%-12s %-15s %s files\n" "🌍 $lang" "$lang_name" "$file_count"
+show_language_report() {
+    local report=$1 lang code dir file count
+    local -a files
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    ui_init
+    ui_heading "$(get_string "$report" "$lang")" "$lang"
+    for code in "${LANGUAGES[@]}"; do
+        dir="$PROMPTS_DIR/$code"
+        if [[ -d $dir ]]; then
+            files=()
+            for file in "$dir"/*.md; do
+                [[ -f $file ]] && files+=("$file")
+            done
+            count=${#files[@]}
+            if [[ $report == COUNT_PROMPTS && $count -gt 0 ]]; then
+                count=$(awk '/^### / { ++n } END { print n+0 }' "${files[@]}")
+            fi
         else
-            printf "%-12s %-15s %s\n" "❌ $lang" "$lang_name" "Missing"
+            count=$(get_string FILE_MISSING "$lang")
         fi
+        ui_stat_row "$code  $(get_language_name "$code")" "$count"
     done
-    echo ""
 }
 
 verify_consistency() {
@@ -371,34 +374,6 @@ verify_consistency() {
         done
         echo ""
     done
-}
-
-count_prompts() {
-    print_color "$BLUE" "📈 Prompt Count by Language"
-    echo ""
-    
-    for i in "${!LANGUAGES[@]}"; do
-        local lang="${LANGUAGES[$i]}"
-        local lang_name="${LANGUAGE_NAMES[$i]}"
-        local lang_dir="$PROMPTS_DIR/$lang"
-        
-        if [[ -d "$lang_dir" ]]; then
-            local total_prompts=0
-            for file in "$lang_dir"/*.md; do
-                if [[ -f "$file" ]]; then
-                    local prompt_count
-                    prompt_count="$(grep -c "^### " "$file" 2>/dev/null || echo "0")"
-                    if [[ "$prompt_count" =~ ^[0-9]+$ ]]; then
-                        total_prompts=$((total_prompts + prompt_count))
-                    fi
-                fi
-            done
-            printf "%-12s %-15s %s prompts\n" "🌍 $lang" "$lang_name" "$total_prompts"
-        else
-            printf "%-12s %-15s %s\n" "❌ $lang" "$lang_name" "Missing"
-        fi
-    done
-    echo ""
 }
 
 configure_api() {
@@ -439,13 +414,13 @@ main() {
             show_usage
             ;;
         -s|--status)
-            show_status
+            show_language_report TRANSLATION_STATUS
             ;;
         -v|--verify)
             verify_consistency
             ;;
         -c|--count)
-            count_prompts
+            show_language_report COUNT_PROMPTS
             ;;
         --configure-api)
             configure_api
@@ -540,7 +515,7 @@ main() {
             batch_translate "$source_lang" "$target_langs"
             ;;
         "")
-            show_status
+            show_language_report TRANSLATION_STATUS
             ;;
         *)
             print_color "$RED" "Unknown option: $1"

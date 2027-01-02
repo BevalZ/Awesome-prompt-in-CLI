@@ -273,12 +273,10 @@ get_string() {
                 "SHOW_TRANSLATION_STATUS") echo "Show translation status across all languages" ;;
                 "VERIFY_FILE_CONSISTENCY") echo "Verify file consistency across languages" ;;
                 "COUNT_PROMPTS_IN_LANGUAGE") echo "Count prompts in each language" ;;
-                "TRANSLATION_STATUS_TITLE") echo "📊 Translation Status Across All Languages" ;;
                 "VERIFY_CONSISTENCY_TITLE") echo "🔍 Verifying File Consistency Across Languages" ;;
                 "CHECKING_CATEGORY") echo "Checking" ;;
                 "FILE_FOUND") echo "✅" ;;
-                "FILE_MISSING") echo "❌ (missing)" ;;
-                "COUNT_PROMPTS_TITLE") echo "📈 Prompt Count by Language" ;;
+                "FILE_MISSING") echo "Missing" ;;
                 "CATEGORIES_MANAGEMENT_TITLE") echo "📝 Research Areas and Prompt Categories Management Tool" ;;
                 "LIST_ALL_CATEGORIES_AND_ITEMS") echo "List all categories and their items" ;;
                 "MANAGE_SPECIFIC_CATEGORY") echo "Manage specific category file" ;;
@@ -584,12 +582,10 @@ get_string() {
                 "SHOW_TRANSLATION_STATUS") echo "显示所有语言的翻译状态" ;;
                 "VERIFY_FILE_CONSISTENCY") echo "验证跨语言的文件一致性" ;;
                 "COUNT_PROMPTS_IN_LANGUAGE") echo "计算每种语言的提示数量" ;;
-                "TRANSLATION_STATUS_TITLE") echo "📊 所有语言的翻译状态" ;;
                 "VERIFY_CONSISTENCY_TITLE") echo "🔍 验证跨语言的文件一致性" ;;
                 "CHECKING_CATEGORY") echo "检查" ;;
                 "FILE_FOUND") echo "✅" ;;
-                "FILE_MISSING") echo "❌ (缺失)" ;;
-                "COUNT_PROMPTS_TITLE") echo "📈 按语言统计提示数量" ;;
+                "FILE_MISSING") echo "缺失" ;;
                 "CATEGORIES_MANAGEMENT_TITLE") echo "📝 研究领域和提示类别管理工具" ;;
                 "LIST_ALL_CATEGORIES_AND_ITEMS") echo "列出所有类别及其项目" ;;
                 "MANAGE_SPECIFIC_CATEGORY") echo "管理特定类别文件" ;;
@@ -864,6 +860,8 @@ get_language_name() {
         "JP") echo "日本語" ;;
         "DE") echo "Deutsch" ;;
         "FR") echo "Français" ;;
+        "IT") echo "Italiano" ;;
+        "KO") echo "한국어" ;;
         *) echo "$lang" ;;
     esac
 }
