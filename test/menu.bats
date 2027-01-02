@@ -114,3 +114,24 @@ EOF
     [[ "$output" == *'使用指南  ZH'*'快速开始'*'F1'*'语言与分类'*'返回主菜单'*'请选择'* ]]
     [[ "$output" != *'commands'* && "$output" != *'type '* ]]
 }
+
+@test "redirected README output is complete and leaves the next menu choice alone" {
+    printf '# Example\n\nLast line\n' > "$app/README.md"
+    mkdir "$app/bin"
+    printf '#!/bin/sh\nexit 1\n' > "$app/bin/less"
+    chmod +x "$app/bin/less"
+    export PATH="$app/bin:$PATH"
+    run bash "$app/main.sh" --no-welcome <<< $'6\n4\n8\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'# Example'*'Last line'*'Documentation  EN'*'Academic prompts  EN'* ]]
+    [ "$(grep -c 'Academic prompts  EN' <<< "$output")" -eq 2 ]
+    [[ "$output" != *'Press Enter'* ]]
+}
+
+@test "a missing README reports the problem in Chinese and accepts EOF" {
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$app/Profiles/user_profile.conf"
+    run bash "$app/main.sh" --no-welcome <<< $'6\n4'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'无法读取 README.md'*'使用指南  ZH'* ]]
+    [[ "$output" != *'not found'* ]]
+}

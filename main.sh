@@ -145,7 +145,7 @@ read_submenu_choice() {
 }
 
 show_documentation_menu() {
-    local lang=$1 key number REPLY input
+    local lang=$1 key number REPLY
     while true; do
         ui_header "$(get_string DOCUMENTATION "$lang")" "$lang"
         number=1
@@ -160,29 +160,29 @@ show_documentation_menu() {
             1) show_quick_start_guide ;;
             2) show_tools_overview ;;
             3) show_structure_and_format ;;
-            4)
-                if [[ -f "$SCRIPT_DIR/README.md" ]]; then
-                    less "$SCRIPT_DIR/README.md"
-                    print_color "$BLUE" "Press Enter or type 'q' to return to documentation menu..."
-                    safe_read -r input
-                    if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-                        break
-                    fi
-                else
-                    print_color "$RED" "README.md not found!"
-                    print_color "$BLUE" "Press Enter or type 'q' to return to documentation menu..."
-                    safe_read -r input
-                    if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-                        break
-                    fi
-                fi
-                ;;
+            4) show_readme "$lang" ;;
             5) show_command_help ;;
             6) show_languages_categories_guide ;;
             7) show_smart_navigation_guide ;;
             8) return 0 ;;
         esac
     done
+}
+
+show_readme() {
+    local lang=$1 file="$SCRIPT_DIR/README.md"
+    if [[ -f $file && -r $file ]]; then
+        if [[ -t 0 && -t 1 && ${TERM:-dumb} != dumb ]] && command -v less >/dev/null 2>&1; then
+            less "$file" && return 0
+        fi
+        cat "$file" || print_color "$RED" "  $(get_string README_UNAVAILABLE "$lang")"
+    else
+        print_color "$RED" "  $(get_string README_UNAVAILABLE "$lang")"
+    fi
+    if [[ -t 1 ]]; then
+        ui_prompt "$(get_string PRESS_ENTER_CONTINUE "$lang")"
+        safe_read -r || return 0
+    fi
 }
 
 # Function to show quick start guide

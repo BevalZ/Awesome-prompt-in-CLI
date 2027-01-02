@@ -72,6 +72,7 @@ get_string() {
                 "REPO_STRUCTURE_DESC") echo "How to write a prompt" ;;
                 "COMPLETE_DOCS") echo "README.md" ;;
                 "COMPLETE_DOCS_DESC") echo "Open the full guide" ;;
+                "README_UNAVAILABLE") echo "Cannot read README.md." ;;
                 "COMMAND_HELP") echo "Command examples" ;;
                 "COMMAND_HELP_DESC") echo "Search and check translations" ;;
                 "LANGUAGES_CATEGORIES") echo "Languages & categories" ;;
@@ -372,6 +373,7 @@ get_string() {
                 "REPO_STRUCTURE_DESC") echo "提示词的目录和写法" ;;
                 "COMPLETE_DOCS") echo "README.md" ;;
                 "COMPLETE_DOCS_DESC") echo "阅读完整文档" ;;
+                "README_UNAVAILABLE") echo "无法读取 README.md。" ;;
                 "COMMAND_HELP") echo "命令示例" ;;
                 "COMMAND_HELP_DESC") echo "搜索和检查翻译" ;;
                 "LANGUAGES_CATEGORIES") echo "语言与分类" ;;
