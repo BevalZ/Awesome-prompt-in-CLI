@@ -82,6 +82,10 @@ get_string() {
                 "BACK_TO_INTERFACE") echo "Back to interface" ;;
                 "ANSWER_Y_N") echo "Type y or n. Press Enter to cancel." ;;
                 "RESET_TO_DEFAULTS") echo "Reset to defaults" ;;
+                "RESET_WARNING") echo "All custom settings will be replaced." ;;
+                "RESET_CONFIRM") echo "Restore defaults?" ;;
+                "RESET_DONE") echo "Defaults restored." ;;
+                "RESET_FAILED") echo "Reset failed. Settings unchanged." ;;
                 "VIEW_CURRENT_PROFILE") echo "Current settings" ;;
                 "EDIT_SETTINGS") echo "Edit settings" ;;
                 "OPEN_PROFILE_FILE") echo "Open profile file" ;;
@@ -92,8 +96,6 @@ get_string() {
                 "COMMAND_HELP_TITLE") echo "🔧 Command Help & Examples" ;;
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 Languages & Categories Guide" ;;
                 "SMART_NAV_TITLE") echo "🎭 Smart Navigation Guide" ;;
-                # Profile Management sub-functions
-                "RESET_DEFAULTS_TITLE") echo "🔄 Reset to Default Settings" ;;
                 # Common UI elements
                 "CURRENT_SETTINGS") echo "Current Settings:" ;;
                 "PRESS_ENTER_CONTINUE") echo "Press Enter to continue..." ;;
@@ -252,7 +254,6 @@ get_string() {
                 "BULLET_POINT") echo "•" ;;
                 "SELECT_INTERFACE_STYLE") echo "Invalid style. Choose a listed value." ;;
                 "SELECT_DEFAULT_SEARCH_MODE") echo "Choose a listed search mode." ;;
-                "ARE_YOU_SURE") echo "Are you sure? (y/N):" ;;
                 "TRANSLATION_HELPER_TITLE") echo "🌍 Translation Helper for Academic Prompts" ;;
                 "SHOW_TRANSLATION_STATUS") echo "Show translation status across all languages" ;;
                 "VERIFY_FILE_CONSISTENCY") echo "Verify file consistency across languages" ;;
@@ -374,6 +375,10 @@ get_string() {
                 "BACK_TO_INTERFACE") echo "返回界面设置" ;;
                 "ANSWER_Y_N") echo "请输入 y 或 n，直接回车取消。" ;;
                 "RESET_TO_DEFAULTS") echo "恢复默认设置" ;;
+                "RESET_WARNING") echo "将覆盖所有自定义设置。" ;;
+                "RESET_CONFIRM") echo "确认恢复默认设置？" ;;
+                "RESET_DONE") echo "已恢复默认设置。" ;;
+                "RESET_FAILED") echo "恢复失败，原设置未更改。" ;;
                 "VIEW_CURRENT_PROFILE") echo "查看当前设置" ;;
                 "EDIT_SETTINGS") echo "编辑设置" ;;
                 "OPEN_PROFILE_FILE") echo "打开配置文件" ;;
@@ -384,8 +389,6 @@ get_string() {
                 "COMMAND_HELP_TITLE") echo "🔧 命令帮助与示例" ;;
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 语言与类别指南" ;;
                 "SMART_NAV_TITLE") echo "🎭 智能导航指南" ;;
-                # Profile Management sub-functions
-                "RESET_DEFAULTS_TITLE") echo "🔄 重置为默认设置" ;;
                 # Common UI elements
                 "CURRENT_SETTINGS") echo "当前设置:" ;;
                 "PRESS_ENTER_CONTINUE") echo "按回车键继续..." ;;
@@ -547,7 +550,6 @@ get_string() {
                 "BULLET_POINT") echo "•" ;;
                 "SELECT_INTERFACE_STYLE") echo "样式无效，请选择列出的值。" ;;
                 "SELECT_DEFAULT_SEARCH_MODE") echo "请选择列出的搜索模式。" ;;
-                "ARE_YOU_SURE") echo "您确定吗？(y/N)：" ;;
                 "TRANSLATION_HELPER_TITLE") echo "🌍 学术提示翻译助手" ;;
                 "SHOW_TRANSLATION_STATUS") echo "显示所有语言的翻译状态" ;;
                 "VERIFY_FILE_CONSISTENCY") echo "验证跨语言的文件一致性" ;;

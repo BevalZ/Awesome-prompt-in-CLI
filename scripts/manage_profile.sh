@@ -5,15 +5,8 @@
 
 set -euo pipefail
 
-# Colors for better UX
 RED='\033[0;31m'
-GREEN='\033[0;32m'
-BLUE='\033[0;34m'
-YELLOW='\033[1;33m'
-CYAN='\033[0;36m'
-MAGENTA='\033[0;35m'
-BOLD='\033[1m'
-NC='\033[0m' # No Color
+PROFILE_NOTICE=''
 
 # Script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -33,21 +26,6 @@ DEFAULT_PROFILE="$SCRIPT_DIR/Profiles/default_profile.conf"
 
 # Load language strings
 source "$SCRIPT_DIR/Profiles/language_strings.sh" 2>/dev/null || true
-
-# get_display_width now provided by lib/common.sh
-
-# Function to print header
-print_header() {
-    clear
-    print_color "$BOLD$BLUE" "╔══════════════════════════════════════════════════════════════╗"
-    print_color "$BOLD$BLUE" "║                                                              ║"
-    print_color "$BOLD$BLUE" "║           ⚙️  USER PROFILE MANAGEMENT ⚙️                       ║"
-    print_color "$BOLD$BLUE" "║                                                              ║"
-    print_color "$BOLD$BLUE" "║        Customize Your Academic Prompts Experience            ║"
-    print_color "$BOLD$BLUE" "║                                                              ║"
-    print_color "$BOLD$BLUE" "╚══════════════════════════════════════════════════════════════╝"
-    echo ""
-}
 
 # Function to create default profile if it doesn't exist
 create_default_profile() {
@@ -145,6 +123,10 @@ show_current_profile() {
 read_profile_choice() {
     local lang=$1 last=$2
     ui_rule
+    if [[ -n $PROFILE_NOTICE ]]; then
+        printf '  %s\n' "$(get_string "$PROFILE_NOTICE" "$lang")"
+        PROFILE_NOTICE=''
+    fi
     while true; do
         ui_prompt "$(get_string SELECT_OPTION "$lang")" "1-$last"
         safe_read -r REPLY || return 1
@@ -174,7 +156,7 @@ edit_profile_settings() {
             2) edit_interface_settings ;;
             3) edit_search_settings ;;
             4) edit_tool_settings ;;
-            5) reset_to_defaults ;;
+            5) reset_to_defaults "$interface_lang" ;;
             6) return 0 ;;
         esac
     done
@@ -355,26 +337,28 @@ edit_tool_settings() {
     done
 }
 
-# Function to reset to defaults
 reset_to_defaults() {
-    print_header
-    print_color "$BOLD$CYAN" "🔄 Reset to Default Settings"
-    echo ""
-    print_color "$YELLOW" "⚠️  This will reset ALL your custom settings to defaults!"
-    echo ""
-    echo -n "$(get_string "ARE_YOU_SURE" "$interface_lang"): "
-    safe_read -r confirm
-    
-    if [[ "$confirm" =~ ^[Yy]$ ]]; then
-        if [[ -f "$PROFILE_FILE" ]]; then
-            rm "$PROFILE_FILE"
-        fi
-        create_user_profile
-        print_color "$GREEN" "✅ Settings reset to defaults"
-        sleep 2
+    local lang=$1 answer tmp
+    ui_header "$(get_string RESET_TO_DEFAULTS "$lang")" "$lang"
+    printf '  %s\n' "$(get_string RESET_WARNING "$lang")"
+    ui_rule
+    while true; do
+        ui_prompt "$(get_string RESET_CONFIRM "$lang")" 'y/N'
+        safe_read -r answer || return 0
+        case $answer in
+            y|Y) break ;;
+            ''|n|N|q|Q) return 0 ;;
+            *) print_color "$RED" "  $(get_string ANSWER_Y_N "$lang")" ;;
+        esac
+    done
+
+    # Stage the defaults next to the profile so a failed copy cannot erase it.
+    PROFILE_NOTICE=RESET_FAILED
+    tmp=$(mktemp "$PROFILE_FILE.XXXXXX") || return 0
+    if cp "$DEFAULT_PROFILE" "$tmp" && mv -f "$tmp" "$PROFILE_FILE"; then
+        PROFILE_NOTICE=RESET_DONE
     else
-        print_color "$BLUE" "Reset cancelled"
-        sleep 1
+        rm -f "$tmp"
     fi
 }
 
@@ -400,7 +384,7 @@ show_profile_menu() {
                 edit_profile_settings
                 ;;
             3)
-                reset_to_defaults
+                reset_to_defaults "$interface_lang"
                 ;;
             4)
                 if [[ -f "$PROFILE_FILE" ]]; then

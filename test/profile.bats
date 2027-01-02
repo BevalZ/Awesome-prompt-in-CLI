@@ -158,3 +158,36 @@ setup() {
     [[ "$output" == *'仅保存'*'自动翻译'*'请输入 y 或 n'*'编辑前备份'* ]]
     cmp "$app/before" "$profile"
 }
+
+@test "reset requires explicit confirmation and applies the default language on return" {
+    printf 'INTERFACE_LANGUAGE=ZH\nSHOW_COLORS=false\n' > "$profile"
+    run bash "$app/main.sh" --no-welcome <<< $'7\n3\nY\n5\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'恢复默认设置  ZH'*'将覆盖所有自定义设置'*'y/N'*'Settings  EN'*'Defaults restored.'*'Academic prompts  EN'* ]]
+    [[ "$output" != *$'\033'* && "$output" != *'Press Enter'* ]]
+    cmp "$app/Profiles/default_profile.conf" "$profile"
+}
+
+@test "reset from both menus preserves the profile on cancel and EOF" {
+    printf 'DEFAULT_CATEGORY=engineering\n' > "$profile"
+    run bash "$settings" <<< $'2\n5\nmaybe\nn\n5\n\n6\n3\nq\n3'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Reset to defaults  EN'*'Type y or n'*'Edit settings  EN'*'Settings  EN'* ]]
+    [ "$(grep -c 'Reset to defaults  EN' <<< "$output")" -eq 4 ]
+    [[ "$output" != *'Defaults restored.'* && "$output" != *'USER PROFILE MANAGEMENT'* ]]
+    [ "$(cat "$profile")" = 'DEFAULT_CATEGORY=engineering' ]
+}
+
+@test "a failed reset keeps the original profile and returns to the edit menu" {
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$profile"
+    cp "$profile" "$app/before"
+    mkdir "$app/bin"
+    printf '#!/bin/sh\nexit 1\n' > "$app/bin/cp"
+    chmod +x "$app/bin/cp"
+    export PATH="$app/bin:$PATH"
+    run bash "$settings" <<< $'2\n5\ny\n6\n5'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'编辑设置  ZH'*'恢复失败'*'查看当前设置'* ]]
+    cmp "$app/before" "$profile"
+    [ "$(find "$app/Profiles" -type f | wc -l)" -eq 3 ]
+}
