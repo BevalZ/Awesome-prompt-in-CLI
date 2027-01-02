@@ -271,11 +271,8 @@ get_string() {
                 "SELECT_DEFAULT_SEARCH_MODE") echo "Choose a listed search mode." ;;
                 "TRANSLATION_HELPER_TITLE") echo "🌍 Translation Helper for Academic Prompts" ;;
                 "SHOW_TRANSLATION_STATUS") echo "Show translation status across all languages" ;;
-                "VERIFY_FILE_CONSISTENCY") echo "Verify file consistency across languages" ;;
                 "COUNT_PROMPTS_IN_LANGUAGE") echo "Count prompts in each language" ;;
-                "VERIFY_CONSISTENCY_TITLE") echo "🔍 Verifying File Consistency Across Languages" ;;
-                "CHECKING_CATEGORY") echo "Checking" ;;
-                "FILE_FOUND") echo "✅" ;;
+                "FILE_CHECK_LEGEND") echo "Files found / expected    - Missing" ;;
                 "FILE_MISSING") echo "Missing" ;;
                 "CATEGORIES_MANAGEMENT_TITLE") echo "📝 Research Areas and Prompt Categories Management Tool" ;;
                 "LIST_ALL_CATEGORIES_AND_ITEMS") echo "List all categories and their items" ;;
@@ -515,9 +512,6 @@ get_string() {
                 "LANGUAGE_VERSION_OF_PROMPT") echo "版本的提示" ;;
                 "POSITION") echo "（位置" ;;
                 "IN") echo "在" ;;
-                # Additional missing strings
-                "ERROR_CATEGORY_FILE_NOT_FOUND") echo "错误：未找到类别文件：" ;;
-                "RETURNING_TO_CATEGORY_VIEW") echo "返回类别视图..." ;;
                 # Profile Management strings
                 "IN_USE") echo "已生效" ;;
                 "SAVED_ONLY") echo "仅保存，尚未生效" ;;
@@ -580,11 +574,8 @@ get_string() {
                 "SELECT_DEFAULT_SEARCH_MODE") echo "请选择列出的搜索模式。" ;;
                 "TRANSLATION_HELPER_TITLE") echo "🌍 学术提示翻译助手" ;;
                 "SHOW_TRANSLATION_STATUS") echo "显示所有语言的翻译状态" ;;
-                "VERIFY_FILE_CONSISTENCY") echo "验证跨语言的文件一致性" ;;
                 "COUNT_PROMPTS_IN_LANGUAGE") echo "计算每种语言的提示数量" ;;
-                "VERIFY_CONSISTENCY_TITLE") echo "🔍 验证跨语言的文件一致性" ;;
-                "CHECKING_CATEGORY") echo "检查" ;;
-                "FILE_FOUND") echo "✅" ;;
+                "FILE_CHECK_LEGEND") echo "文件数（已有 / 应有）    - 缺失语言" ;;
                 "FILE_MISSING") echo "缺失" ;;
                 "CATEGORIES_MANAGEMENT_TITLE") echo "📝 研究领域和提示类别管理工具" ;;
                 "LIST_ALL_CATEGORIES_AND_ITEMS") echo "列出所有类别及其项目" ;;

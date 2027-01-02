@@ -191,7 +191,7 @@ Tool for managing Research Areas and Prompt Categories in existing files.
 ./scripts/translate_prompts.sh -v
 ./scripts/translate_prompts.sh -c
 ```
-Tool for managing multilingual translations and verifying consistency across all 12 languages.
+`-s` counts files by language. Use `-v` to find missing category files. A row showing `12/12` means all 12 languages have that file, even if some copies are empty. Use `-c` to compare prompt counts by language.
 
 ## 📚 Documentation
 
@@ -375,7 +375,7 @@ We welcome contributions! Here's how to contribute:
 
 # Translation tools
 ./scripts/translate_prompts.sh -s  # status
-./scripts/translate_prompts.sh -v  # verify consistency
+./scripts/translate_prompts.sh -v  # find missing category files
 ./scripts/translate_prompts.sh -c  # count prompts
 
 # Get help

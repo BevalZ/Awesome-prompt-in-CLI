@@ -36,6 +36,10 @@ source "$SCRIPT_DIR/Profiles/language_strings.sh" 2>/dev/null || true
 # Supported languages and their DeepLX codes
 LANGUAGES=("EN" "JP" "ZH" "DE" "FR" "ES" "IT" "PT" "RU" "AR" "KO" "HI")
 
+# Keep the expected list even when a category is missing from every language.
+CATEGORIES=(business-management computer-science engineering general humanities
+            mathematics-statistics medical-sciences natural-sciences social-sciences)
+
 # DeepLX language codes mapping
 declare -A DEEPLX_LANG_MAP=(
     [EN]="EN"
@@ -281,8 +285,6 @@ batch_translate() {
     local source_lang="$1"
     local target_langs="$2"
     
-    local categories=("business-management" "computer-science" "engineering" "general" "humanities" "mathematics-statistics" "medical-sciences" "natural-sciences" "social-sciences")
-    
     # Convert comma-separated target languages to array
     IFS=',' read -ra target_lang_array <<< "$target_langs"
     
@@ -291,7 +293,7 @@ batch_translate() {
         
         print_color "$BOLD$CYAN" "Translating to $target_lang..."
         
-        for category in "${categories[@]}"; do
+        for category in "${CATEGORIES[@]}"; do
             if translate_file "$source_lang" "$target_lang" "$category"; then
                 :
             fi
@@ -309,7 +311,7 @@ show_usage() {
     echo "Status and Verification:"
     echo "  -h, --help              Show this help message"
     echo "  -s, --status            Show translation status across all languages"
-    echo "  -v, --verify            Verify file consistency across languages"
+    echo "  -v, --verify            Find missing category files by language"
     echo "  -c, --count             Count prompts in each language"
     echo ""
     echo "DeepLX Translation (requires API configuration):"
@@ -356,23 +358,25 @@ show_language_report() {
 }
 
 verify_consistency() {
-    print_color "$BLUE" "$(get_string "VERIFY_CONSISTENCY_TITLE" "EN")"
-    echo ""
-    
-    local categories=("business-management" "computer-science" "engineering" "general" "humanities" "mathematics-statistics" "medical-sciences" "natural-sciences" "social-sciences")
-    
-    for category in "${categories[@]}"; do
-        print_color "$YELLOW" "Checking $category.md:"
-        
-        for lang in "${LANGUAGES[@]}"; do
-            local file_path="$PROMPTS_DIR/$lang/$category.md"
-            if [[ -f "$file_path" ]]; then
-                echo "  ✅ $lang"
+    local lang category code missing found total=${#LANGUAGES[@]}
+    lang=$(read_profile_value INTERFACE_LANGUAGE EN)
+    ui_init
+    ui_heading "$(get_string VERIFY_CONSISTENCY "$lang")" "$lang"
+    printf '  %s%s%s\n' "$UI_FAINT" "$(get_string FILE_CHECK_LEGEND "$lang")" "$UI_RESET"
+    for category in "${CATEGORIES[@]}"; do
+        found=0
+        missing=''
+        for code in "${LANGUAGES[@]}"; do
+            if [[ -f $PROMPTS_DIR/$code/$category.md ]]; then
+                found=$((found + 1))
             else
-                echo "  ❌ $lang (missing)"
+                missing+=" $code"
             fi
         done
-        echo ""
+        ui_stat_row "$category.md" "$found/$total"
+        if [[ -n $missing ]]; then
+            printf '  -%s\n' "$missing"
+        fi
     done
 }
 

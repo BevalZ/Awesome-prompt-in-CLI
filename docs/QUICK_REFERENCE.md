@@ -87,7 +87,7 @@ bash scripts/manage_categories.sh -l
 # Show translation status
 bash scripts/translate_prompts.sh -s
 
-# Verify 12-language consistency
+# Find missing category files across 12 languages
 bash scripts/translate_prompts.sh -v
 
 # Count prompts per language

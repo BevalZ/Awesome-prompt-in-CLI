@@ -56,13 +56,15 @@ View the current translation status across all languages:
 ./scripts/translate_prompts.sh -s
 ```
 
-### Verify Consistency
+### Find Missing Category Files
 
-Check that all language files have the same structure:
+Use `-v` or `--verify` to check which languages have each category file.
 
 ```bash
 ./scripts/translate_prompts.sh -v
 ```
+
+For example, `11/12` followed by `- ZH` means the Chinese file is missing. Empty files count as present. The report skips content comparisons and exits successfully even when files are missing.
 
 ### Count Prompts
 
@@ -170,7 +172,7 @@ This will translate all category files from English to Chinese, French, and Germ
 
 6. **Status Management**
    - View translation status across all languages
-   - Verify file consistency
+   - Find missing category files
    - Count prompts per language
    - Language overview
 
@@ -284,11 +286,12 @@ If translations don't meet your expectations:
   --source-lang EN --target-lang ZH
 ```
 
-### 2. Verify Consistency After Translation
+### 2. Check Files After Translation
 
 ```bash
-# Always verify the integrity after translation
+# Find missing files, then compare prompt counts by language
 ./scripts/translate_prompts.sh -v
+./scripts/translate_prompts.sh -c
 ```
 
 ### 3. Keep Backups

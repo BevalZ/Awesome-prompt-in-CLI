@@ -39,3 +39,41 @@ setup() {
     grep -Eq '^ +ZH +中文 +0$' <<< "$output"
     grep -Eq '^ +IT +Italiano +缺失$' <<< "$output"
 }
+
+@test "verify lists only missing codes under the right category and keeps empty files" {
+    touch "$app/Prompts/EN/general.md" "$app/Prompts/ZH/general.md" "$app/Prompts/EN/engineering.md"
+    run bash "$translate" --verify
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Check files  EN'*'Files found / expected'*'Missing'* ]]
+    grep -Eq '^ +engineering\.md +1/12$' <<< "$output"
+    grep -Eq '^ +general\.md +2/12$' <<< "$output"
+    grep -Eq '^ +mathematics-statistics\.md +0/12$' <<< "$output"
+    [[ "$output" == *'1/12'$'\n''  - JP ZH DE FR ES IT PT RU AR KO HI'* ]]
+    [[ "$output" == *'2/12'$'\n''  - JP DE FR ES IT PT RU AR KO HI'* ]]
+    [[ "$output" != *$'\033'* ]]
+}
+
+@test "verify leaves room for the menu footer at 40x24 even when all files are absent" {
+    mkdir -p "$app/Prompts/EN/general.md"
+    touch "$app/Prompts/EN/other.md" "$app/Prompts/ZH/general.md.bak"
+    run bash "$translate" -v
+    [ "$status" -eq 0 ]
+    [ "$(grep -c '0/12$' <<< "$output")" -eq 9 ]
+    [ "$(grep -Fxc '  - EN JP ZH DE FR ES IT PT RU AR KO HI' <<< "$output")" -eq 9 ]
+    [ "$(wc -l <<< "$output")" -le 22 ]
+    awk '/^  / && length > 40 { exit 1 }' <<< "$output"
+}
+
+@test "verify distinguishes file presence from equal prompt counts" {
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$profile"
+    for code in EN JP ZH DE FR ES IT PT RU AR KO HI; do
+        mkdir -p "$app/Prompts/$code"
+        touch "$app/Prompts/$code/"{business-management,computer-science,engineering,general,humanities,mathematics-statistics,medical-sciences,natural-sciences,social-sciences}.md
+    done
+    printf '### Example\n' > "$app/Prompts/EN/general.md"
+    run bash "$translate" -v
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'检查文件  ZH'*'文件数（已有 / 应有）'*'缺失语言'* ]]
+    [ "$(grep -c '12/12$' <<< "$output")" -eq 9 ]
+    [[ "$output" != *$'\n  - '* ]]
+}
