@@ -66,6 +66,8 @@ get_string() {
                 # Documentation Menu
                 "QUICK_START_COMMON") echo "Quick start" ;;
                 "QUICK_START_COMMON_DESC") echo "Find the F1 example" ;;
+                "OPEN_FIRST_RESULT") echo "Press 1 to open the first result." ;;
+                "COPY_FIRST_RESULT") echo "Press 1 again to copy the prompt." ;;
                 "TOOLS_OVERVIEW") echo "Tools" ;;
                 "TOOLS_OVERVIEW_DESC") echo "What each script does" ;;
                 "REPO_STRUCTURE") echo "Files and format" ;;
@@ -98,10 +100,8 @@ get_string() {
                 "OPEN_PROFILE_FILE") echo "Open profile file" ;;
                 "PROFILE_OPEN_FAILED") echo "Could not open the profile file." ;;
                 # Documentation sub-functions
-                "QUICK_START_TITLE") echo "📋 Quick Start & Common Tasks" ;;
                 "TOOLS_OVERVIEW_TITLE") echo "🛠️ Tools Overview & Features" ;;
                 "STRUCTURE_FORMAT_TITLE") echo "📁 Repository Structure & Format" ;;
-                "COMMAND_HELP_TITLE") echo "🔧 Command Help & Examples" ;;
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 Languages & Categories Guide" ;;
                 "SMART_NAV_TITLE") echo "🎭 Smart Navigation Guide" ;;
                 # Common UI elements
@@ -367,6 +367,8 @@ get_string() {
                 # Documentation Menu
                 "QUICK_START_COMMON") echo "快速开始" ;;
                 "QUICK_START_COMMON_DESC") echo "查找 F1 示例" ;;
+                "OPEN_FIRST_RESULT") echo "按 1 查看第一条结果。" ;;
+                "COPY_FIRST_RESULT") echo "再按 1 复制提示词。" ;;
                 "TOOLS_OVERVIEW") echo "工具概览" ;;
                 "TOOLS_OVERVIEW_DESC") echo "各脚本的用途" ;;
                 "REPO_STRUCTURE") echo "文件与格式" ;;
@@ -399,10 +401,8 @@ get_string() {
                 "OPEN_PROFILE_FILE") echo "打开配置文件" ;;
                 "PROFILE_OPEN_FAILED") echo "无法打开配置文件。" ;;
                 # Documentation sub-functions
-                "QUICK_START_TITLE") echo "📋 快速开始与常用任务" ;;
                 "TOOLS_OVERVIEW_TITLE") echo "🛠️ 工具概览与功能" ;;
                 "STRUCTURE_FORMAT_TITLE") echo "📁 仓库结构与格式" ;;
-                "COMMAND_HELP_TITLE") echo "🔧 命令帮助与示例" ;;
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 语言与类别指南" ;;
                 "SMART_NAV_TITLE") echo "🎭 智能导航指南" ;;
                 # Common UI elements

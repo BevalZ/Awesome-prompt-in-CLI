@@ -157,11 +157,11 @@ show_documentation_menu() {
         ui_choice 8 "$(get_string BACK_TO_MAIN_MENU "$lang")"
         read_submenu_choice "$lang" 8 || return 0
         case $REPLY in
-            1) show_quick_start_guide ;;
+            1) show_quick_start_guide "$lang" ;;
             2) show_tools_overview ;;
             3) show_structure_and_format ;;
             4) show_readme "$lang" ;;
-            5) show_command_help ;;
+            5) show_command_help "$lang" ;;
             6) show_languages_categories_guide ;;
             7) show_smart_navigation_guide ;;
             8) return 0 ;;
@@ -185,38 +185,31 @@ show_readme() {
     fi
 }
 
-# Function to show quick start guide
+guide_section() {
+    printf '  %s%s%s\n' "$UI_STRONG" "$1" "$UI_RESET"
+    shift
+    printf '    %s\n' "$@"
+    printf '\n'
+}
+
+guide_footer() {
+    ui_rule
+    ui_prompt "$(get_string PRESS_ENTER_CONTINUE "$1")"
+    safe_read -r || return 0
+}
+
 show_quick_start_guide() {
-    print_header
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
-    print_color "$BOLD$CYAN" "$(get_string "QUICK_START_TITLE" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "🔍 Most Common Commands:"
-    echo ""
-    print_color "$YELLOW" "Find a Prompt:"
-    print_color "$CYAN" "  ./scripts/search_prompts.sh F1"
-    print_color "$CYAN" "  ./scripts/search_prompts.sh -i  # interactive mode"
-    echo ""
-    print_color "$YELLOW" "Add a New Prompt:"
-    print_color "$CYAN" "  ./scripts/add_prompt.sh"
-    print_color "$CYAN" "  # Follow the interactive prompts"
-    echo ""
-    print_color "$YELLOW" "Browse Categories:"
-    print_color "$CYAN" "  ./scripts/search_prompts.sh -l  # list all categories"
-    print_color "$CYAN" "  ./scripts/manage_categories.sh -l  # list areas/categories"
-    echo ""
-    print_color "$YELLOW" "Use Different Languages:"
-    print_color "$CYAN" "  Navigate to: Prompts/[LANGUAGE]/ (e.g., Prompts/ZH/, Prompts/JP/)"
-    echo ""
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
-    print_color "$BLUE" "$(get_string "PRESS_ENTER_RETURN" "$interface_lang") documentation menu..."
-    safe_read -r input
-    if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-        return
-    fi
+    local lang=$1
+    ui_header "$(get_string QUICK_START_COMMON "$lang")" "$lang"
+    guide_section "$(get_string SEARCH_PROMPTS "$lang")" \
+        'bash scripts/search_prompts.sh F1' \
+        "$(get_string OPEN_FIRST_RESULT "$lang")" \
+        "$(get_string COPY_FIRST_RESULT "$lang")"
+    guide_section "$(get_string BROWSE_ALL_CATEGORIES "$lang")" \
+        'bash scripts/search_prompts.sh -b'
+    guide_section "$(get_string ADD_PROMPT "$lang")" \
+        'bash scripts/add_prompt.sh'
+    guide_footer "$lang"
 }
 
 # Function to show tools overview
@@ -296,43 +289,21 @@ show_structure_and_format() {
     fi
 }
 
-# Function to show command help
 show_command_help() {
-    print_header
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
-    print_color "$BOLD$CYAN" "$(get_string "COMMAND_HELP_TITLE" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "🛠️ Tool Help Commands:"
-    echo ""
-    print_color "$YELLOW" "Add Prompt Tool:"
-    print_color "$CYAN" "  ./scripts/add_prompt.sh --help"
-    echo ""
-    print_color "$YELLOW" "Search Tool:"
-    print_color "$CYAN" "  ./scripts/search_prompts.sh --help"
-    print_color "$CYAN" "  ./scripts/search_prompts.sh machine learning"
-    print_color "$CYAN" "  ./scripts/search_prompts.sh -c computer-science neural"
-    print_color "$CYAN" "  ./scripts/search_prompts.sh -t \"Data Analysis\""
-    echo ""
-    print_color "$YELLOW" "Category Management:"
-    print_color "$CYAN" "  ./scripts/manage_categories.sh --help"
-    print_color "$CYAN" "  ./scripts/manage_categories.sh -c computer-science"
-    print_color "$CYAN" "  ./scripts/manage_categories.sh -l"
-    echo ""
-    print_color "$YELLOW" "Translation Tools:"
-    print_color "$CYAN" "  ./scripts/translate_prompts.sh --help"
-    print_color "$CYAN" "  ./scripts/translate_prompts.sh -s  # status"
-    print_color "$CYAN" "  ./scripts/translate_prompts.sh -v  # verify"
-    print_color "$CYAN" "  ./scripts/translate_prompts.sh -c  # count"
-    echo ""
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
-    print_color "$BLUE" "$(get_string "PRESS_ENTER_RETURN" "$interface_lang") documentation menu..."
-    safe_read -r input
-    if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-        return
-    fi
+    local lang=$1
+    ui_header "$(get_string COMMAND_HELP "$lang")" "$lang"
+    guide_section "$(get_string SEARCH_PROMPTS "$lang")" \
+        'bash scripts/search_prompts.sh -i' \
+        'bash scripts/search_prompts.sh -b' \
+        'bash scripts/search_prompts.sh -h'
+    guide_section "$(get_string MANAGE_CATEGORIES "$lang")" \
+        'bash scripts/manage_categories.sh -l' \
+        'bash scripts/manage_categories.sh -h'
+    guide_section "$(get_string TRANSLATION_TOOLS "$lang")" \
+        'bash scripts/translate_prompts.sh -s' \
+        'bash scripts/translate_prompts.sh -v' \
+        'bash scripts/translate_prompts.sh -c'
+    guide_footer "$lang"
 }
 
 # Function to show languages and categories guide

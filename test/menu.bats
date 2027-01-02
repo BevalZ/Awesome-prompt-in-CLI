@@ -135,3 +135,21 @@ EOF
     [[ "$output" == *'无法读取 README.md'*'使用指南  ZH'* ]]
     [[ "$output" != *'not found'* ]]
 }
+
+@test "quick start walks through F1 and returns to documentation or accepts EOF" {
+    run bash "$app/main.sh" --no-welcome <<< $'6\n1\n\n8\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Quick start  EN'*'bash scripts/search_prompts.sh F1'*'Press 1 again'*'bash scripts/add_prompt.sh'*'Documentation  EN'* ]]
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$app/Profiles/user_profile.conf"
+    run bash "$app/main.sh" --no-welcome <<< $'6\n1'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'快速开始  ZH'*'搜索提示词'*'F1'*'按回车键继续'* ]]
+    [[ "$output" != *'Find a Prompt'* ]]
+}
+
+@test "command examples use supported search, category and translation options" {
+    run bash "$app/main.sh" --no-welcome <<< $'6\n5\nq\n8\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Command examples  EN'*'search_prompts.sh -b'*'manage_categories.sh -l'*'translate_prompts.sh -v'*'Documentation  EN'* ]]
+    [[ "$output" != *'search_prompts.sh -t'* && "$output" != *'add_prompt.sh --help'* ]]
+}
