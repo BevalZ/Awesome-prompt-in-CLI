@@ -64,14 +64,20 @@ get_string() {
                 "COUNT_PROMPTS") echo "📈 Count Prompts" ;;
                 "LANGUAGE_OVERVIEW") echo "🌐 Language Overview" ;;
                 # Documentation Menu
-                "DOC_MENU_TITLE") echo "📚 Documentation & Help" ;;
-                "QUICK_START_COMMON") echo "📋 Quick Start & Common Tasks" ;;
-                "TOOLS_OVERVIEW") echo "🛠️ Tools Overview & Features" ;;
-                "REPO_STRUCTURE") echo "📁 Repository Structure & Format" ;;
-                "COMPLETE_DOCS") echo "📖 Complete Documentation (README.md)" ;;
-                "COMMAND_HELP") echo "🔧 Command Help & Examples" ;;
-                "LANGUAGES_CATEGORIES") echo "🌍 Languages & Categories Guide" ;;
-                "SMART_NAVIGATION") echo "🎭 Smart Navigation Guide" ;;
+                "QUICK_START_COMMON") echo "Quick start" ;;
+                "QUICK_START_COMMON_DESC") echo "Find the F1 example" ;;
+                "TOOLS_OVERVIEW") echo "Tools" ;;
+                "TOOLS_OVERVIEW_DESC") echo "What each script does" ;;
+                "REPO_STRUCTURE") echo "Files and format" ;;
+                "REPO_STRUCTURE_DESC") echo "How to write a prompt" ;;
+                "COMPLETE_DOCS") echo "README.md" ;;
+                "COMPLETE_DOCS_DESC") echo "Open the full guide" ;;
+                "COMMAND_HELP") echo "Command examples" ;;
+                "COMMAND_HELP_DESC") echo "Search and check translations" ;;
+                "LANGUAGES_CATEGORIES") echo "Languages & categories" ;;
+                "LANGUAGES_CATEGORIES_DESC") echo "Browse the collection" ;;
+                "SMART_NAVIGATION") echo "Where to start" ;;
+                "SMART_NAVIGATION_DESC") echo "Choose a task" ;;
                 # Statistics Menu
                 "STATS_PROMPTS") echo "Prompts" ;;
                 "STATS_CATEGORIES") echo "Categories" ;;
@@ -358,14 +364,20 @@ get_string() {
                 "COUNT_PROMPTS") echo "📈 计算提示数量" ;;
                 "LANGUAGE_OVERVIEW") echo "🌐 语言概览" ;;
                 # Documentation Menu
-                "DOC_MENU_TITLE") echo "📚 文档与帮助" ;;
-                "QUICK_START_COMMON") echo "📋 快速开始与常用任务" ;;
-                "TOOLS_OVERVIEW") echo "🛠️ 工具概览与功能" ;;
-                "REPO_STRUCTURE") echo "📁 仓库结构与格式" ;;
-                "COMPLETE_DOCS") echo "📖 完整文档 (README.md)" ;;
-                "COMMAND_HELP") echo "🔧 命令帮助与示例" ;;
-                "LANGUAGES_CATEGORIES") echo "🌍 语言与类别指南" ;;
-                "SMART_NAVIGATION") echo "🎭 智能导航指南" ;;
+                "QUICK_START_COMMON") echo "快速开始" ;;
+                "QUICK_START_COMMON_DESC") echo "查找 F1 示例" ;;
+                "TOOLS_OVERVIEW") echo "工具概览" ;;
+                "TOOLS_OVERVIEW_DESC") echo "各脚本的用途" ;;
+                "REPO_STRUCTURE") echo "文件与格式" ;;
+                "REPO_STRUCTURE_DESC") echo "提示词的目录和写法" ;;
+                "COMPLETE_DOCS") echo "README.md" ;;
+                "COMPLETE_DOCS_DESC") echo "阅读完整文档" ;;
+                "COMMAND_HELP") echo "命令示例" ;;
+                "COMMAND_HELP_DESC") echo "搜索和检查翻译" ;;
+                "LANGUAGES_CATEGORIES") echo "语言与分类" ;;
+                "LANGUAGES_CATEGORIES_DESC") echo "查看收录范围" ;;
+                "SMART_NAVIGATION") echo "按任务导航" ;;
+                "SMART_NAVIGATION_DESC") echo "查找、添加或维护提示词" ;;
                 # Statistics Menu
                 "STATS_PROMPTS") echo "提示词总数" ;;
                 "STATS_CATEGORIES") echo "分类数" ;;

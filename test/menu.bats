@@ -97,3 +97,20 @@ EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *'No categories found.'* ]]
 }
+
+@test "documentation fits a narrow screen and returns directly after a correction" {
+    run bash "$app/main.sh" --no-welcome <<< $'6\n9\n8\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Documentation  EN'*'1  Quick start'*'4  README.md'*'7  Where to start'*'8  Main menu'* ]]
+    [[ "$output" == *'Invalid choice'*'Select option'*'Academic prompts  EN'* ]]
+    [[ "$output" != *'Press Enter'* && "$output" != *'└─'* && "$output" != *$'\033'* ]]
+}
+
+@test "Chinese documentation shows localized hints at 80 columns and accepts EOF" {
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$app/Profiles/user_profile.conf"
+    export COLUMNS=80
+    run bash "$app/main.sh" --no-welcome <<< '6'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'使用指南  ZH'*'快速开始'*'F1'*'语言与分类'*'返回主菜单'*'请选择'* ]]
+    [[ "$output" != *'commands'* && "$output" != *'type '* ]]
+}

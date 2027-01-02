@@ -129,54 +129,37 @@ show_statistics() {
     done
 }
 
-# Function to show documentation menu
-show_documentation_menu() {
+# Submenus use single-digit choices and allow Enter or q to go back.
+read_submenu_choice() {
+    local lang=$1 last=$2
+    ui_rule
     while true; do
-        print_header
-        local interface_lang
-        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-        
-        print_color "$BOLD$CYAN" "$(get_string "DOC_MENU_TITLE" "$interface_lang")"
-        echo ""
-        print_color "$GREEN" "  1. $(get_string "QUICK_START_COMMON" "$interface_lang")"
-        print_color "$YELLOW" "     └─ Most frequently used commands and workflows"
-        echo ""
-        print_color "$GREEN" "  2. $(get_string "TOOLS_OVERVIEW" "$interface_lang")"
-        print_color "$YELLOW" "     └─ Complete tool capabilities and features summary"
-        echo ""
-        print_color "$GREEN" "  3. $(get_string "REPO_STRUCTURE" "$interface_lang")"
-        print_color "$YELLOW" "     └─ Project organization and prompt formatting guide"
-        echo ""
-        print_color "$GREEN" "  4. $(get_string "COMPLETE_DOCS" "$interface_lang")"
-        print_color "$YELLOW" "     └─ Full comprehensive documentation"
-        echo ""
-        print_color "$GREEN" "  5. $(get_string "COMMAND_HELP" "$interface_lang")"
-        print_color "$YELLOW" "     └─ Tool help commands and usage examples"
-        echo ""
-        print_color "$GREEN" "  6. $(get_string "LANGUAGES_CATEGORIES" "$interface_lang")"
-        print_color "$YELLOW" "     └─ Multilingual support and category overview"
-        echo ""
-        print_color "$GREEN" "  7. $(get_string "SMART_NAVIGATION" "$interface_lang")"
-        print_color "$YELLOW" "     └─ Role-based documentation paths"
-        echo ""
-        print_color "$GREEN" "  8. $(get_string "BACK_TO_MENU" "$interface_lang")"
-        echo ""
-        print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo ""
-        
-        echo -n "$(get_string "SELECT_OPTION" "$interface_lang") (1-8) or type 'q' to return: "
-        safe_read -r choice
-        
-        case $choice in
-            1)
-                show_quick_start_guide
-                ;;
-            2)
-                show_tools_overview
-                ;;
-            3)
-                show_structure_and_format
-                ;;
+        ui_prompt "$(get_string SELECT_OPTION "$lang")" "1-$last / q"
+        safe_read -r REPLY || return 1
+        case $REPLY in ''|q|Q) return 1 ;; esac
+        if [[ $REPLY =~ ^[1-9]$ ]] && (( REPLY <= last )); then
+            return 0
+        fi
+        print_color "$RED" "  $(get_string INVALID_CHOICE "$lang") 1-$last."
+    done
+}
+
+show_documentation_menu() {
+    local lang=$1 key number REPLY input
+    while true; do
+        ui_header "$(get_string DOCUMENTATION "$lang")" "$lang"
+        number=1
+        for key in QUICK_START_COMMON TOOLS_OVERVIEW REPO_STRUCTURE COMPLETE_DOCS COMMAND_HELP LANGUAGES_CATEGORIES SMART_NAVIGATION; do
+            case $number in 4|7) printf '\n' ;; esac
+            ui_choice "$number" "$(get_string "$key" "$lang")" "$(get_string "${key}_DESC" "$lang")"
+            ((number++))
+        done
+        ui_choice 8 "$(get_string BACK_TO_MAIN_MENU "$lang")"
+        read_submenu_choice "$lang" 8 || return 0
+        case $REPLY in
+            1) show_quick_start_guide ;;
+            2) show_tools_overview ;;
+            3) show_structure_and_format ;;
             4)
                 if [[ -f "$SCRIPT_DIR/README.md" ]]; then
                     less "$SCRIPT_DIR/README.md"
@@ -194,22 +177,10 @@ show_documentation_menu() {
                     fi
                 fi
                 ;;
-            5)
-                show_command_help
-                ;;
-            6)
-                show_languages_categories_guide
-                ;;
-            7)
-                show_smart_navigation_guide
-                ;;
-            8|q|Q|"")
-                break
-                ;;
-            *)
-                print_color "$RED" "Invalid choice. Please select 1-8 or type 'q' to return."
-                sleep 1
-                ;;
+            5) show_command_help ;;
+            6) show_languages_categories_guide ;;
+            7) show_smart_navigation_guide ;;
+            8) return 0 ;;
         esac
     done
 }
@@ -225,7 +196,7 @@ show_quick_start_guide() {
     print_color "$GREEN" "🔍 Most Common Commands:"
     echo ""
     print_color "$YELLOW" "Find a Prompt:"
-    print_color "$CYAN" "  ./scripts/search_prompts.sh machine learning"
+    print_color "$CYAN" "  ./scripts/search_prompts.sh F1"
     print_color "$CYAN" "  ./scripts/search_prompts.sh -i  # interactive mode"
     echo ""
     print_color "$YELLOW" "Add a New Prompt:"
@@ -756,7 +727,7 @@ main() {
                 show_translation_menu
                 ;;
             6)
-                show_documentation_menu
+                show_documentation_menu "$lang"
                 ;;
             7)
                 run_tool "scripts/manage_profile.sh" --no-pause
