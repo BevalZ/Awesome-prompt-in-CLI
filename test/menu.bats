@@ -179,3 +179,22 @@ EOF
     run bash "$app/main.sh" --no-welcome <<< $'6\n3'
     [ "$status" -eq 0 ]
 }
+
+@test "language guide counts the available files per category across language folders" {
+    mkdir -p "$app/Prompts/"{EN,ZH,other}
+    touch "$app/Prompts/"{EN,ZH}/general.md "$app/Prompts/EN/engineering.md" "$app/Prompts/other/ignore.md"
+    run bash "$app/main.sh" --no-welcome <<< $'6\n6\n\n8\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Languages & categories  EN'*'EN ZH'*'Documentation  EN'* ]]
+    grep -Eq '^ +engineering.md +1$' <<< "$output"
+    grep -Eq '^ +general.md +2$' <<< "$output"
+    grep -Eq '^ +Total files +3$' <<< "$output"
+    [[ "$output" != *'108'* && "$output" != *ignore.md* ]]
+}
+
+@test "language guide handles a missing library and EOF" {
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$app/Profiles/user_profile.conf"
+    run bash "$app/main.sh" --no-welcome <<< $'6\n6'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'语言与分类  ZH'*'未找到类别'*'按回车键继续'* ]]
+}

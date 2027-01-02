@@ -162,7 +162,7 @@ show_documentation_menu() {
             3) show_structure_and_format "$lang" ;;
             4) show_readme "$lang" ;;
             5) show_command_help "$lang" ;;
-            6) show_languages_categories_guide ;;
+            6) show_languages_categories_guide "$lang" ;;
             7) show_smart_navigation_guide "$lang" ;;
             8) return 0 ;;
         esac
@@ -257,41 +257,32 @@ show_command_help() {
     guide_footer "$lang"
 }
 
-# Function to show languages and categories guide
 show_languages_categories_guide() {
-    print_header
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
-    print_color "$BOLD$CYAN" "$(get_string "LANGUAGES_GUIDE_TITLE" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "🌐 Supported Languages (12 total):"
-    echo ""
-    print_color "$CYAN" "🇺🇸 EN - English      🇯🇵 JP - Japanese    🇨🇳 ZH - Chinese"
-    print_color "$CYAN" "🇩🇪 DE - German       🇫🇷 FR - French      🇪🇸 ES - Spanish"
-    print_color "$CYAN" "🇮🇹 IT - Italian      🇵🇹 PT - Portuguese  🇷🇺 RU - Russian"
-    print_color "$CYAN" "🇸🇦 AR - Arabic       🇰🇷 KO - Korean      🇮🇳 HI - Hindi"
-    echo ""
-    print_color "$GREEN" "📚 Academic Disciplines:"
-    print_color "$CYAN" "  • Computer Science: AI, ML, Software Engineering, Data Science"
-    print_color "$CYAN" "  • Natural Sciences: Physics, Chemistry, Biology, Environmental"
-    print_color "$CYAN" "  • Engineering: Mechanical, Electrical, Civil, Biomedical"
-    print_color "$CYAN" "  • Medical Sciences: Clinical Research, Public Health, Biomedical"
-    print_color "$CYAN" "  • Social Sciences: Psychology, Sociology, Political Science"
-    print_color "$CYAN" "  • Humanities: Literature, Philosophy, History, Cultural Studies"
-    print_color "$CYAN" "  • Mathematics & Statistics: Pure Math, Applied Math, Statistical"
-    print_color "$CYAN" "  • Business & Management: Strategy, Marketing, Finance, Operations"
-    print_color "$CYAN" "  • General Academic: Interdisciplinary, Academic Writing, Research"
-    echo ""
-    print_color "$BOLD$GREEN" "Total: 108 category files across 12 languages"
-    echo ""
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
-    print_color "$BLUE" "$(get_string "PRESS_ENTER_RETURN" "$interface_lang") documentation menu..."
-    safe_read -r input
-    if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-        return
+    local lang=$1 dir file name codes='' total=0
+    local -A counts=()
+    ui_header "$(get_string LANGUAGES_CATEGORIES "$lang")" "$lang"
+    for dir in "$SCRIPT_DIR"/Prompts/[A-Z][A-Z]; do
+        [[ -d $dir ]] || continue
+        codes+="${codes:+ }${dir##*/}"
+        for file in "$dir"/*.md; do
+            [[ -f $file ]] || continue
+            name=${file##*/}
+            counts[$name]=$((${counts[$name]:-0} + 1))
+            total=$((total + 1))
+        done
+    done
+    if (( total )); then
+        guide_section "$(get_string PROMPT_LANGUAGES "$lang")" "$codes"
+        printf '  %s%s%s\n' "$UI_STRONG" "$(get_string FILE_COVERAGE "$lang")" "$UI_RESET"
+        while IFS= read -r name; do
+            stat_row "$name" "${counts[$name]}"
+        done < <(printf '%s\n' "${!counts[@]}" | LC_ALL=C sort)
+        ui_rule
+        stat_row "$(get_string TOTAL_FILES "$lang")" "$total"
+    else
+        printf '  %s\n' "$(get_string NO_CATEGORIES_FOUND "$lang")"
     fi
+    guide_footer "$lang"
 }
 
 show_smart_navigation_guide() {

@@ -105,11 +105,12 @@ get_string() {
                 "FORMAT_TITLE") echo "Title" ;;
                 "FORMAT_TAGS") echo '`Area` | `Category`' ;;
                 "FORMAT_BODY") echo "Prompt text" ;;
-                "LANGUAGES_GUIDE_TITLE") echo "🌍 Languages & Categories Guide" ;;
+                "PROMPT_LANGUAGES") echo "Prompt languages" ;;
+                "FILE_COVERAGE") echo "Category file · Languages" ;;
+                "TOTAL_FILES") echo "Total files" ;;
                 # Common UI elements
                 "CURRENT_SETTINGS") echo "Current Settings:" ;;
                 "PRESS_ENTER_CONTINUE") echo "Press Enter to continue..." ;;
-                "PRESS_ENTER_RETURN") echo "Press Enter or type 'q' to return to" ;;
                 "INVALID_CHOICE") echo "Invalid choice. Please select" ;;
                 "BACK_TO_EDIT_MENU") echo "Back to edit menu" ;;
                 "BACK_TO_PROFILE_MENU") echo "Back to settings" ;;
@@ -408,11 +409,12 @@ get_string() {
                 "FORMAT_TITLE") echo "标题" ;;
                 "FORMAT_TAGS") echo '`研究领域` | `提示词类型`' ;;
                 "FORMAT_BODY") echo "提示词正文" ;;
-                "LANGUAGES_GUIDE_TITLE") echo "🌍 语言与类别指南" ;;
+                "PROMPT_LANGUAGES") echo "提示词语言" ;;
+                "FILE_COVERAGE") echo "分类文件 · 语言数" ;;
+                "TOTAL_FILES") echo "文件总数" ;;
                 # Common UI elements
                 "CURRENT_SETTINGS") echo "当前设置:" ;;
                 "PRESS_ENTER_CONTINUE") echo "按回车键继续..." ;;
-                "PRESS_ENTER_RETURN") echo "按回车键或输入 'q' 返回到" ;;
                 "INVALID_CHOICE") echo "无效选择。请选择" ;;
                 "BACK_TO_EDIT_MENU") echo "返回编辑菜单" ;;
                 "BACK_TO_PROFILE_MENU") echo "返回设置" ;;
