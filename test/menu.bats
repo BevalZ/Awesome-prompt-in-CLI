@@ -168,3 +168,14 @@ EOF
     [[ "$output" == *'按任务导航  ZH'*'2  搜索提示词'*'2  快速搜索'*'6  使用指南'*'3  文件与格式'*'7  设置'*'2  编辑设置'*'2  界面'*'1  界面语言'* ]]
     [[ "$output" != *'New User'* ]]
 }
+
+@test "format guide uses the Markdown fields written by the add tool" {
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$app/Profiles/user_profile.conf"
+    run bash "$app/main.sh" --no-welcome <<< $'6\n3\n\n8\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'文件与格式  ZH'*'Prompts/EN/computer-science.md'*'Prompts/ZH/computer-science.md'* ]]
+    [[ "$output" == *'### 标题'*'**Tags:** `研究领域` | `提示词类型`'*'**Description:**'*'**Prompt:**'*'```'*'提示词正文'*'```'*'使用指南  ZH'* ]]
+    [[ "$output" != *'[Number]'* ]]
+    run bash "$app/main.sh" --no-welcome <<< $'6\n3'
+    [ "$status" -eq 0 ]
+}

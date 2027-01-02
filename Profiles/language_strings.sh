@@ -101,7 +101,10 @@ get_string() {
                 "OPEN_PROFILE_FILE") echo "Open profile file" ;;
                 "PROFILE_OPEN_FAILED") echo "Could not open the profile file." ;;
                 # Documentation sub-functions
-                "STRUCTURE_FORMAT_TITLE") echo "📁 Repository Structure & Format" ;;
+                "PROMPT_FILES") echo "Prompt files" ;;
+                "FORMAT_TITLE") echo "Title" ;;
+                "FORMAT_TAGS") echo '`Area` | `Category`' ;;
+                "FORMAT_BODY") echo "Prompt text" ;;
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 Languages & Categories Guide" ;;
                 # Common UI elements
                 "CURRENT_SETTINGS") echo "Current Settings:" ;;
@@ -401,7 +404,10 @@ get_string() {
                 "OPEN_PROFILE_FILE") echo "打开配置文件" ;;
                 "PROFILE_OPEN_FAILED") echo "无法打开配置文件。" ;;
                 # Documentation sub-functions
-                "STRUCTURE_FORMAT_TITLE") echo "📁 仓库结构与格式" ;;
+                "PROMPT_FILES") echo "提示词文件" ;;
+                "FORMAT_TITLE") echo "标题" ;;
+                "FORMAT_TAGS") echo '`研究领域` | `提示词类型`' ;;
+                "FORMAT_BODY") echo "提示词正文" ;;
                 "LANGUAGES_GUIDE_TITLE") echo "🌍 语言与类别指南" ;;
                 # Common UI elements
                 "CURRENT_SETTINGS") echo "当前设置:" ;;

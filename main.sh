@@ -159,7 +159,7 @@ show_documentation_menu() {
         case $REPLY in
             1) show_quick_start_guide "$lang" ;;
             2) show_tools_overview "$lang" ;;
-            3) show_structure_and_format ;;
+            3) show_structure_and_format "$lang" ;;
             4) show_readme "$lang" ;;
             5) show_command_help "$lang" ;;
             6) show_languages_categories_guide ;;
@@ -226,44 +226,18 @@ show_tools_overview() {
     guide_footer "$lang"
 }
 
-# Function to show structure and format guide
 show_structure_and_format() {
-    print_header
-    local interface_lang
-    interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-    
-    print_color "$BOLD$CYAN" "$(get_string "STRUCTURE_FORMAT_TITLE" "$interface_lang")"
-    echo ""
-    print_color "$GREEN" "📂 Directory Structure:"
-    print_color "$CYAN" "  Prompts/"
-    print_color "$CYAN" "  ├── EN/ (English)     ├── JP/ (Japanese)   ├── ZH/ (Chinese)"
-    print_color "$CYAN" "  ├── DE/ (German)      ├── FR/ (French)     ├── ES/ (Spanish)"
-    print_color "$CYAN" "  ├── IT/ (Italian)     ├── PT/ (Portuguese) ├── RU/ (Russian)"
-    print_color "$CYAN" "  ├── AR/ (Arabic)      ├── KO/ (Korean)     └── HI/ (Hindi)"
-    echo ""
-    print_color "$GREEN" "📋 Prompt Format:"
-    print_color "$CYAN" "  ### [Number]. [Descriptive Title]"
-    print_color "$CYAN" "  **Tags:** \`Research Area\` | \`Prompt Category\`"
-    print_color "$CYAN" "  **Description:** Brief explanation..."
-    print_color "$CYAN" "  **Prompt:**"
-    print_color "$CYAN" "  \`\`\`"
-    print_color "$CYAN" "  [The actual prompt text goes here]"
-    print_color "$CYAN" "  \`\`\`"
-    echo ""
-    print_color "$GREEN" "📊 Categories (9 per language):"
-    print_color "$CYAN" "  • business-management.md    • computer-science.md"
-    print_color "$CYAN" "  • engineering.md           • general.md"
-    print_color "$CYAN" "  • humanities.md            • mathematics-statistics.md"
-    print_color "$CYAN" "  • medical-sciences.md      • natural-sciences.md"
-    print_color "$CYAN" "  • social-sciences.md"
-    echo ""
-    print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-    echo ""
-    print_color "$BLUE" "$(get_string "PRESS_ENTER_RETURN" "$interface_lang") documentation menu..."
-    safe_read -r input
-    if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-        return
-    fi
+    local lang=$1
+    ui_header "$(get_string REPO_STRUCTURE "$lang")" "$lang"
+    guide_section "$(get_string PROMPT_FILES "$lang")" \
+        'Prompts/EN/computer-science.md' \
+        'Prompts/ZH/computer-science.md'
+    printf '  %sMarkdown%s\n\n' "$UI_STRONG" "$UI_RESET"
+    printf '  ### %s\n\n' "$(get_string FORMAT_TITLE "$lang")"
+    printf '  **Tags:** %s\n\n' "$(get_string FORMAT_TAGS "$lang")"
+    printf '  **Description:** %s\n\n' "$(get_string ENTER_DESCRIPTION "$lang")"
+    printf '  **Prompt:**\n  ```\n  %s\n  ```\n' "$(get_string FORMAT_BODY "$lang")"
+    guide_footer "$lang"
 }
 
 show_command_help() {
