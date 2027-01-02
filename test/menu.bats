@@ -198,3 +198,32 @@ EOF
     [ "$status" -eq 0 ]
     [[ "$output" == *'语言与分类  ZH'*'未找到类别'*'按回车键继续'* ]]
 }
+
+@test "translations keep six options and correct invalid input without leaving the menu" {
+    run bash "$app/main.sh" --no-welcome <<< $'5\n7\n6\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Translations  EN'*'1  Files by language'*'2  Check files'*'3  Prompt counts'*'4  Languages & categories'*'5  DeepLX'*'6  Main menu'* ]]
+    [[ "$output" == *'Invalid choice'*'Select option'*'Academic prompts  EN'* ]]
+    [[ "$output" != *$'\033'* && "$output" != *'└─'* ]]
+}
+
+@test "translations share the language guide and handle Chinese input and EOF" {
+    printf 'INTERFACE_LANGUAGE=ZH\n' > "$app/Profiles/user_profile.conf"
+    mkdir -p "$app/Prompts/ZH"
+    touch "$app/Prompts/ZH/general.md"
+    run bash "$app/main.sh" --no-welcome <<< $'5\n4\n\n'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'翻译工具  ZH'*'语言与分类  ZH'*'文件总数'*'1'*'翻译工具  ZH'* ]]
+    [[ "$output" != *'108'* && "$output" != *'Press Enter'* ]]
+    run bash "$app/main.sh" --no-welcome <<< '5'
+    [ "$status" -eq 0 ]
+}
+
+@test "translation reports run through Bash and a failed check returns to the menu" {
+    printf 'echo "Report $1"\n[ "$1" != -v ]\n' > "$app/scripts/translate_prompts.sh"
+    chmod -x "$app/scripts/translate_prompts.sh"
+    run bash "$app/main.sh" --no-welcome <<< $'5\n1\n\n2\n\n3\nq\n8'
+    [ "$status" -eq 0 ]
+    [[ "$output" == *'Report -s'*'Report -v'*'Could not run the report.'*'Report -c'*'Academic prompts  EN'* ]]
+    [[ "$output" != *'Permission denied'* ]]
+}

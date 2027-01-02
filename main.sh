@@ -162,7 +162,7 @@ show_documentation_menu() {
             3) show_structure_and_format "$lang" ;;
             4) show_readme "$lang" ;;
             5) show_command_help "$lang" ;;
-            6) show_languages_categories_guide "$lang" ;;
+            6) render_language_coverage "$lang"; guide_footer "$lang" ;;
             7) show_smart_navigation_guide "$lang" ;;
             8) return 0 ;;
         esac
@@ -257,7 +257,7 @@ show_command_help() {
     guide_footer "$lang"
 }
 
-show_languages_categories_guide() {
+render_language_coverage() {
     local lang=$1 dir file name codes='' total=0
     local -A counts=()
     ui_header "$(get_string LANGUAGES_CATEGORIES "$lang")" "$lang"
@@ -282,7 +282,6 @@ show_languages_categories_guide() {
     else
         printf '  %s\n' "$(get_string NO_CATEGORIES_FOUND "$lang")"
     fi
-    guide_footer "$lang"
 }
 
 show_smart_navigation_guide() {
@@ -422,106 +421,34 @@ show_deeplx_menu() {
     done
 }
 
-# Function to show translation menu
 show_translation_menu() {
+    local lang=$1 REPLY
+    local -a reports=(-s -v -c)
     while true; do
-        print_header
-        local interface_lang
-        interface_lang="$(read_profile_value "INTERFACE_LANGUAGE" "EN")"
-        
-        print_color "$BOLD$CYAN" "$(get_string "TRANSLATION_MENU_TITLE" "$interface_lang")"
-        echo ""
-        print_color "$GREEN" "  1. $(get_string "TRANSLATION_STATUS" "$interface_lang")"
-        print_color "$YELLOW" "     └─ View translation status across all 12 languages"
-        echo ""
-        print_color "$GREEN" "  2. $(get_string "VERIFY_CONSISTENCY" "$interface_lang")"
-        print_color "$YELLOW" "     └─ Check file consistency across all languages"
-        echo ""
-        print_color "$GREEN" "  3. $(get_string "COUNT_PROMPTS" "$interface_lang")"
-        print_color "$YELLOW" "     └─ Count prompts in each language"
-        echo ""
-        print_color "$GREEN" "  4. $(get_string "LANGUAGE_OVERVIEW" "$interface_lang")"
-        print_color "$YELLOW" "     └─ Show supported languages and statistics"
-        echo ""
-        print_color "$GREEN" "  5. $(get_string "DEEPLX_TRANSLATION_TITLE" "$interface_lang")"
-        print_color "$YELLOW" "     └─ DeepLX API translation tools (configure API first)"
-        echo ""
-        print_color "$GREEN" "  6. $(get_string "BACK_TO_MENU" "$interface_lang")"
-        echo ""
-        print_color "$MAGENTA" "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-        echo ""
-        
-        echo -n "$(get_string "SELECT_OPTION" "$interface_lang") (1-6) or type 'q' to return: "
-        safe_read -r choice
-        
-        case $choice in
-            1)
-                print_header
-                "$SCRIPT_DIR/scripts/translate_prompts.sh" -s
-                echo ""
-                print_color "$BLUE" "Press Enter or type 'q' to return to translation menu..."
-                safe_read -r input
-                if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-                    break
+        ui_header "$(get_string TRANSLATION_TOOLS "$lang")" "$lang"
+        ui_choice 1 "$(get_string TRANSLATION_STATUS "$lang")" "$(get_string TRANSLATION_STATUS_DESC "$lang")"
+        ui_choice 2 "$(get_string VERIFY_CONSISTENCY "$lang")" "$(get_string VERIFY_CONSISTENCY_DESC "$lang")"
+        ui_choice 3 "$(get_string COUNT_PROMPTS "$lang")" "$(get_string COUNT_PROMPTS_DESC "$lang")"
+        ui_choice 4 "$(get_string LANGUAGES_CATEGORIES "$lang")" "$(get_string LANGUAGES_CATEGORIES_DESC "$lang")"
+        printf '\n'
+        ui_choice 5 DeepLX "$(get_string DEEPLX_DESC "$lang")"
+        ui_choice 6 "$(get_string BACK_TO_MAIN_MENU "$lang")"
+        read_submenu_choice "$lang" 6 || return 0
+        case $REPLY in
+            1|2|3)
+                ui_clear
+                if ! bash "$SCRIPT_DIR/scripts/translate_prompts.sh" "${reports[REPLY-1]}"; then
+                    print_color "$RED" "  $(get_string REPORT_FAILED "$lang")"
                 fi
                 ;;
-            2)
-                print_header
-                "$SCRIPT_DIR/scripts/translate_prompts.sh" -v
-                echo ""
-                print_color "$BLUE" "Press Enter or type 'q' to return to translation menu..."
-                safe_read -r input
-                if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-                    break
-                fi
-                ;;
-            3)
-                print_header
-                "$SCRIPT_DIR/scripts/translate_prompts.sh" -c
-                echo ""
-                print_color "$BLUE" "Press Enter or type 'q' to return to translation menu..."
-                safe_read -r input
-                if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-                    break
-                fi
-                ;;
-            4)
-               print_header
-               print_color "$BOLD$CYAN" "🌐 Supported Languages Overview"
-               echo ""
-               print_color "$BLUE" "The repository supports 12 major academic languages:"
-               echo ""
-               print_color "$GREEN" "🇺🇸 EN - English      🇯🇵 JP - Japanese    🇨🇳 ZH - Chinese"
-               print_color "$GREEN" "  DE - German       🇫🇷 FR - French      🇪🇸 ES - Spanish"
-               print_color "$GREEN" "🇮🇹 IT - Italian      🇵🇹 PT - Portuguese  🇷🇺 RU - Russian"
-               print_color "$GREEN" "🇸🇦 AR - Arabic       🇰🇷 KO - Korean      🇮🇳 HI - Hindi"
-               echo ""
-               print_color "$YELLOW" "Each language contains 9 category files:"
-               print_color "$CYAN" "• business-management.md    • computer-science.md"
-               print_color "$CYAN" "• engineering.md           • general.md"
-               print_color "$CYAN" "• humanities.md            • mathematics-statistics.md"
-               print_color "$CYAN" "• medical-sciences.md      • natural-sciences.md"
-               print_color "$CYAN" "• social-sciences.md"
-               echo ""
-               print_color "$BOLD$GREEN" "Total: 108 category files across 12 languages"
-               echo ""
-               print_color "$BLUE" "Press Enter or type 'q' to return to translation menu..."
-               safe_read -r input
-               if [[ "$input" == "q" ]] || [[ "$input" == "Q" ]]; then
-                   break
-               fi
-               ;;
-            5)
-               show_deeplx_menu
-               ;;
-            6|q|Q|"")
-               break
-               ;;
-            *)
-               print_color "$RED" "Invalid choice. Please select 1-6 or type 'q' to return."
-               sleep 1
-               ;;
-            esac
+            4) render_language_coverage "$lang" ;;
+            5) show_deeplx_menu; continue ;;
+            6) return 0 ;;
+        esac
+        ui_rule
+        ui_prompt "$(get_string REPORT_KEYS "$lang")"
+        safe_read -r REPLY || return 0
+        case $REPLY in q|Q) return 0 ;; esac
     done
 }
 
@@ -613,7 +540,7 @@ main() {
                 show_statistics "$lang"
                 ;;
             5)
-                show_translation_menu
+                show_translation_menu "$lang"
                 ;;
             6)
                 show_documentation_menu "$lang"

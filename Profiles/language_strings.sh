@@ -58,11 +58,15 @@ get_string() {
                 "LIST_ALL_CATEGORIES") echo "📋 List All Categories" ;;
                 "COPY_PROMPT_CLIPBOARD") echo "📋 Copy Prompt to Clipboard" ;;
                 # Translation Menu
-                "TRANSLATION_MENU_TITLE") echo "🌍 Translation Tools & Multilingual Management" ;;
-                "TRANSLATION_STATUS") echo "📊 Translation Status" ;;
-                "VERIFY_CONSISTENCY") echo "🔍 Verify Consistency" ;;
-                "COUNT_PROMPTS") echo "📈 Count Prompts" ;;
-                "LANGUAGE_OVERVIEW") echo "🌐 Language Overview" ;;
+                "TRANSLATION_STATUS") echo "Files by language" ;;
+                "TRANSLATION_STATUS_DESC") echo "Count category files" ;;
+                "VERIFY_CONSISTENCY") echo "Check files" ;;
+                "VERIFY_CONSISTENCY_DESC") echo "Find missing category files" ;;
+                "COUNT_PROMPTS") echo "Prompt counts" ;;
+                "COUNT_PROMPTS_DESC") echo "Compare totals by language" ;;
+                "DEEPLX_DESC") echo "API settings and commands" ;;
+                "REPORT_FAILED") echo "Could not run the report." ;;
+                "REPORT_KEYS") echo "Enter  Back    q  Main menu" ;;
                 # Documentation Menu
                 "QUICK_START_COMMON") echo "Quick start" ;;
                 "QUICK_START_COMMON_DESC") echo "Find the F1 example" ;;
@@ -362,11 +366,15 @@ get_string() {
                 "LIST_ALL_CATEGORIES") echo "📋 列出所有类别" ;;
                 "COPY_PROMPT_CLIPBOARD") echo "📋 复制提示到剪贴板" ;;
                 # Translation Menu
-                "TRANSLATION_MENU_TITLE") echo "🌍 翻译工具与多语言管理" ;;
-                "TRANSLATION_STATUS") echo "📊 翻译状态" ;;
-                "VERIFY_CONSISTENCY") echo "🔍 验证一致性" ;;
-                "COUNT_PROMPTS") echo "📈 计算提示数量" ;;
-                "LANGUAGE_OVERVIEW") echo "🌐 语言概览" ;;
+                "TRANSLATION_STATUS") echo "各语言文件数" ;;
+                "TRANSLATION_STATUS_DESC") echo "统计各语言的分类文件" ;;
+                "VERIFY_CONSISTENCY") echo "检查文件" ;;
+                "VERIFY_CONSISTENCY_DESC") echo "查找缺少的分类文件" ;;
+                "COUNT_PROMPTS") echo "提示词数量" ;;
+                "COUNT_PROMPTS_DESC") echo "比较各语言的收录数量" ;;
+                "DEEPLX_DESC") echo "接口设置与命令示例" ;;
+                "REPORT_FAILED") echo "无法生成报告。" ;;
+                "REPORT_KEYS") echo "回车  返回    q  主菜单" ;;
                 # Documentation Menu
                 "QUICK_START_COMMON") echo "快速开始" ;;
                 "QUICK_START_COMMON_DESC") echo "查找 F1 示例" ;;
